@@ -1,0 +1,58 @@
+books: m5_kz n=1072 net=+502.40 | u1 n=977 net=+524.91
+
+### T1 [m5_kz] BREAKEVEN n=395 | touched>=2.5R: 107
+  BE with mfe_R >= 2.5: 107
+  BE with mfe_R >= 2.8: 82
+  BE with mfe_R >= 3.0: 66
+  BE with mfe_R >= 3.5: 41
+  BE with mfe_R >= 4.0: 18
+  blown_BE: {'n_replayed': 107, 'min_r_after_25r_median': 0.0, 'min_r_after_25r_p10': -1.46, 'min_r_after_30r_median': 0.0, 'frac_dipped_below_1.0_after_25r': 0.935, 'frac_dipped_below_1.6_after_30r': 0.94, 'hypo_ratchet_extra_usd': 73.74, 'hypo_ratchet_n': 107}
+  golden: {'n_replayed': 103, 'min_r_after_25r_median': 1.55, 'min_r_after_25r_p10': 0.28, 'min_r_after_30r_median': 2.0, 'frac_dipped_below_1.0_after_25r': 0.282, 'frac_dipped_below_1.6_after_30r': 0.369}
+
+### T1 [u1_stop_streak] BREAKEVEN n=352 | touched>=2.5R: 93
+  BE with mfe_R >= 2.5: 93
+  BE with mfe_R >= 2.8: 67
+  BE with mfe_R >= 3.0: 56
+  BE with mfe_R >= 3.5: 29
+  BE with mfe_R >= 4.0: 10
+  blown_BE: {'n_replayed': 92, 'min_r_after_25r_median': 0.0, 'min_r_after_25r_p10': -2.13, 'min_r_after_30r_median': -0.04, 'frac_dipped_below_1.0_after_25r': 0.935, 'frac_dipped_below_1.6_after_30r': 0.929, 'hypo_ratchet_extra_usd': 57.18, 'hypo_ratchet_n': 93}
+  golden: {'n_replayed': 94, 'min_r_after_25r_median': 1.46, 'min_r_after_25r_p10': 0.29, 'min_r_after_30r_median': 2.0, 'frac_dipped_below_1.0_after_25r': 0.319, 'frac_dipped_below_1.6_after_30r': 0.394}
+
+### T2 STOP_BLUE+EMERGENCY n=435 | mfe in [0.30,0.80): 123 | mfe<0.30: 32 | mfe>=0.80: 280
+  P1@bar6 (mfe<0.80) would have fired on 32/155 trades, net saving vs actual: -6.34$ (positive = saved)
+
+### T3 seat theft [m5_kz]
+  ADAUSDT   n= 144 seat=  663.2h net= +154.17 PF=3.581 | d<0.35: n=144 net= +154.17 | d>=0.35: n=0 net=   +0.00
+  AVAXUSDT  n= 157 seat=  586.2h net= +152.59 PF=2.862 | d<0.35: n=156 net= +152.95 | d>=0.35: n=1 net=   -0.36
+  BNBUSDT   n= 115 seat=  362.8h net=  +43.40 PF=1.871 | d<0.35: n=115 net=  +43.40 | d>=0.35: n=0 net=   +0.00
+  BTCUSDT   n=  88 seat=  376.2h net=   +9.30 PF=1.247 | d<0.35: n=88 net=   +9.30 | d>=0.35: n=0 net=   +0.00
+  ETHUSDT   n= 130 seat=  420.0h net=  +53.04 PF=2.035 | d<0.35: n=130 net=  +53.04 | d>=0.35: n=0 net=   +0.00
+  LINKUSDT  n= 140 seat=  467.0h net=  +63.71 PF=1.737 | d<0.35: n=140 net=  +63.71 | d>=0.35: n=0 net=   +0.00
+  SOLUSDT   n= 165 seat=  307.9h net=   +0.61 PF=1.006 | d<0.35: n=165 net=   +0.61 | d>=0.35: n=0 net=   +0.00
+  XRPUSDT   n= 133 seat=  406.3h net=  +25.58 PF=1.45 | d<0.35: n=133 net=  +25.58 | d>=0.35: n=0 net=   +0.00
+
+### T3 seat theft [u1_stop_streak]
+  ADAUSDT   n= 138 seat=  591.7h net= +153.14 PF=3.407 | d<0.35: n=134 net= +155.20 | d>=0.35: n=4 net=   -2.06
+  AVAXUSDT  n= 135 seat=  372.0h net=  +34.07 PF=1.427 | d<0.35: n=130 net=  +36.48 | d>=0.35: n=5 net=   -2.40
+  BNBUSDT   n= 102 seat=  367.1h net=  +37.90 PF=1.969 | d<0.35: n=101 net=  +38.55 | d>=0.35: n=1 net=   -0.65
+  BTCUSDT   n=  93 seat=  356.1h net=  +17.13 PF=1.484 | d<0.35: n=90 net=  +17.58 | d>=0.35: n=3 net=   -0.45
+  ETHUSDT   n= 122 seat=  531.3h net= +178.51 PF=4.369 | d<0.35: n=118 net= +157.91 | d>=0.35: n=4 net=  +20.60
+  LINKUSDT  n= 127 seat=  375.2h net=  +68.15 PF=1.813 | d<0.35: n=126 net=  +69.10 | d>=0.35: n=1 net=   -0.95
+  SOLUSDT   n= 148 seat=  290.8h net=  +23.86 PF=1.298 | d<0.35: n=147 net=  +25.68 | d>=0.35: n=1 net=   -1.82
+  XRPUSDT   n= 112 seat=  320.8h net=  +12.16 PF=1.198 | d<0.35: n=110 net=  +16.66 | d>=0.35: n=2 net=   -4.51
+
+### T4 leverage preview [m5_kz] (fixed notional = L x capital, fee 0.04%/side futures)
+  1x $100: mo  +11.68$ (+11.68%) winmo  +22.69$ wintr  +7.96$ losstr  -0.56$ streak  -32.27$ (-32.3%) MaxDD 16.3% worstTrade -8.61% stopMove 8.51% final 602.40$ liq 0%
+  1x $200: mo  +23.37$ (+11.68%) winmo  +45.39$ wintr +15.93$ losstr  -1.11$ streak  -64.54$ (-32.3%) MaxDD 16.3% worstTrade -8.61% stopMove 8.51% final 1204.79$ liq 0%
+  1x $300: mo  +35.05$ (+11.68%) winmo  +68.08$ wintr +23.89$ losstr  -1.67$ streak  -96.82$ (-32.3%) MaxDD 16.3% worstTrade -8.61% stopMove 8.51% final 1807.19$ liq 0%
+  1x $500: mo  +58.42$ (+11.68%) winmo +113.46$ wintr +39.82$ losstr  -2.78$ streak -161.36$ (-32.3%) MaxDD 16.3% worstTrade -8.61% stopMove 8.51% final 3011.98$ liq 0%
+  2x $100: mo  +19.38$ (+19.38%) winmo  +43.02$ wintr +16.14$ losstr  -1.27$ streak  -69.98$ (-70.0%) MaxDD 48.3% worstTrade -17.39% stopMove 17.03% final 933.27$ liq 0%
+  2x $200: mo  +38.76$ (+19.38%) winmo  +86.03$ wintr +32.29$ losstr  -2.54$ streak -139.97$ (-70.0%) MaxDD 48.3% worstTrade -17.39% stopMove 17.03% final 1866.54$ liq 0%
+  2x $300: mo  +58.14$ (+19.38%) winmo +129.05$ wintr +48.43$ losstr  -3.81$ streak -209.95$ (-70.0%) MaxDD 48.3% worstTrade -17.39% stopMove 17.03% final 2799.81$ liq 0%
+  2x $500: mo  +96.89$ (+19.38%) winmo +215.08$ wintr +80.72$ losstr  -6.35$ streak -349.92$ (-70.0%) MaxDD 48.3% worstTrade -17.39% stopMove 17.03% final 4666.36$ liq 0%
+  3x $100: mo  +29.07$ (+29.07%) winmo  +64.52$ wintr +24.22$ losstr  -1.90$ streak -104.98$ (-105.0%) MaxDD 69.3% worstTrade -26.08% stopMove 25.54% final 1349.91$ liq 0%
+  3x $200: mo  +58.14$ (+29.07%) winmo +129.05$ wintr +48.43$ losstr  -3.81$ streak -209.95$ (-105.0%) MaxDD 69.3% worstTrade -26.08% stopMove 25.54% final 2699.81$ liq 0%
+  3x $300: mo  +87.20$ (+29.07%) winmo +193.57$ wintr +72.65$ losstr  -5.71$ streak -314.93$ (-105.0%) MaxDD 69.3% worstTrade -26.08% stopMove 25.54% final 4049.72$ liq 0%
+  3x $500: mo +145.34$ (+29.07%) winmo +322.62$ wintr +121.08$ losstr  -9.52$ streak -524.88$ (-105.0%) MaxDD 69.3% worstTrade -26.08% stopMove 25.54% final 6749.54$ liq 0%
+
+saved results/_v58_stage1.json

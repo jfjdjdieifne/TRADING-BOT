@@ -1135,6 +1135,15 @@ _V57_SHIELD = ("u1_stop_streak", "u2_oneshot", "u5_machine")
 _V57_MILK = ("u3_milk", "u4_subfloor", "u5_machine")
 _V57_TOUT = {"u1_stop_streak": 24.0, "u2_oneshot": 20.0, "u5_machine": 24.0}
 
+#   v58: full-option spot machine on the u1 foundation (ratchet / s3-fast24
+#   / SOL-BTC seat / extended P1), default OFF (= m5_kz bit-identical).
+#   The tournament drives the streak shield through V57_MODE="u1_stop_streak"
+#   (24h timeout already); V58_MODE only adds its own deltas.
+V58_MODE = "off"  # off|x1_lock_25r|x2_s3_fast24|x3_free_seat|x4_p1_shield|x5_full_option_spot
+_V58_RATCHET = ("x1_lock_25r", "x5_full_option_spot")
+_V58_S3FAST = ("x2_s3_fast24", "x5_full_option_spot")
+_V58_SEAT = ("x3_free_seat", "x5_full_option_spot")
+
 def _v57_depth_on(eng, time):
     if V57_MODE not in _V57_SHIELD:
         return False
@@ -3073,6 +3082,9 @@ class ICTBoxEngine:
             _v52_lvl = s.entry - V55_DEPTH * (s.entry - s.stop)
         if _v57_depth_on(self, time):
             _v52_lvl = s.entry - V55_DEPTH * (s.entry - s.stop)
+        if (V58_MODE in _V58_SEAT
+                and str(self.symbol).startswith(("SOLUSDT", "BTCUSDT"))):
+            _v52_lvl = s.entry - V55_DEPTH * (s.entry - s.stop)
         if V57_MODE in _V57_MILK:
             _cd = (self.pool.get("v57_cd") or {}).get(self.symbol)
             if _cd is not None and time < _cd:
@@ -3652,6 +3664,7 @@ class ICTBoxEngine:
         self.ratchet = False
         self.mfe = 0.0                 # max favourable excursion, in R
         self.v56_prev15_low = None     # v56 CISD memory (per position)
+        self.v58_prev_mfe = 0.0        # v58 ratchet: previous bar's mfe (causal)
         self.v57_first_touch = None    # v57 stall clock (bar idx of +1.6/+2.0R)
         self.v57_hit25 = False
         self.v57_milk_stop = None
@@ -3949,7 +3962,15 @@ class ICTBoxEngine:
         # ---- v57 shield bookkeeping (arm-specific counting) ---------- #
         if V57_MODE in _V57_SHIELD:
             _st = self.pool.get("v57_streak", 0)
-            if V57_MODE == "u2_oneshot":
+            if V58_MODE in _V58_S3FAST:
+                # x2/x5: s3 counting (ANY R<-0.05 incl. P1 scratches),
+                # u1's 24h no-entry unfreeze via _V57_TOUT["u1_stop_streak"].
+                if not is_be and _R_cls < -0.05:
+                    _st += 1
+                    self.pool["v57_last_loss_ts"] = time
+                elif _R_cls >= -0.05:
+                    _st = 0
+            elif V57_MODE == "u2_oneshot":
                 if self.pool.get("v57_oneshot_engine") is self:
                     _st = 0
                     self.pool["v57_oneshot_engine"] = None
@@ -4334,6 +4355,23 @@ class ICTBoxEngine:
             self.mfe = max(self.mfe, (h - self.entry_px) / self.risk)
             self.mfe_close = max(self.mfe_close,
                                  (c - self.entry_px) / self.risk)
+        # ---- v58: HARD PROFIT RATCHET (x1/x5) --------------------------- #
+        # Armed by the PREVIOUS bar's mfe, so the stop raised here can only
+        # be hit by this bar's own later price action (no intrabar lookahead).
+        if V58_MODE in _V58_RATCHET and self.risk > 0:
+            _pm = getattr(self, "v58_prev_mfe", 0.0)
+            if _pm >= 3.0:
+                self.stop_px = max(self.stop_px,
+                                   self.entry_px + 1.60 * self.risk)
+                self.cnt("v58_ratchet_30r")
+            elif _pm >= 2.5:
+                self.stop_px = max(self.stop_px,
+                                   self.entry_px + 1.00 * self.risk)
+                _fl = self.entry_px + 1.20 * self.risk
+                if self.floor_line > _fl:
+                    self.floor_line = _fl
+                self.cnt("v58_ratchet_25r")
+            self.v58_prev_mfe = self.mfe
         # ---- v56: +2R harvest / CISD smart exit (15m-close rules) ----- #
         # A "15m close" is read on bars whose stamp is 15m-aligned; the
         # level was armed by the mfe of PREVIOUS bars (mfe is updated
@@ -4566,6 +4604,13 @@ class ICTBoxEngine:
                 self.cnt("v50_knife")
                 self._exit(c, "V50_KNIFE_SCRATCH", idx, time)
                 return
+        # ---- v58 x4: EXTENDED P1 (bar 6, never reached +0.80R) ---------- #
+        if (V58_MODE == "x4_p1_shield" and self.qty > 0
+                and getattr(self, "v50_bars", 0) >= 6 and self.mfe < 0.80
+                and c <= self._v45_px(-0.25)):
+            self.cnt("v58_p1_shield")
+            self._exit(c, "V58_P1_SHIELD", idx, time)
+            return
         # ============ v50: plateau cells + shield breathing ============ #
         if V50_MODE != "off" and floor_only:
             if c <= self._v45_px(V50_X):

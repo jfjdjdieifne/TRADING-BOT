@@ -1,0 +1,15 @@
+[done] m5_base__W1__0.csv                     n=161 net=  +81.23 pf=2.204 dd=12.3% 424s v47fires={'v50_knife': 5, 'v50_floor': 9}
+[done] m5_base__MOD_Y2__0.csv                 n=276 net=  +48.10 pf=1.529 dd=15.8% 658s v47fires={'v50_knife': 21, 'v50_floor': 11}
+[done] x1_lock_25r__W1__0.csv                 n=144 net=  -24.14 pf=0.411 dd=27.9% 438s v47fires={'v50_knife': 7, 'v50_floor': 8}
+[done] x1_lock_25r__MOD_Y2__0.csv             n=260 net=   -7.37 pf=0.888 dd=22.5% 712s v47fires={'v50_knife': 20, 'v50_floor': 11}
+[done] x2_s3_fast24__W1__0.csv                n=138 net=  +76.37 pf=2.379 dd=11.5% 522s v47fires={'v50_knife': 5, 'v50_floor': 8}
+[done] x2_s3_fast24__MOD_Y2__0.csv            n=251 net=  +41.14 pf=1.506 dd=13.2% 831s v47fires={'v50_knife': 20, 'v50_floor': 10}
+[done] x3_free_seat__W1__0.csv                n=138 net=  +46.78 pf=1.998 dd=13.9% 512s v47fires={'v50_knife': 3, 'v50_floor': 6}
+[done] x3_free_seat__MOD_Y2__0.csv            n=223 net=   -0.92 pf=0.984 dd=17.8% 782s v47fires={'v50_knife': 18, 'v50_floor': 11}
+[done] x4_p1_shield__W1__0.csv                n=138 net=  +77.09 pf=2.396 dd=11.2% 501s v47fires={'v50_knife': 5, 'v50_floor': 8}
+[done] x4_p1_shield__MOD_Y2__0.csv            n=251 net=   +8.67 pf=1.136 dd=15.1% 640s v47fires={'v50_knife': 12, 'v50_floor': 6}
+[done] x5_full_option_spot__W1__0.csv         n=152 net=   +5.12 pf=1.108 dd=13.0% 475s v47fires={'v50_knife': 5, 'v50_floor': 2}
+[done] x5_full_option_spot__MOD_Y2__0.csv     n=230 net=   -7.01 pf=0.872 dd=19.7% 692s v47fires={'v50_knife': 25, 'v50_floor': 8}
+GATE1: [('x1_lock_25r', -31.51), ('x2_s3_fast24', 117.51), ('x3_free_seat', 45.86), ('x4_p1_shield', 85.76), ('x5_full_option_spot', -1.89)] -> survivors: ['x2_s3_fast24', 'x4_p1_shield']
+
+v58 gate1 total 7187s

@@ -1,0 +1,8 @@
+[done] x2_s3_fast24__OLD7__0.csv              n=165 net=   +2.15 pf=1.047 dd=16.2% 302s v47fires={'v50_knife': 16, 'v50_floor': 7}
+[done] x2_s3_fast24__W2__0.csv                n=129 net=  +79.34 pf=2.923 dd=8.1% 319s v47fires={'v50_knife': 6, 'v50_floor': 6}
+[done] x2_s3_fast24__MOD_Y1__0.csv            n=290 net= +337.48 pf=2.258 dd=14.7% 776s v47fires={'v50_floor': 15, 'v50_knife': 12}
+[done] x4_p1_shield__OLD7__0.csv              n=149 net=   +7.69 pf=1.187 dd=13.9% 268s v47fires={'v50_floor': 7, 'v50_knife': 9}
+[done] x4_p1_shield__W2__0.csv                n=129 net=  +81.82 pf=3.05 dd=8.1% 264s v47fires={'v50_floor': 6, 'v50_knife': 4}
+[done] x4_p1_shield__MOD_Y1__0.csv            n=286 net= +375.48 pf=2.33 dd=14.8% 856s v47fires={'v50_floor': 13, 'v50_knife': 13}
+
+v58 gate2 total 2784s
