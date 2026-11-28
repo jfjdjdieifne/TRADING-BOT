@@ -1,0 +1,34 @@
+{
+ "mode": "fS",
+ "win": "NOV26",
+ "bps": 0,
+ "n": 13,
+ "gross": 26.77,
+ "fees": 2.04,
+ "net": 25.61,
+ "pf": 18.872,
+ "wr": 53.8,
+ "wk": {
+  "2026-W45": 8.84,
+  "2026-W46": 7.93,
+  "2026-W47": 8.84
+ },
+ "yk": {
+  "2026-11": 25.61
+ },
+ "half": {
+  "H1": 16.77,
+  "H2": 8.84
+ },
+ "reasons": {
+  "STOP_BLUE": 6,
+  "TARGET_REJECTION": 2,
+  "BREAKEVEN": 2,
+  "STRUCT_PROFIT": 1,
+  "EMERGENCY_STOP": 1,
+  "END_OF_DATA": 1
+ },
+ "secs": 91.3,
+ "maxDD": 3.86,
+ "counts": {}
+}

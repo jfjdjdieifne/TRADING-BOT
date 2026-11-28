@@ -1,0 +1,36 @@
+{
+ "mode": "s_ult",
+ "win": "NOV26",
+ "bps": 0,
+ "n": 19,
+ "gross": -0.74,
+ "fees": 3.71,
+ "net": -4.45,
+ "pf": 0.0,
+ "wr": 0.0,
+ "wk": {
+  "2026-W45": -2.47,
+  "2026-W46": -0.81,
+  "2026-W47": -1.18
+ },
+ "yk": {
+  "2026-11": -4.45
+ },
+ "half": {
+  "H1": -3.71,
+  "H2": -0.74
+ },
+ "reasons": {
+  "STOP_BLUE": 7,
+  "BREAKEVEN": 7,
+  "V50_FLOOR_EXEC": 3,
+  "V50_KNIFE_SCRATCH": 1,
+  "EMERGENCY_STOP": 1
+ },
+ "secs": 86.6,
+ "maxDD": 4.71,
+ "counts": {
+  "v50_floor": 3,
+  "v50_knife": 1
+ }
+}

@@ -1139,10 +1139,12 @@ _V57_TOUT = {"u1_stop_streak": 24.0, "u2_oneshot": 20.0, "u5_machine": 24.0}
 #   / SOL-BTC seat / extended P1), default OFF (= m5_kz bit-identical).
 #   The tournament drives the streak shield through V57_MODE="u1_stop_streak"
 #   (24h timeout already); V58_MODE only adds its own deltas.
-V58_MODE = "off"  # off|x1_lock_25r|x2_s3_fast24|x3_free_seat|x4_p1_shield|x5_full_option_spot
+V58_MODE = "off"  # off|x1_lock_25r|x2_s3_fast24|x3_free_seat|x4_p1_shield|x5_full_option_spot|x6_spot_ultimate|x7_spot_bear_cisd
 _V58_RATCHET = ("x1_lock_25r", "x5_full_option_spot")
-_V58_S3FAST = ("x2_s3_fast24", "x5_full_option_spot")
+_V58_S3FAST = ("x2_s3_fast24", "x5_full_option_spot",
+               "x6_spot_ultimate", "x7_spot_bear_cisd")
 _V58_SEAT = ("x3_free_seat", "x5_full_option_spot")
+_V58_P1EXT = ("x4_p1_shield", "x6_spot_ultimate", "x7_spot_bear_cisd")
 
 def _v57_depth_on(eng, time):
     if V57_MODE not in _V57_SHIELD:
@@ -3665,6 +3667,7 @@ class ICTBoxEngine:
         self.mfe = 0.0                 # max favourable excursion, in R
         self.v56_prev15_low = None     # v56 CISD memory (per position)
         self.v58_prev_mfe = 0.0        # v58 ratchet: previous bar's mfe (causal)
+        self.v59_prev15_low = None     # v59 x7: previous 15m bar low
         self.v57_first_touch = None    # v57 stall clock (bar idx of +1.6/+2.0R)
         self.v57_hit25 = False
         self.v57_milk_stop = None
@@ -4372,6 +4375,28 @@ class ICTBoxEngine:
                     self.floor_line = _fl
                 self.cnt("v58_ratchet_25r")
             self.v58_prev_mfe = self.mfe
+        # ---- v59 x7: HTF-BEAR 15m CISD exit (spot arm) ------------------ #
+        # Only when the big frame is fully BEAR (4H and 1H narrative flow)
+        # and the trade already printed +2.0R: a 15m close through the
+        # previous 15m low (or back to +1.40R) banks the trade instead of
+        # riding it into a bear-market reversal.
+        if (V58_MODE == "x7_spot_bear_cisd" and self.risk > 0
+                and self.mfe >= 2.0 and (time.minute % 15 == 0)):
+            _bear = False
+            try:
+                _bear = (self.nar4.flow() == "BEAR"
+                         and self.nar1.flow() == "BEAR")
+            except Exception:
+                _bear = False
+            if _bear:
+                _cR = (c - self.entry_px) / self.risk
+                _pl = getattr(self, "v59_prev15_low", None)
+                if ((_pl is not None and c < _pl and c < o)
+                        or _cR <= 1.40):
+                    self.cnt("v59_bear_cisd")
+                    self._exit(c, "V59_BEAR_CISD", idx, time)
+                    return
+            self.v59_prev15_low = l
         # ---- v56: +2R harvest / CISD smart exit (15m-close rules) ----- #
         # A "15m close" is read on bars whose stamp is 15m-aligned; the
         # level was armed by the mfe of PREVIOUS bars (mfe is updated
@@ -4605,7 +4630,7 @@ class ICTBoxEngine:
                 self._exit(c, "V50_KNIFE_SCRATCH", idx, time)
                 return
         # ---- v58 x4: EXTENDED P1 (bar 6, never reached +0.80R) ---------- #
-        if (V58_MODE == "x4_p1_shield" and self.qty > 0
+        if (V58_MODE in _V58_P1EXT and self.qty > 0
                 and getattr(self, "v50_bars", 0) >= 6 and self.mfe < 0.80
                 and c <= self._v45_px(-0.25)):
             self.cnt("v58_p1_shield")

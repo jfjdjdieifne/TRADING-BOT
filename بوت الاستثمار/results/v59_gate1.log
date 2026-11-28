@@ -1,0 +1,24 @@
+[done] s_ult__W1__0.csv                       n=138 net=  +77.09 pf=2.396 dd=11.2% 600s v47fires={'v50_knife': 5, 'v50_floor': 8}
+[done] s_ult__MOD_Y2__0.csv                   n=251 net=  +19.97 pf=1.312 dd=13.1% 904s v47fires={'v50_knife': 13, 'v50_floor': 7}
+[done] s_ult__OLD7__0.csv                     n=147 net=   +2.64 pf=1.064 dd=14.9% 428s v47fires={'v50_floor': 7, 'v50_knife': 9}
+[done] s_cisd__W1__0.csv                      n=169 net=  +25.71 pf=1.522 dd=13.5% 579s v47fires={'v50_knife': 7, 'v50_floor': 1}
+[done] s_cisd__MOD_Y2__0.csv                  n=266 net=   +4.80 pf=1.079 dd=10.6% 884s v47fires={'v50_knife': 14, 'v50_floor': 6}
+[done] s_cisd__OLD7__0.csv                    n=189 net=   -1.90 pf=0.947 dd=14.1% 418s v47fires={'v50_knife': 13, 'v50_floor': 4}
+[done] fL__W1__0.csv                          n=145 net=  +25.09 pf=1.666 dd=10.0% 557s v47fires={'v50_floor': 8, 'v50_knife': 2}
+[done] fL__MOD_Y2__0.csv                      n=275 net=  +16.62 pf=1.346 dd=13.7% 891s v47fires={'v50_floor': 17, 'v50_knife': 14}
+[done] fL__OLD7__0.csv                        n=161 net=  +12.77 pf=1.411 dd=10.4% 410s v47fires={'v50_floor': 14, 'v50_knife': 8}
+[done] fS__W1__0.csv                          n=144 net=   +7.83 pf=1.29 dd=17.2% 405s v47fires={'v50_floor': 12, 'v50_knife': 8}
+[done] fS__MOD_Y2__0.csv                      n=238 net=  +39.95 pf=1.732 dd=8.9% 1205s v47fires={'v50_floor': 10, 'v50_knife': 7}
+[done] fS__OLD7__0.csv                        n=170 net=  +72.98 pf=3.205 dd=5.6% 374s v47fires={'v50_knife': 9, 'v50_floor': 17}
+[f1] W1 n=145 net=+25.09
+[merged] f2_bi_htf_1x__W1 n=107 net=+29.16 (L=91 S=16)
+[merged] f3_bi_full_1x__W1 n=254 net=+18.73 (L=131 S=123)
+[f1] MOD_Y2 n=275 net=+16.62
+[merged] f2_bi_htf_1x__MOD_Y2 n=179 net=+27.72 (L=129 S=50)
+[merged] f3_bi_full_1x__MOD_Y2 n=431 net=+62.07 (L=228 S=203)
+[f1] OLD7 n=161 net=+12.77
+[merged] f2_bi_htf_1x__OLD7 n=117 net=+41.75 (L=94 S=23)
+[merged] f3_bi_full_1x__OLD7 n=272 net=+64.14 (L=132 S=140)
+GATE1: [('s_ult', 99.7), ('s_cisd', 28.61), ('f1_long_1x', 54.48), ('f2_bi_htf_1x', 98.63), ('f3_bi_full_1x', 144.94)] -> survivors: ['f3_bi_full_1x', 's_ult', 'f2_bi_htf_1x']
+
+v59 gate1 total 7667s

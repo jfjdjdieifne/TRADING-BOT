@@ -1,0 +1,31 @@
+[done] m5_base__NOV26__0.csv                  n= 19 net=   -4.45 pf=0.0 dd=4.7% 84s v47fires={'v50_floor': 3, 'v50_knife': 1}
+[done] s_ult__NOV26__0.csv                    n= 19 net=   -4.45 pf=0.0 dd=4.7% 87s v47fires={'v50_floor': 3, 'v50_knife': 1}
+[done] s_cisd__NOV26__0.csv                   n= 15 net=   -1.78 pf=0.411 dd=2.0% 90s v47fires={'v50_knife': 1}
+[done] fL__NOV26__0.csv                       n= 17 net=   -2.85 pf=0.007 dd=4.7% 91s v47fires={'v50_floor': 3}
+inverted tape ready: 376 files
+[done] fS__NOV26__0.csv                       n= 13 net=  +25.61 pf=18.872 dd=3.9% 91s v47fires={}
+Traceback (most recent call last):
+  File "/home/user/TRADING-BOT/بوت الاستثمار/lab_v59_futures_tournament.py", line 283, in <module>
+    
+  File "/home/user/TRADING-BOT/بوت الاستثمار/lab_v59_futures_tournament.py", line 272, in main
+    what = sys.argv[1] if len(sys.argv) > 1 else "nov"
+        ^^^^^
+  File "/home/user/TRADING-BOT/بوت الاستثمار/lab_v59_futures_tournament.py", line 221, in nov
+    build_fut_arms(["NOV26"])
+  File "/home/user/TRADING-BOT/بوت الاستثمار/lab_v59_futures_tournament.py", line 194, in build_fut_arms
+    lp = ENG / "f1_long_1x__%s__0.csv" % win
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+TypeError: unsupported operand type(s) for %: 'PosixPath' and 'str'
+[skip] m5_base__NOV26__0.csv
+[skip] s_ult__NOV26__0.csv
+[skip] s_cisd__NOV26__0.csv
+[skip] fL__NOV26__0.csv
+[skip] fS__NOV26__0.csv
+[f1] NOV26 n=17 net=-2.85
+[merged] f2_bi_htf_1x__NOV26 n=9 net=-0.98 (L=8 S=1)
+[merged] f3_bi_full_1x__NOV26 n=21 net=+22.36 (L=10 S=11)
+[fL2x NOV] n=17 net=-5.62
+[fL3x NOV] n=17 net=-8.32
+NOV done
+
+v59 nov total 191s
