@@ -34,3 +34,8 @@ BTCUSDT أصغر عقد 0.001 BTC (‏≈$65–85) · ETHUSDT ‏0.01 ETH (‏�
 
 ## تحذير
 الوضع الافتراضي PAPER دائماً. LIVE_BINANCE مقفل ويتطلب `PAPER_LIVE_CONFIRM=I_UNDERSTAND_REAL_MONEY` + مفاتيح API بمتغيرات بيئة — لا تُفعّله قبل أسابيع من البيبر الناجح. أرقام التراكم الأُسّية في التقرير ليست وعوداً؛ خطط الراتب/50/50 هي الأرقام القابلة للعيش.
+
+## v63 — مركز قيادة التيليجرام (مضاف فوق هذه النسخة)
+- `live_paper_runner_v63.py`: داشبورد مثبّت صامت، رادار Step 3→4، صندوق أسود (`/ai_export`)، عقل افتراضي `--brain v61_turbo` (أو `v62_pro`).
+- تشغيل: `../.venv/bin/python live_paper_runner_v63.py --demo-telegram` (ديمو محلي) أو `--feed binance_live` على السيرفر.
+- سحابياً: `bash setup_aws_paper_service.sh` بعد ضبط `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` — خدمة systemd ‏24/7. التفاصيل في `REPORT_AR_v63.md` داخل `results/` وفي هذه الحزمة.
