@@ -29,12 +29,17 @@ def main():
     r = pd.DataFrame(trades)
     saves = r[(r.exit_reason.isin(["V58_P1_SHIELD", "V50_KNIFE_SCRATCH", "SHIELD_BE", "BREAKEVEN"])) & (r.post_exit_min_r <= -1.0)]
     shake = r[r.post_exit_max_r >= 3.0]
-    entry_sample = nth_send(1)
-    exit_sample = ""
-    for f in sorted(DEMO.glob("*_sendMessage.md")):
-        t = f.read_text(encoding="utf-8")
-        if t.startswith("🏁"):
-            exit_sample = t; break
+    sends_all = [f.read_text(encoding="utf-8") for f in sorted(DEMO.glob("*_sendMessage.md"))]
+    def pick(needle, last=False):
+        hits = [t for t in sends_all if needle in t]
+        return (hits[-1] if last else hits[0]) if hits else "(مفقود)"
+    entry_sample = pick("بطاقة دخول جنائية")
+    exit_sample = pick("تشريح خروج")
+    radar_sample = pick("رادار الصناديق")
+    stats_sample = pick("الرابحات والخاسرات")
+    grades_sample = pick("أداء الفئات")
+    last5_sample = pick("آخر 5 صفقات")
+    shield_sample = pick("فحص الدرع الخماسي")
     L = []; A = L.append
     A("# تقرير v63 — مركز القيادة الجنائي على التيليجرام + رادار الخطوات + الصندوق الأسود\n")
     A("**البطل:** `k1_bi_anchored_1x` · العقل الافتراضي **v61_turbo** (MaxDD 11.4%، قابل للتبديل `--brain v62_pro` MaxDD 14.5% — الحجم فقط، Zero Butterfly) · التنفيذ PAPER حصراً وLIVE_BINANCE مقفل · تيليجرام بمكتبات بايثون القياسية فقط (`urllib.request`) · المجمّدات نظيفة 100%.\n")
@@ -42,20 +47,13 @@ def main():
     A("\n---\n## 1. نماذج رسائل التيليجرام الحية (من تشغيل `--demo-telegram` الفعلي على نوفمبر 2026)\n")
     A(f"أُنتجت **{len(list(DEMO.glob('*.md')))} رسالة** مرقّمة في `results/telegram_demo_v63/` (لوحة مثبّتة تُحرَّر بصمت + 3 بطاقات حدث فقط لكل صفقة كحد أقصى — صفر إزعاج).\n")
     A("\n### 1-أ اللوحة المثبتة (تُحرَّر بصمت كل دورة)\n```\n" + demo_file("editMessageText") + "\n```\n")
-    A("\n### 1-ب رادار Step 3→4 (/radar)\n```\n" + demo_file("sendMessage") + "\n```\n")
+    A("\n### 1-ب رادار Step 3→4 (/radar)\n```\n" + radar_sample + "\n```\n")
     A("\n### 1-ج بطاقة الدخول الجنائية (عينة)\n```\n" + entry_sample + "\n```\n")
     A("\n### 1-د بطاقة الخروج والتشريح (عينة)\n```\n" + exit_sample + "\n```\n")
-    for title, fname in (("1-هـ /stats", "sendMessage"),):
-        pass
-    sends = sorted(DEMO.glob("*_sendMessage.md"))
-    by_head = {}
-    for f in sends:
-        t = f.read_text(encoding="utf-8")
-        by_head.setdefault(t[:2], t)
-    A("\n### 1-هـ /stats\n```\n" + by_head.get("🏆", "(مفقود)") + "\n```\n")
-    A("\n### 1-و /grades\n```\n" + by_head.get("💎", "(مفقود)") + "\n```\n")
-    A("\n### 1-ز /last5\n```\n" + by_head.get("🔍", "(مفقود)") + "\n```\n")
-    A("\n### 1-ح /shield\n```\n" + by_head.get("🛡", "(مفقود)") + "\n```\n")
+    A("\n### 1-هـ /stats\n```\n" + stats_sample + "\n```\n")
+    A("\n### 1-و /grades\n```\n" + grades_sample + "\n```\n")
+    A("\n### 1-ز /last5\n```\n" + last5_sample + "\n```\n")
+    A("\n### 1-ح /shield\n```\n" + shield_sample + "\n```\n")
 
     A("\n---\n## 2. كبسولة /ai_export الفعلية الكاملة (نوفمبر 2026) وتشريح الشبح والفرص الفائتة\n")
     A("```markdown\n" + capsule + "\n```\n")
