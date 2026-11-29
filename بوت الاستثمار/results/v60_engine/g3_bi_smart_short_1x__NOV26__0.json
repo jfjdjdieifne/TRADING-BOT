@@ -1,0 +1,30 @@
+{
+ "mode": "g3_bi_smart_short_1x",
+ "win": "NOV26",
+ "bps": 0,
+ "n": 19,
+ "gross": 0.18,
+ "fees": 2.64,
+ "net": -1.53,
+ "pf": 0.47,
+ "wr": 15.8,
+ "wk": {
+  "2026-W45": -1.02,
+  "2026-W46": 0.25,
+  "2026-W47": -0.75
+ },
+ "yk": {
+  "2026-11": -1.53
+ },
+ "half": {
+  "H1": -1.11,
+  "H2": -0.42
+ },
+ "reasons": {
+  "STOP_BLUE": 7,
+  "BREAKEVEN": 6,
+  "V50_FLOOR_EXEC": 3,
+  "EMERGENCY_STOP": 2,
+  "STRUCT_PROFIT": 1
+ }
+}

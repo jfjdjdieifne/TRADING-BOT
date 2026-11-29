@@ -1,0 +1,32 @@
+{
+ "mode": "g2_bi_unchoked_1x",
+ "win": "NOV26",
+ "bps": 0,
+ "n": 21,
+ "gross": 24.14,
+ "fees": 3.12,
+ "net": 21.84,
+ "pf": 7.787,
+ "wr": 33.3,
+ "wk": {
+  "2026-W45": 8.14,
+  "2026-W46": 5.82,
+  "2026-W47": 7.88
+ },
+ "yk": {
+  "2026-11": 21.84
+ },
+ "half": {
+  "H1": 13.58,
+  "H2": 8.26
+ },
+ "reasons": {
+  "STOP_BLUE": 9,
+  "BREAKEVEN": 4,
+  "EMERGENCY_STOP": 3,
+  "V50_FLOOR_EXEC": 2,
+  "STRUCT_PROFIT": 1,
+  "TARGET_REJECTION": 1,
+  "END_OF_DATA": 1
+ }
+}

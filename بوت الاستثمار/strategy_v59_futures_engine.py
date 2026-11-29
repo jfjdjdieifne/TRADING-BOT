@@ -3535,7 +3535,7 @@ class ICTBoxEngine:
         if FUT_LEVERAGE > 1.0:
             _cash = self.pool["cash"]
             notional = _cash * FUT_LEVERAGE / (1.0 + FUT_LEVERAGE * FUTURES_COST)
-            _cap = FUT_MAX_LOSS_PCT.get(int(FUT_LEVERAGE), 0.0)
+            _cap = FUT_MAX_LOSS_PCT.get(float(FUT_LEVERAGE), 0.0)
             if _cap > 0:
                 _rp = risk / fill_px if fill_px > 0 else 0.0
                 _maxn = _cash * _cap / max(_rp + 2.0 * FUTURES_COST, 1e-9)

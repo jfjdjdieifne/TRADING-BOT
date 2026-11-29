@@ -1,0 +1,11 @@
+[done] gL__W2__0.csv                          n=156 net=  +61.84 pf=2.417 dd=7.8% 182s v47fires={'v50_floor': 14, 'v50_knife': 6}
+[done] gL__MOD_Y1__0.csv                      n=261 net= +168.43 pf=2.46 dd=13.0% 453s v47fires={'v50_floor': 22, 'v50_knife': 9}
+[done] gS__W2__0.csv                          n=133 net=  +28.80 pf=1.912 dd=10.3% 210s v47fires={'v50_knife': 12, 'v50_floor': 6}
+[done] gS__MOD_Y1__0.csv                      n=312 net=  +74.38 pf=1.911 dd=13.4% 386s v47fires={'v50_floor': 18, 'v50_knife': 16}
+[g3_bi_smart_short_1x] W2 n=181 net=+46.14 (L=151 S=30)
+[g2_bi_unchoked_1x] W2 n=235 net=+66.17 (L=135 S=100)
+[g3_bi_smart_short_1x] MOD_Y1 n=331 net=+278.78 (L=246 S=85)
+[g2_bi_unchoked_1x] MOD_Y1 n=455 net=+355.72 (L=223 S=232)
+GATE2 done for ['g3_bi_smart_short_1x', 'g2_bi_unchoked_1x']
+
+v60 gate2 total 1231s
