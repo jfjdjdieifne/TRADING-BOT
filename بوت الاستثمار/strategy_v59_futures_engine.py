@@ -1160,6 +1160,7 @@ FUT_MAX_LOSS_PCT = {2: 0.025, 3: 0.032, 3.5: 0.033}   # of current cash, per tra
 FUT_STRUCT_ANCHOR = False
 STRUCT_COST = 0.0010
 FUT_COGNITIVE_PATIENCE = False   # v61 k3: counter-HTF boxes need d=0.35 depth
+FUT_LIVE_START_TS = None         # v62: no entry may fill before this ts (paper/live gate)
 
 
 def _sc():
@@ -3395,6 +3396,14 @@ class ICTBoxEngine:
 
     # ---------------- fill ------------------------------------------ #
     def _enter(self, s: Setup, fill_px, idx, time, cisd=False):
+        # ---- v62 WARMUP_GATE: during warmup the state machine builds
+        # structure/boxes/streak, but no retroactive late entry may fill.
+        # Only a FRESH touch at/after FUT_LIVE_START_TS can open a trade.
+        if FUT_LIVE_START_TS is not None and time < FUT_LIVE_START_TS:
+            self.cnt("v62_warmup_gate_block")
+            self.setup = None
+            self.state = "WAIT_ANCHOR"
+            return
         if V55_MODE in _V55_THR:
             self.pool["v55_last_entry_ts"] = time
         if V56_MODE in _V56_SHIELD:

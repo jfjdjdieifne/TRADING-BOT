@@ -1,0 +1,1472 @@
+{
+ "book_n": 1623,
+ "systems": {
+  "base1x": {
+   "label": "1x Baseline",
+   "compound": {
+    "final": 12360.91,
+    "pocket": 0.0,
+    "maxdd_pct": 7.6,
+    "maxdd_usd": 354.56,
+    "avg_month": 285.14,
+    "avg_week": 65.57,
+    "worst4": -157.04,
+    "worst4_pct": -2.1,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {}
+   },
+   "salary": {
+    "final": 100.0,
+    "pocket": 548.07,
+    "maxdd_pct": 7.6,
+    "maxdd_usd": 8.0,
+    "avg_month": 12.75,
+    "avg_week": 2.93,
+    "worst4": -3.31,
+    "worst4_pct": -2.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 12.92,
+     "2024": 21.78,
+     "2025": 16.17,
+     "2026": 12.21
+    }
+   },
+   "fifty": {
+    "final": 1225.01,
+    "pocket": 1181.36,
+    "maxdd_pct": 7.6,
+    "maxdd_usd": 46.45,
+    "avg_month": 53.64,
+    "avg_week": 12.33,
+    "worst4": -20.14,
+    "worst4_pct": -2.1,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 6.56,
+     "2024": 25.41,
+     "2025": 46.62,
+     "2026": 62.34
+    }
+   },
+   "salary_100": {
+    "final": 100.0,
+    "pocket": 548.07,
+    "maxdd_pct": 7.6,
+    "maxdd_usd": 8.0,
+    "avg_month": 12.75,
+    "avg_week": 2.93,
+    "worst4": -3.31,
+    "worst4_pct": -2.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 12.92,
+     "2024": 21.78,
+     "2025": 16.17,
+     "2026": 12.21
+    }
+   },
+   "fifty_100": {
+    "final": 1225.01,
+    "pocket": 1181.36,
+    "maxdd_pct": 7.6,
+    "maxdd_usd": 46.45,
+    "avg_month": 53.64,
+    "avg_week": 12.33,
+    "worst4": -20.14,
+    "worst4_pct": -2.1,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 6.56,
+     "2024": 25.41,
+     "2025": 46.62,
+     "2026": 62.34
+    }
+   },
+   "salary_200": {
+    "final": 200.0,
+    "pocket": 1096.14,
+    "maxdd_pct": 7.6,
+    "maxdd_usd": 16.0,
+    "avg_month": 25.49,
+    "avg_week": 5.86,
+    "worst4": -6.62,
+    "worst4_pct": -2.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 25.84,
+     "2024": 43.55,
+     "2025": 32.34,
+     "2026": 24.42
+    }
+   },
+   "fifty_200": {
+    "final": 2450.02,
+    "pocket": 2362.71,
+    "maxdd_pct": 7.6,
+    "maxdd_usd": 92.9,
+    "avg_month": 107.27,
+    "avg_week": 24.67,
+    "worst4": -40.28,
+    "worst4_pct": -2.1,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 13.12,
+     "2024": 50.82,
+     "2025": 93.23,
+     "2026": 124.67
+    }
+   },
+   "salary_300": {
+    "final": 300.0,
+    "pocket": 1644.22,
+    "maxdd_pct": 7.6,
+    "maxdd_usd": 24.0,
+    "avg_month": 38.24,
+    "avg_week": 8.79,
+    "worst4": -9.93,
+    "worst4_pct": -2.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 38.76,
+     "2024": 65.33,
+     "2025": 48.52,
+     "2026": 36.63
+    }
+   },
+   "fifty_300": {
+    "final": 3675.03,
+    "pocket": 3544.07,
+    "maxdd_pct": 7.6,
+    "maxdd_usd": 139.35,
+    "avg_month": 160.91,
+    "avg_week": 37.0,
+    "worst4": -60.42,
+    "worst4_pct": -2.1,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 19.69,
+     "2024": 76.24,
+     "2025": 139.85,
+     "2026": 187.01
+    }
+   },
+   "salary_500": {
+    "final": 500.0,
+    "pocket": 2740.36,
+    "maxdd_pct": 7.6,
+    "maxdd_usd": 39.99,
+    "avg_month": 63.73,
+    "avg_week": 14.65,
+    "worst4": -16.55,
+    "worst4_pct": -2.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 64.6,
+     "2024": 108.88,
+     "2025": 80.86,
+     "2026": 61.05
+    }
+   },
+   "fifty_500": {
+    "final": 6125.05,
+    "pocket": 5906.78,
+    "maxdd_pct": 7.6,
+    "maxdd_usd": 232.24,
+    "avg_month": 268.18,
+    "avg_week": 61.67,
+    "worst4": -100.69,
+    "worst4_pct": -2.1,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 32.81,
+     "2024": 127.06,
+     "2025": 233.08,
+     "2026": 311.68
+    }
+   }
+  },
+  "fixed2": {
+   "label": "Fixed 2x",
+   "compound": {
+    "final": 646327.92,
+    "pocket": 0.0,
+    "maxdd_pct": 14.4,
+    "maxdd_usd": 37064.28,
+    "avg_month": 15028.56,
+    "avg_week": 3455.76,
+    "worst4": -13925.32,
+    "worst4_pct": -2.2,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {}
+   },
+   "salary": {
+    "final": 100.0,
+    "pocket": 1122.8,
+    "maxdd_pct": 14.4,
+    "maxdd_usd": 15.65,
+    "avg_month": 26.11,
+    "avg_week": 6.0,
+    "worst4": -8.59,
+    "worst4_pct": -3.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 26.51,
+     "2024": 48.79,
+     "2025": 28.03,
+     "2026": 24.97
+    }
+   },
+   "fifty": {
+    "final": 11696.48,
+    "pocket": 12331.77,
+    "maxdd_pct": 14.4,
+    "maxdd_usd": 735.17,
+    "avg_month": 556.47,
+    "avg_week": 127.96,
+    "worst4": -295.83,
+    "worst4_pct": -4.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 15.24,
+     "2024": 140.06,
+     "2025": 424.09,
+     "2026": 981.09
+    }
+   },
+   "salary_100": {
+    "final": 100.0,
+    "pocket": 1122.8,
+    "maxdd_pct": 14.4,
+    "maxdd_usd": 15.65,
+    "avg_month": 26.11,
+    "avg_week": 6.0,
+    "worst4": -8.59,
+    "worst4_pct": -3.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 26.51,
+     "2024": 48.79,
+     "2025": 28.03,
+     "2026": 24.97
+    }
+   },
+   "fifty_100": {
+    "final": 11696.48,
+    "pocket": 12331.77,
+    "maxdd_pct": 14.4,
+    "maxdd_usd": 735.17,
+    "avg_month": 556.47,
+    "avg_week": 127.96,
+    "worst4": -295.83,
+    "worst4_pct": -4.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 15.24,
+     "2024": 140.06,
+     "2025": 424.09,
+     "2026": 981.09
+    }
+   },
+   "salary_200": {
+    "final": 200.0,
+    "pocket": 2245.6,
+    "maxdd_pct": 14.4,
+    "maxdd_usd": 31.31,
+    "avg_month": 52.22,
+    "avg_week": 12.01,
+    "worst4": -17.19,
+    "worst4_pct": -3.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 53.02,
+     "2024": 97.58,
+     "2025": 56.05,
+     "2026": 49.95
+    }
+   },
+   "fifty_200": {
+    "final": 23392.96,
+    "pocket": 24663.55,
+    "maxdd_pct": 14.4,
+    "maxdd_usd": 1470.33,
+    "avg_month": 1112.94,
+    "avg_week": 255.92,
+    "worst4": -591.65,
+    "worst4_pct": -4.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 30.47,
+     "2024": 280.13,
+     "2025": 848.18,
+     "2026": 1962.17
+    }
+   },
+   "salary_300": {
+    "final": 300.0,
+    "pocket": 3368.41,
+    "maxdd_pct": 14.4,
+    "maxdd_usd": 46.96,
+    "avg_month": 78.34,
+    "avg_week": 18.01,
+    "worst4": -25.78,
+    "worst4_pct": -3.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 79.54,
+     "2024": 146.37,
+     "2025": 84.08,
+     "2026": 74.92
+    }
+   },
+   "fifty_300": {
+    "final": 35089.44,
+    "pocket": 36995.32,
+    "maxdd_pct": 14.4,
+    "maxdd_usd": 2205.5,
+    "avg_month": 1669.41,
+    "avg_week": 383.88,
+    "worst4": -887.48,
+    "worst4_pct": -4.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 45.71,
+     "2024": 420.19,
+     "2025": 1272.27,
+     "2026": 2943.26
+    }
+   },
+   "salary_500": {
+    "final": 500.0,
+    "pocket": 5614.01,
+    "maxdd_pct": 14.4,
+    "maxdd_usd": 78.27,
+    "avg_month": 130.56,
+    "avg_week": 30.02,
+    "worst4": -42.97,
+    "worst4_pct": -3.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 132.56,
+     "2024": 243.94,
+     "2025": 140.13,
+     "2026": 124.87
+    }
+   },
+   "fifty_500": {
+    "final": 58482.39,
+    "pocket": 61658.87,
+    "maxdd_pct": 14.4,
+    "maxdd_usd": 3675.83,
+    "avg_month": 2782.35,
+    "avg_week": 639.79,
+    "worst4": -1479.13,
+    "worst4_pct": -4.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 76.19,
+     "2024": 700.31,
+     "2025": 2120.45,
+     "2026": 4905.43
+    }
+   }
+  },
+  "fixed3": {
+   "label": "Fixed 3x",
+   "compound": {
+    "final": 24290987.47,
+    "pocket": 0.0,
+    "maxdd_pct": 20.1,
+    "maxdd_usd": 2090374.89,
+    "avg_month": 564904.36,
+    "avg_week": 129897.79,
+    "worst4": -778443.36,
+    "worst4_pct": -3.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {}
+   },
+   "salary": {
+    "final": 100.0,
+    "pocket": 1796.38,
+    "maxdd_pct": 20.1,
+    "maxdd_usd": 27.45,
+    "avg_month": 41.78,
+    "avg_week": 9.61,
+    "worst4": -18.91,
+    "worst4_pct": -5.1,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 49.05,
+     "2024": 82.84,
+     "2025": 41.18,
+     "2026": 38.48
+    }
+   },
+   "fifty": {
+    "final": 107930.35,
+    "pocket": 115394.75,
+    "maxdd_pct": 20.1,
+    "maxdd_usd": 10560.0,
+    "avg_month": 5191.28,
+    "avg_week": 1193.72,
+    "worst4": -3932.48,
+    "worst4_pct": -3.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 31.05,
+     "2024": 605.94,
+     "2025": 3200.91,
+     "2026": 11390.7
+    }
+   },
+   "salary_100": {
+    "final": 100.0,
+    "pocket": 1796.38,
+    "maxdd_pct": 20.1,
+    "maxdd_usd": 27.45,
+    "avg_month": 41.78,
+    "avg_week": 9.61,
+    "worst4": -18.91,
+    "worst4_pct": -5.1,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 49.05,
+     "2024": 82.84,
+     "2025": 41.18,
+     "2026": 38.48
+    }
+   },
+   "fifty_100": {
+    "final": 107930.35,
+    "pocket": 115394.75,
+    "maxdd_pct": 20.1,
+    "maxdd_usd": 10560.0,
+    "avg_month": 5191.28,
+    "avg_week": 1193.72,
+    "worst4": -3932.48,
+    "worst4_pct": -3.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 31.05,
+     "2024": 605.94,
+     "2025": 3200.91,
+     "2026": 11390.7
+    }
+   },
+   "salary_200": {
+    "final": 200.0,
+    "pocket": 3592.76,
+    "maxdd_pct": 20.1,
+    "maxdd_usd": 54.9,
+    "avg_month": 83.55,
+    "avg_week": 19.21,
+    "worst4": -37.82,
+    "worst4_pct": -5.1,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 98.09,
+     "2024": 165.68,
+     "2025": 82.35,
+     "2026": 76.95
+    }
+   },
+   "fifty_200": {
+    "final": 215860.71,
+    "pocket": 230789.5,
+    "maxdd_pct": 20.1,
+    "maxdd_usd": 21120.01,
+    "avg_month": 10382.56,
+    "avg_week": 2387.43,
+    "worst4": -7864.97,
+    "worst4_pct": -3.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 62.09,
+     "2024": 1211.89,
+     "2025": 6401.82,
+     "2026": 22781.4
+    }
+   },
+   "salary_300": {
+    "final": 300.0,
+    "pocket": 5389.15,
+    "maxdd_pct": 20.1,
+    "maxdd_usd": 82.35,
+    "avg_month": 125.33,
+    "avg_week": 28.82,
+    "worst4": -56.74,
+    "worst4_pct": -5.1,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 147.14,
+     "2024": 248.52,
+     "2025": 123.53,
+     "2026": 115.43
+    }
+   },
+   "fifty_300": {
+    "final": 323791.06,
+    "pocket": 346184.24,
+    "maxdd_pct": 20.1,
+    "maxdd_usd": 31680.01,
+    "avg_month": 15573.84,
+    "avg_week": 3581.15,
+    "worst4": -11797.45,
+    "worst4_pct": -3.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 93.14,
+     "2024": 1817.83,
+     "2025": 9602.74,
+     "2026": 34172.09
+    }
+   },
+   "salary_500": {
+    "final": 500.0,
+    "pocket": 8981.91,
+    "maxdd_pct": 20.1,
+    "maxdd_usd": 137.26,
+    "avg_month": 208.88,
+    "avg_week": 48.03,
+    "worst4": -94.56,
+    "worst4_pct": -5.1,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 245.23,
+     "2024": 414.19,
+     "2025": 205.88,
+     "2026": 192.38
+    }
+   },
+   "fifty_500": {
+    "final": 539651.77,
+    "pocket": 576973.74,
+    "maxdd_pct": 20.1,
+    "maxdd_usd": 52800.02,
+    "avg_month": 25956.41,
+    "avg_week": 5968.59,
+    "worst4": -19662.42,
+    "worst4_pct": -3.3,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 155.23,
+     "2024": 3029.72,
+     "2025": 16004.56,
+     "2026": 56953.49
+    }
+   }
+  },
+  "v60tier": {
+   "label": "v60 3-Tier (1x/2x/3x)",
+   "compound": {
+    "final": 61366.09,
+    "pocket": 0.0,
+    "maxdd_pct": 8.7,
+    "maxdd_usd": 2022.27,
+    "avg_month": 1424.79,
+    "avg_week": 327.63,
+    "worst4": -956.41,
+    "worst4_pct": -1.6,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {}
+   },
+   "salary": {
+    "final": 100.0,
+    "pocket": 758.56,
+    "maxdd_pct": 8.7,
+    "maxdd_usd": 9.24,
+    "avg_month": 17.64,
+    "avg_week": 4.06,
+    "worst4": -4.31,
+    "worst4_pct": -3.2,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 18.99,
+     "2024": 28.84,
+     "2025": 18.04,
+     "2026": 18.42
+    }
+   },
+   "fifty": {
+    "final": 2902.87,
+    "pocket": 2993.07,
+    "maxdd_pct": 8.7,
+    "maxdd_usd": 119.84,
+    "avg_month": 134.79,
+    "avg_week": 30.99,
+    "worst4": -59.88,
+    "worst4_pct": -3.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 12.0,
+     "2024": 45.76,
+     "2025": 93.0,
+     "2026": 199.25
+    }
+   },
+   "salary_100": {
+    "final": 100.0,
+    "pocket": 758.56,
+    "maxdd_pct": 8.7,
+    "maxdd_usd": 9.24,
+    "avg_month": 17.64,
+    "avg_week": 4.06,
+    "worst4": -4.31,
+    "worst4_pct": -3.2,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 18.99,
+     "2024": 28.84,
+     "2025": 18.04,
+     "2026": 18.42
+    }
+   },
+   "fifty_100": {
+    "final": 2902.87,
+    "pocket": 2993.07,
+    "maxdd_pct": 8.7,
+    "maxdd_usd": 119.84,
+    "avg_month": 134.79,
+    "avg_week": 30.99,
+    "worst4": -59.88,
+    "worst4_pct": -3.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 12.0,
+     "2024": 45.76,
+     "2025": 93.0,
+     "2026": 199.25
+    }
+   },
+   "salary_200": {
+    "final": 200.0,
+    "pocket": 1517.11,
+    "maxdd_pct": 8.7,
+    "maxdd_usd": 18.49,
+    "avg_month": 35.28,
+    "avg_week": 8.11,
+    "worst4": -8.63,
+    "worst4_pct": -3.2,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 37.98,
+     "2024": 57.68,
+     "2025": 36.08,
+     "2026": 36.84
+    }
+   },
+   "fifty_200": {
+    "final": 5805.73,
+    "pocket": 5986.14,
+    "maxdd_pct": 8.7,
+    "maxdd_usd": 239.69,
+    "avg_month": 269.58,
+    "avg_week": 61.99,
+    "worst4": -119.76,
+    "worst4_pct": -3.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 24.0,
+     "2024": 91.51,
+     "2025": 186.0,
+     "2026": 398.5
+    }
+   },
+   "salary_300": {
+    "final": 300.0,
+    "pocket": 2275.67,
+    "maxdd_pct": 8.7,
+    "maxdd_usd": 27.73,
+    "avg_month": 52.92,
+    "avg_week": 12.17,
+    "worst4": -12.94,
+    "worst4_pct": -3.2,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 56.97,
+     "2024": 86.52,
+     "2025": 54.12,
+     "2026": 55.27
+    }
+   },
+   "fifty_300": {
+    "final": 8708.6,
+    "pocket": 8979.22,
+    "maxdd_pct": 8.7,
+    "maxdd_usd": 359.53,
+    "avg_month": 404.37,
+    "avg_week": 92.98,
+    "worst4": -179.64,
+    "worst4_pct": -3.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 36.0,
+     "2024": 137.27,
+     "2025": 279.0,
+     "2026": 597.75
+    }
+   },
+   "salary_500": {
+    "final": 500.0,
+    "pocket": 3792.78,
+    "maxdd_pct": 8.7,
+    "maxdd_usd": 46.21,
+    "avg_month": 88.2,
+    "avg_week": 20.28,
+    "worst4": -21.57,
+    "worst4_pct": -3.2,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 94.94,
+     "2024": 144.19,
+     "2025": 90.2,
+     "2026": 92.11
+    }
+   },
+   "fifty_500": {
+    "final": 14514.33,
+    "pocket": 14965.36,
+    "maxdd_pct": 8.7,
+    "maxdd_usd": 599.22,
+    "avg_month": 673.95,
+    "avg_week": 154.97,
+    "worst4": -299.4,
+    "worst4_pct": -3.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 59.99,
+     "2024": 228.78,
+     "2025": 465.0,
+     "2026": 996.25
+    }
+   }
+  },
+  "cog": {
+   "label": "v61 Cognitive 4-Tier (1x/2x/3x/3.5x)",
+   "compound": {
+    "final": 99084.15,
+    "pocket": 0.0,
+    "maxdd_pct": 10.9,
+    "maxdd_usd": 4019.12,
+    "avg_month": 2301.96,
+    "avg_week": 529.33,
+    "worst4": -2292.21,
+    "worst4_pct": -2.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {}
+   },
+   "salary": {
+    "final": 100.0,
+    "pocket": 824.79,
+    "maxdd_pct": 10.9,
+    "maxdd_usd": 11.96,
+    "avg_month": 19.18,
+    "avg_week": 4.41,
+    "worst4": -5.52,
+    "worst4_pct": -2.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 15.6,
+     "2024": 33.9,
+     "2025": 20.73,
+     "2026": 21.57
+    }
+   },
+   "fifty": {
+    "final": 3703.04,
+    "pocket": 3921.49,
+    "maxdd_pct": 10.9,
+    "maxdd_usd": 195.76,
+    "avg_month": 174.99,
+    "avg_week": 40.24,
+    "worst4": -91.69,
+    "worst4_pct": -2.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 8.48,
+     "2024": 55.42,
+     "2025": 123.95,
+     "2026": 287.58
+    }
+   },
+   "salary_100": {
+    "final": 100.0,
+    "pocket": 824.79,
+    "maxdd_pct": 10.9,
+    "maxdd_usd": 11.96,
+    "avg_month": 19.18,
+    "avg_week": 4.41,
+    "worst4": -5.52,
+    "worst4_pct": -2.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 15.6,
+     "2024": 33.9,
+     "2025": 20.73,
+     "2026": 21.57
+    }
+   },
+   "fifty_100": {
+    "final": 3703.04,
+    "pocket": 3921.49,
+    "maxdd_pct": 10.9,
+    "maxdd_usd": 195.76,
+    "avg_month": 174.99,
+    "avg_week": 40.24,
+    "worst4": -91.69,
+    "worst4_pct": -2.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 8.48,
+     "2024": 55.42,
+     "2025": 123.95,
+     "2026": 287.58
+    }
+   },
+   "salary_200": {
+    "final": 200.0,
+    "pocket": 1649.59,
+    "maxdd_pct": 10.9,
+    "maxdd_usd": 23.93,
+    "avg_month": 38.36,
+    "avg_week": 8.82,
+    "worst4": -11.04,
+    "worst4_pct": -2.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 31.21,
+     "2024": 67.8,
+     "2025": 41.46,
+     "2026": 43.14
+    }
+   },
+   "fifty_200": {
+    "final": 7406.09,
+    "pocket": 7842.99,
+    "maxdd_pct": 10.9,
+    "maxdd_usd": 391.52,
+    "avg_month": 349.98,
+    "avg_week": 80.48,
+    "worst4": -183.38,
+    "worst4_pct": -2.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 16.96,
+     "2024": 110.84,
+     "2025": 247.9,
+     "2026": 575.15
+    }
+   },
+   "salary_300": {
+    "final": 300.0,
+    "pocket": 2474.38,
+    "maxdd_pct": 10.9,
+    "maxdd_usd": 35.89,
+    "avg_month": 57.54,
+    "avg_week": 13.23,
+    "worst4": -16.56,
+    "worst4_pct": -2.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 46.81,
+     "2024": 101.7,
+     "2025": 62.19,
+     "2026": 64.71
+    }
+   },
+   "fifty_300": {
+    "final": 11109.13,
+    "pocket": 11764.48,
+    "maxdd_pct": 10.9,
+    "maxdd_usd": 587.27,
+    "avg_month": 524.97,
+    "avg_week": 120.71,
+    "worst4": -275.08,
+    "worst4_pct": -2.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 25.44,
+     "2024": 166.26,
+     "2025": 371.85,
+     "2026": 862.73
+    }
+   },
+   "salary_500": {
+    "final": 500.0,
+    "pocket": 4123.97,
+    "maxdd_pct": 10.9,
+    "maxdd_usd": 59.82,
+    "avg_month": 95.91,
+    "avg_week": 22.05,
+    "worst4": -27.6,
+    "worst4_pct": -2.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 78.02,
+     "2024": 169.49,
+     "2025": 103.64,
+     "2026": 107.85
+    }
+   },
+   "fifty_500": {
+    "final": 18515.22,
+    "pocket": 19607.47,
+    "maxdd_pct": 10.9,
+    "maxdd_usd": 978.79,
+    "avg_month": 874.95,
+    "avg_week": 201.19,
+    "worst4": -458.46,
+    "worst4_pct": -2.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 42.4,
+     "2024": 277.09,
+     "2025": 619.75,
+     "2026": 1437.88
+    }
+   }
+  },
+  "cogturbo": {
+   "label": "v61 Cognitive Turbo (1x/2.2x/3.2x/4.0x)",
+   "compound": {
+    "final": 138179.59,
+    "pocket": 0.0,
+    "maxdd_pct": 11.4,
+    "maxdd_usd": 5926.59,
+    "avg_month": 3211.15,
+    "avg_week": 738.39,
+    "worst4": -3527.72,
+    "worst4_pct": -2.6,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {}
+   },
+   "salary": {
+    "final": 100.0,
+    "pocket": 872.39,
+    "maxdd_pct": 11.4,
+    "maxdd_usd": 12.5,
+    "avg_month": 20.29,
+    "avg_week": 4.67,
+    "worst4": -6.04,
+    "worst4_pct": -2.6,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 16.23,
+     "2024": 35.88,
+     "2025": 24.47,
+     "2026": 22.87
+    }
+   },
+   "fifty": {
+    "final": 4439.43,
+    "pocket": 4737.74,
+    "maxdd_pct": 11.4,
+    "maxdd_usd": 239.38,
+    "avg_month": 211.1,
+    "avg_week": 48.54,
+    "worst4": -121.67,
+    "worst4_pct": -2.6,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 8.92,
+     "2024": 62.19,
+     "2025": 165.3,
+     "2026": 357.65
+    }
+   },
+   "salary_100": {
+    "final": 100.0,
+    "pocket": 872.39,
+    "maxdd_pct": 11.4,
+    "maxdd_usd": 12.5,
+    "avg_month": 20.29,
+    "avg_week": 4.67,
+    "worst4": -6.04,
+    "worst4_pct": -2.6,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 16.23,
+     "2024": 35.88,
+     "2025": 24.47,
+     "2026": 22.87
+    }
+   },
+   "fifty_100": {
+    "final": 4439.43,
+    "pocket": 4737.74,
+    "maxdd_pct": 11.4,
+    "maxdd_usd": 239.38,
+    "avg_month": 211.1,
+    "avg_week": 48.54,
+    "worst4": -121.67,
+    "worst4_pct": -2.6,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 8.92,
+     "2024": 62.19,
+     "2025": 165.3,
+     "2026": 357.65
+    }
+   },
+   "salary_200": {
+    "final": 200.0,
+    "pocket": 1744.78,
+    "maxdd_pct": 11.4,
+    "maxdd_usd": 25.0,
+    "avg_month": 40.58,
+    "avg_week": 9.33,
+    "worst4": -12.08,
+    "worst4_pct": -2.6,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 32.45,
+     "2024": 71.76,
+     "2025": 48.95,
+     "2026": 45.74
+    }
+   },
+   "fifty_200": {
+    "final": 8878.87,
+    "pocket": 9475.47,
+    "maxdd_pct": 11.4,
+    "maxdd_usd": 478.76,
+    "avg_month": 422.19,
+    "avg_week": 97.08,
+    "worst4": -243.35,
+    "worst4_pct": -2.6,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 17.83,
+     "2024": 124.38,
+     "2025": 330.6,
+     "2026": 715.3
+    }
+   },
+   "salary_300": {
+    "final": 300.0,
+    "pocket": 2617.18,
+    "maxdd_pct": 11.4,
+    "maxdd_usd": 37.5,
+    "avg_month": 60.86,
+    "avg_week": 14.0,
+    "worst4": -18.13,
+    "worst4_pct": -2.6,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 48.68,
+     "2024": 107.64,
+     "2025": 73.42,
+     "2026": 68.62
+    }
+   },
+   "fifty_300": {
+    "final": 13318.3,
+    "pocket": 14213.21,
+    "maxdd_pct": 11.4,
+    "maxdd_usd": 718.14,
+    "avg_month": 633.29,
+    "avg_week": 145.62,
+    "worst4": -365.02,
+    "worst4_pct": -2.6,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 26.75,
+     "2024": 186.57,
+     "2025": 495.9,
+     "2026": 1072.94
+    }
+   },
+   "salary_500": {
+    "final": 500.0,
+    "pocket": 4361.96,
+    "maxdd_pct": 11.4,
+    "maxdd_usd": 62.5,
+    "avg_month": 101.44,
+    "avg_week": 23.33,
+    "worst4": -30.21,
+    "worst4_pct": -2.6,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 81.13,
+     "2024": 179.4,
+     "2025": 122.36,
+     "2026": 114.36
+    }
+   },
+   "fifty_500": {
+    "final": 22197.17,
+    "pocket": 23688.68,
+    "maxdd_pct": 11.4,
+    "maxdd_usd": 1196.9,
+    "avg_month": 1055.48,
+    "avg_week": 242.71,
+    "worst4": -608.37,
+    "worst4_pct": -2.6,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 44.58,
+     "2024": 310.95,
+     "2025": 826.5,
+     "2026": 1788.24
+    }
+   }
+  },
+  "v62pro": {
+   "label": "v62 Cognitive Pro (1x/2x/3x/3.5x)",
+   "compound": {
+    "final": 134027.89,
+    "pocket": 0.0,
+    "maxdd_pct": 14.5,
+    "maxdd_usd": 5960.02,
+    "avg_month": 3114.6,
+    "avg_week": 716.19,
+    "worst4": -3077.0,
+    "worst4_pct": -2.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {}
+   },
+   "salary": {
+    "final": 100.0,
+    "pocket": 876.55,
+    "maxdd_pct": 14.5,
+    "maxdd_usd": 15.91,
+    "avg_month": 20.38,
+    "avg_week": 4.69,
+    "worst4": -6.01,
+    "worst4_pct": -3.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 19.71,
+     "2024": 35.47,
+     "2025": 22.78,
+     "2026": 23.29
+    }
+   },
+   "fifty": {
+    "final": 4389.32,
+    "pocket": 4608.56,
+    "maxdd_pct": 14.5,
+    "maxdd_usd": 218.16,
+    "avg_month": 206.93,
+    "avg_week": 47.58,
+    "worst4": -112.63,
+    "worst4_pct": -2.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 10.77,
+     "2024": 64.22,
+     "2025": 153.98,
+     "2026": 348.69
+    }
+   },
+   "salary_100": {
+    "final": 100.0,
+    "pocket": 876.55,
+    "maxdd_pct": 14.5,
+    "maxdd_usd": 15.91,
+    "avg_month": 20.38,
+    "avg_week": 4.69,
+    "worst4": -6.01,
+    "worst4_pct": -3.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 19.71,
+     "2024": 35.47,
+     "2025": 22.78,
+     "2026": 23.29
+    }
+   },
+   "fifty_100": {
+    "final": 4389.32,
+    "pocket": 4608.56,
+    "maxdd_pct": 14.5,
+    "maxdd_usd": 218.16,
+    "avg_month": 206.93,
+    "avg_week": 47.58,
+    "worst4": -112.63,
+    "worst4_pct": -2.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 10.77,
+     "2024": 64.22,
+     "2025": 153.98,
+     "2026": 348.69
+    }
+   },
+   "salary_200": {
+    "final": 200.0,
+    "pocket": 1753.1,
+    "maxdd_pct": 14.5,
+    "maxdd_usd": 31.81,
+    "avg_month": 40.77,
+    "avg_week": 9.37,
+    "worst4": -12.03,
+    "worst4_pct": -3.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 39.42,
+     "2024": 70.95,
+     "2025": 45.57,
+     "2026": 46.59
+    }
+   },
+   "fifty_200": {
+    "final": 8778.65,
+    "pocket": 9217.12,
+    "maxdd_pct": 14.5,
+    "maxdd_usd": 436.32,
+    "avg_month": 413.85,
+    "avg_week": 95.16,
+    "worst4": -225.26,
+    "worst4_pct": -2.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 21.54,
+     "2024": 128.45,
+     "2025": 307.96,
+     "2026": 697.39
+    }
+   },
+   "salary_300": {
+    "final": 300.0,
+    "pocket": 2629.65,
+    "maxdd_pct": 14.5,
+    "maxdd_usd": 47.72,
+    "avg_month": 61.15,
+    "avg_week": 14.06,
+    "worst4": -18.04,
+    "worst4_pct": -3.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 59.13,
+     "2024": 106.42,
+     "2025": 68.35,
+     "2026": 69.88
+    }
+   },
+   "fifty_300": {
+    "final": 13167.97,
+    "pocket": 13825.67,
+    "maxdd_pct": 14.5,
+    "maxdd_usd": 654.49,
+    "avg_month": 620.78,
+    "avg_week": 142.75,
+    "worst4": -337.89,
+    "worst4_pct": -2.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 32.31,
+     "2024": 192.67,
+     "2025": 461.95,
+     "2026": 1046.08
+    }
+   },
+   "salary_500": {
+    "final": 500.0,
+    "pocket": 4382.76,
+    "maxdd_pct": 14.5,
+    "maxdd_usd": 79.53,
+    "avg_month": 101.92,
+    "avg_week": 23.44,
+    "worst4": -30.07,
+    "worst4_pct": -3.5,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 98.54,
+     "2024": 177.36,
+     "2025": 113.91,
+     "2026": 116.47
+    }
+   },
+   "fifty_500": {
+    "final": 21946.62,
+    "pocket": 23042.79,
+    "maxdd_pct": 14.5,
+    "maxdd_usd": 1090.81,
+    "avg_month": 1034.64,
+    "avg_week": 237.91,
+    "worst4": -563.16,
+    "worst4_pct": -2.4,
+    "rejected": 0,
+    "accepted": 1623,
+    "year_avg": {
+     "2023": 53.85,
+     "2024": 321.12,
+     "2025": 769.91,
+     "2026": 1743.47
+    }
+   }
+  }
+ },
+ "mincap": {
+  "10": {
+   "accepted": 1536,
+   "rejected": 87,
+   "final": 10355.93,
+   "net": 10345.93,
+   "avg_month": 240.6,
+   "avg_week": 55.33,
+   "maxdd_pct": 14.5
+  },
+  "20": {
+   "accepted": 1618,
+   "rejected": 5,
+   "final": 24819.4,
+   "net": 24799.4,
+   "avg_month": 576.73,
+   "avg_week": 132.62,
+   "maxdd_pct": 14.5
+  },
+  "30": {
+   "accepted": 1623,
+   "rejected": 0,
+   "final": 40208.37,
+   "net": 40178.37,
+   "avg_month": 934.38,
+   "avg_week": 214.86,
+   "maxdd_pct": 14.5
+  },
+  "50": {
+   "accepted": 1623,
+   "rejected": 0,
+   "final": 67013.94,
+   "net": 66963.94,
+   "avg_month": 1557.3,
+   "avg_week": 358.1,
+   "maxdd_pct": 14.5
+  },
+  "100": {
+   "accepted": 1623,
+   "rejected": 0,
+   "final": 134027.89,
+   "net": 133927.89,
+   "avg_month": 3114.6,
+   "avg_week": 716.19,
+   "maxdd_pct": 14.5
+  },
+  "300": {
+   "accepted": 1623,
+   "rejected": 0,
+   "final": 402083.66,
+   "net": 401783.66,
+   "avg_month": 9343.81,
+   "avg_week": 2148.58,
+   "maxdd_pct": 14.5
+  },
+  "500": {
+   "accepted": 1623,
+   "rejected": 0,
+   "final": 670139.44,
+   "net": 669639.44,
+   "avg_month": 15573.01,
+   "avg_week": 3580.96,
+   "maxdd_pct": 14.5
+  }
+ },
+ "grades": {
+  "A_PLUS": {
+   "n": 86,
+   "pct": 5.3,
+   "wr": 67.4,
+   "pf": 2.903,
+   "net_compound_path": 22872.52
+  },
+  "A_STRONG": {
+   "n": 165,
+   "pct": 10.2,
+   "wr": 48.5,
+   "pf": 4.132,
+   "net_compound_path": 45488.04
+  },
+  "B_BASE": {
+   "n": 270,
+   "pct": 16.6,
+   "wr": 55.2,
+   "pf": 2.8,
+   "net_compound_path": 34361.83
+  },
+  "C_DEFENSE": {
+   "n": 1102,
+   "pct": 67.9,
+   "wr": 46.8,
+   "pf": 2.011,
+   "net_compound_path": 31205.5
+  }
+ }
+}

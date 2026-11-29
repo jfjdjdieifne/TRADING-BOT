@@ -1,0 +1,10 @@
+{
+ "paper_n": 26,
+ "book_n": 26,
+ "common": 26,
+ "only_paper": 0,
+ "only_book": 0,
+ "price_mismatches": 0,
+ "late_entries": 0,
+ "exit_reason_match": 26
+}
