@@ -1,0 +1,170 @@
+== v63 Demo: brain=v61_turbo live_start=2024-04-01 ==
+🚀 دخول LONG ADAUSDT @ 0.628 | ستوب هيكلي 0.6259 | رافعة 1.0x (C) | هامش معزول 99.96 | تصفية بعيدة x299 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ADAUSDT LONG @ 0.6259 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): ADAUSDT -> 0.6293
+✅ إغلاق LONG ADAUSDT @ 0.6292 (SHIELD_BE) PnL=+0.12 | الكاش=100.04
+🚀 دخول LONG ADAUSDT @ 0.6249 | ستوب هيكلي 0.6229 | رافعة 1.0x (C) | هامش معزول 100.00 | تصفية بعيدة x312 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ADAUSDT LONG @ 0.6229 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): ADAUSDT -> 0.6262
+✅ إغلاق LONG ADAUSDT @ 0.6261 (SHIELD_BE) PnL=+0.12 | الكاش=100.08
+🚀 دخول LONG BNBUSDT @ 571.6 | ستوب هيكلي 570.0 | رافعة 1.0x (C) | هامش معزول 100.04 | تصفية بعيدة x357 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: BNBUSDT LONG @ 570.0 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): BNBUSDT -> 572.75
+✅ إغلاق LONG BNBUSDT @ 570.0 (EMERGENCY_STOP) PnL=-0.36 | الكاش=99.64
+🚀 دخول LONG AVAXUSDT @ 47.82 | ستوب هيكلي 47.5 | رافعة 1.0x (C) | هامش معزول 99.60 | تصفية بعيدة x149 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: AVAXUSDT LONG @ 47.5 (محاولة 1)
+✅ إغلاق LONG AVAXUSDT @ 47.5 (STOP_BLUE) PnL=-0.75 | الكاش=98.81
+🚀 دخول LONG SOLUSDT @ 180.54 | ستوب هيكلي 176.77 | رافعة 1.0x (C) | هامش معزول 45.57 | تصفية بعيدة x48 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: SOLUSDT LONG @ 176.77 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): SOLUSDT -> 180.91
+✅ إغلاق LONG SOLUSDT @ 180.9 (SHIELD_BE) PnL=+0.05 | الكاش=98.83
+🚀 دخول LONG SOLUSDT @ 176.06 | ستوب هيكلي 175.51 | رافعة 1.0x (C) | هامش معزول 98.79 | تصفية بعيدة x320 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: SOLUSDT LONG @ 175.51 (محاولة 1)
+✅ إغلاق LONG SOLUSDT @ 175.51 (STOP_BLUE) PnL=-0.39 | الكاش=98.37
+🚀 دخول SHORT ETHUSDT @ 3339.78 | ستوب هيكلي 3361.03 | رافعة 1.0x (C) | هامش معزول 98.33 | تصفية بعيدة x157 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ETHUSDT SHORT @ 3361.03 (محاولة 1)
+✅ إغلاق SHORT ETHUSDT @ 3333.11 (SHIELD_BE) PnL=+0.12 | الكاش=98.41
+🚀 دخول SHORT LINKUSDT @ 17.913 | ستوب هيكلي 17.986 | رافعة 3.2x (A) | هامش معزول 98.28 | تصفية بعيدة x77 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: LINKUSDT SHORT @ 17.986 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): LINKUSDT -> 17.877
+✅ إغلاق SHORT LINKUSDT @ 17.934 (V50_FLOOR_EXEC) PnL=-0.62 | الكاش=97.53
+🚀 دخول SHORT SOLUSDT @ 183.93 | ستوب هيكلي 184.52 | رافعة 1.0x (C) | هامش معزول 97.49 | تصفية بعيدة x312 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: SOLUSDT SHORT @ 184.52 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): SOLUSDT -> 183.56
+✅ إغلاق SHORT SOLUSDT @ 183.56 (SHIELD_BE) PnL=+0.12 | الكاش=97.57
+🚀 دخول SHORT ADAUSDT @ 0.6145 | ستوب هيكلي 0.6159 | رافعة 1.0x (C) | هامش معزول 97.53 | تصفية بعيدة x439 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ADAUSDT SHORT @ 0.6159 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): ADAUSDT -> 0.6132
+✅ إغلاق SHORT ADAUSDT @ 0.6132 (SHIELD_BE) PnL=+0.12 | الكاش=97.61
+🚀 دخول LONG LINKUSDT @ 18.037 | ستوب هيكلي 17.989 | رافعة 1.0x (C) | هامش معزول 97.57 | تصفية بعيدة x376 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: LINKUSDT LONG @ 17.989 (محاولة 1)
+✅ إغلاق LONG LINKUSDT @ 18.015 (V50_KNIFE_SCRATCH) PnL=-0.19 | الكاش=97.34
+🚀 دخول LONG SOLUSDT @ 176.71 | ستوب هيكلي 176.27 | رافعة 1.0x (C) | هامش معزول 97.30 | تصفية بعيدة x402 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: SOLUSDT LONG @ 176.27 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): SOLUSDT -> 177.07
+✅ إغلاق LONG SOLUSDT @ 176.86 (BREAKEVEN) PnL=+0.00 | الكاش=97.27
+🚀 دخول LONG ETHUSDT @ 3499.01 | ستوب هيكلي 3478.5 | رافعة 3.2x (A) | هامش معزول 97.14 | تصفية بعيدة x53 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ETHUSDT LONG @ 3478.5 (محاولة 1)
+✅ إغلاق LONG ETHUSDT @ 3478.5 (STOP_BLUE) PnL=-2.07 | الكاش=94.95
+🚀 دخول LONG LINKUSDT @ 17.361 | ستوب هيكلي 17.316 | رافعة 1.0x (C) | هامش معزول 94.91 | تصفية بعيدة x386 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: LINKUSDT LONG @ 17.316 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): LINKUSDT -> 17.396
+✅ إغلاق LONG LINKUSDT @ 17.367 (V50_FLOOR_EXEC) PnL=-0.05 | الكاش=94.82
+🚀 دخول SHORT BNBUSDT @ 608.5 | ستوب هيكلي 610.6 | رافعة 1.0x (C) | هامش معزول 94.79 | تصفية بعيدة x290 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: BNBUSDT SHORT @ 610.6 (محاولة 1)
+✅ إغلاق SHORT BNBUSDT @ 609.6 (V50_KNIFE_SCRATCH) PnL=-0.25 | الكاش=94.50
+🚀 دخول SHORT XRPUSDT @ 0.6184 | ستوب هيكلي 0.6212 | رافعة 1.0x (C) | هامش معزول 94.46 | تصفية بعيدة x221 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: XRPUSDT SHORT @ 0.6212 (محاولة 1)
+✅ إغلاق SHORT XRPUSDT @ 0.6185 (V58_P1_SHIELD) PnL=-0.08 | الكاش=94.34
+🚀 دخول SHORT SOLUSDT @ 173.96 | ستوب هيكلي 175.5 | رافعة 1.0x (C) | هامش معزول 94.30 | تصفية بعيدة x113 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: SOLUSDT SHORT @ 175.5 (محاولة 1)
+✅ إغلاق SHORT SOLUSDT @ 175.5 (STOP_BLUE) PnL=-0.90 | الكاش=93.36
+🚀 دخول LONG ETHUSDT @ 3503.8 | ستوب هيكلي 3483.22 | رافعة 1.0x (C) | هامش معزول 93.33 | تصفية بعيدة x170 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ETHUSDT LONG @ 3483.22 (محاولة 1)
+✅ إغلاق LONG ETHUSDT @ 3510.8 (SHIELD_BE) PnL=+0.11 | الكاش=93.40
+🚀 دخول LONG AVAXUSDT @ 46.19 | ستوب هيكلي 45.74 | رافعة 1.0x (C) | هامش معزول 88.60 | تصفية بعيدة x103 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: AVAXUSDT LONG @ 45.74 (محاولة 1)
+✅ إغلاق LONG AVAXUSDT @ 46.28 (SHIELD_BE) PnL=+0.11 | الكاش=93.44
+🚀 دخول LONG BNBUSDT @ 585.5 | ستوب هيكلي 580.5 | رافعة 2.2x (B) | هامش معزول 93.35 | تصفية بعيدة x53 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: BNBUSDT LONG @ 580.5 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): BNBUSDT -> 586.68
+✅ إغلاق LONG BNBUSDT @ 586.67 (SHIELD_BE) PnL=+0.25 | الكاش=93.52
+🚀 دخول SHORT ETHUSDT @ 3150.88 | ستوب هيكلي 3237.12 | رافعة 1.0x (C) | هامش معزول 33.20 | تصفية بعيدة x37 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ETHUSDT SHORT @ 3237.12 (محاولة 1)
+✅ إغلاق SHORT ETHUSDT @ 3144.59 (BREAKEVEN) PnL=+0.04 | الكاش=93.53
+⛔ رفض قانوني (MIN_NOTIONAL): BTCUSDT notional=28.53 < min=65.16
+🚀 دخول SHORT XRPUSDT @ 0.5162 | ستوب هيكلي 0.5173 | رافعة 1.0x (C) | هامش معزول 93.49 | تصفية بعيدة x469 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: XRPUSDT SHORT @ 0.5173 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): XRPUSDT -> 0.5151
+✅ إغلاق SHORT XRPUSDT @ 0.5151 (SHIELD_BE) PnL=+0.11 | الكاش=93.57
+🚀 دخول SHORT ADAUSDT @ 0.4914 | ستوب هيكلي 0.4947 | رافعة 2.2x (B) | هامش معزول 93.49 | تصفية بعيدة x68 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ADAUSDT SHORT @ 0.4947 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): ADAUSDT -> 0.4904
+✅ إغلاق SHORT ADAUSDT @ 0.4671 (TARGET_REJECTION) PnL=+10.57 | الكاش=103.98
+🚀 دخول LONG SOLUSDT @ 136.94 | ستوب هيكلي 135.4 | رافعة 1.0x (C) | هامش معزول 86.32 | تصفية بعيدة x89 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: SOLUSDT LONG @ 135.4 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): SOLUSDT -> 137.22
+✅ إغلاق LONG SOLUSDT @ 137.21 (SHIELD_BE) PnL=+0.10 | الكاش=104.01
+🚀 دخول LONG AVAXUSDT @ 34.56 | ستوب هيكلي 34.39 | رافعة 3.2x (A) | هامش معزول 103.88 | تصفية بعيدة x64 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: AVAXUSDT LONG @ 34.39 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): AVAXUSDT -> 34.63
+✅ إغلاق LONG AVAXUSDT @ 34.52 (V50_FLOOR_EXEC) PnL=-0.65 | الكاش=103.10
+🚀 دخول LONG XRPUSDT @ 0.4912 | ستوب هيكلي 0.4897 | رافعة 2.2x (B) | هامش معزول 103.01 | تصفية بعيدة x149 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: XRPUSDT LONG @ 0.4897 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): XRPUSDT -> 0.4922
+✅ إغلاق LONG XRPUSDT @ 0.4921 (SHIELD_BE) PnL=+0.27 | الكاش=103.19
+🚀 دخول LONG AVAXUSDT @ 34.27 | ستوب هيكلي 33.87 | رافعة 2.2x (B) | هامش معزول 82.74 | تصفية بعيدة x39 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: AVAXUSDT LONG @ 33.87 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): AVAXUSDT -> 34.34
+✅ إغلاق LONG AVAXUSDT @ 34.34 (SHIELD_BE) PnL=+0.22 | الكاش=103.26
+🚀 دخول LONG LINKUSDT @ 12.913 | ستوب هيكلي 12.718 | رافعة 1.0x (C) | هامش معزول 64.94 | تصفية بعيدة x66 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: LINKUSDT LONG @ 12.718 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): LINKUSDT -> 12.939
+✅ إغلاق LONG LINKUSDT @ 12.938 (SHIELD_BE) PnL=+0.08 | الكاش=103.29
+🚀 دخول LONG ETHUSDT @ 2972.99 | ستوب هيكلي 2967.74 | رافعة 1.0x (C) | هامش معزول 103.25 | تصفية بعيدة x566 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ETHUSDT LONG @ 2967.74 (محاولة 1)
+✅ إغلاق LONG ETHUSDT @ 2967.74 (STOP_BLUE) PnL=-0.26 | الكاش=102.94
+🚀 دخول SHORT AVAXUSDT @ 34.85 | ستوب هيكلي 35.13 | رافعة 1.0x (C) | هامش معزول 102.90 | تصفية بعيدة x124 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: AVAXUSDT SHORT @ 35.13 (محاولة 1)
+✅ إغلاق SHORT AVAXUSDT @ 35.04 (V50_KNIFE_SCRATCH) PnL=-0.64 | الكاش=102.22
+🚀 دخول SHORT ADAUSDT @ 0.4572 | ستوب هيكلي 0.459 | رافعة 1.0x (C) | هامش معزول 102.18 | تصفية بعيدة x254 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ADAUSDT SHORT @ 0.459 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): ADAUSDT -> 0.4562
+✅ إغلاق SHORT ADAUSDT @ 0.4563 (SHIELD_BE) PnL=+0.12 | الكاش=102.26
+🚀 دخول SHORT ETHUSDT @ 3070.06 | ستوب هيكلي 3078.05 | رافعة 1.0x (C) | هامش معزول 102.22 | تصفية بعيدة x384 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ETHUSDT SHORT @ 3078.05 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): ETHUSDT -> 3063.91
+✅ إغلاق SHORT ETHUSDT @ 3078.05 (EMERGENCY_STOP) PnL=-0.35 | الكاش=101.83
+🚀 دخول SHORT BTCUSDT @ 64679.1 | ستوب هيكلي 65179.0 | رافعة 1.0x (C) | هامش معزول 101.79 | تصفية بعيدة x129 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: BTCUSDT SHORT @ 65179.0 (محاولة 1)
+✅ إغلاق SHORT BTCUSDT @ 64550.0 (SHIELD_BE) PnL=+0.12 | الكاش=101.87
+🚀 دخول SHORT XRPUSDT @ 0.5024 | ستوب هيكلي 0.5038 | رافعة 1.0x (C) | هامش معزول 101.83 | تصفية بعيدة x359 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: XRPUSDT SHORT @ 0.5038 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): XRPUSDT -> 0.5013
+✅ إغلاق SHORT XRPUSDT @ 0.5014 (SHIELD_BE) PnL=+0.12 | الكاش=101.91
+🚀 دخول SHORT XRPUSDT @ 0.4991 | ستوب هيكلي 0.5003 | رافعة 1.0x (C) | هامش معزول 101.87 | تصفية بعيدة x416 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: XRPUSDT SHORT @ 0.5003 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): XRPUSDT -> 0.4981
+✅ إغلاق SHORT XRPUSDT @ 0.5002 (STOP_BLUE) PnL=-0.33 | الكاش=101.50
+🚀 دخول SHORT SOLUSDT @ 146.19 | ستوب هيكلي 147.4 | رافعة 1.0x (C) | هامش معزول 101.46 | تصفية بعيدة x121 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: SOLUSDT SHORT @ 147.4 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): SOLUSDT -> 145.89
+✅ إغلاق SHORT SOLUSDT @ 147.4 (EMERGENCY_STOP) PnL=-0.91 | الكاش=100.51
+🚀 دخول LONG ETHUSDT @ 3163.33 | ستوب هيكلي 3148.47 | رافعة 1.0x (C) | هامش معزول 100.47 | تصفية بعيدة x213 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ETHUSDT LONG @ 3148.47 (محاولة 1)
+✅ إغلاق LONG ETHUSDT @ 3169.65 (SHIELD_BE) PnL=+0.12 | الكاش=100.55
+🚀 دخول LONG XRPUSDT @ 0.5435 | ستوب هيكلي 0.5427 | رافعة 1.0x (C) | هامش معزول 100.51 | تصفية بعيدة x679 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: XRPUSDT LONG @ 0.5427 (محاولة 1)
+✅ إغلاق LONG XRPUSDT @ 0.5427 (STOP_BLUE) PnL=-0.21 | الكاش=100.26
+🚀 دخول SHORT ETHUSDT @ 3234.16 | ستوب هيكلي 3240.3 | رافعة 1.0x (C) | هامش معزول 100.22 | تصفية بعيدة x527 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ETHUSDT SHORT @ 3240.3 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): ETHUSDT -> 3227.69
+✅ إغلاق SHORT ETHUSDT @ 3240.3 (STOP_BLUE) PnL=-0.27 | الكاش=99.91
+🚀 دخول LONG ADAUSDT @ 0.5012 | ستوب هيكلي 0.5004 | رافعة 1.0x (C) | هامش معزول 99.87 | تصفية بعيدة x626 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ADAUSDT LONG @ 0.5004 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): ADAUSDT -> 0.5023
+✅ إغلاق LONG ADAUSDT @ 0.5004 (EMERGENCY_STOP) PnL=-0.24 | الكاش=99.59
+🚀 دخول LONG ADAUSDT @ 0.4662 | ستوب هيكلي 0.4613 | رافعة 1.0x (C) | هامش معزول 88.05 | تصفية بعيدة x95 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: ADAUSDT LONG @ 0.4613 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): ADAUSDT -> 0.4672
+✅ إغلاق LONG ADAUSDT @ 0.4671 (SHIELD_BE) PnL=+0.11 | الكاش=99.62
+🚀 دخول LONG AVAXUSDT @ 35.06 | ستوب هيكلي 34.78 | رافعة 3.2x (A) | هامش معزول 99.21 | تصفية بعيدة x39 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: AVAXUSDT LONG @ 34.78 (محاولة 1)
+✅ إغلاق LONG AVAXUSDT @ 34.99 (V58_P1_SHIELD) PnL=-0.89 | الكاش=98.48
+🚀 دخول LONG AVAXUSDT @ 35.03 | ستوب هيكلي 34.78 | رافعة 2.2x (B) | هامش معزول 98.40 | تصفية بعيدة x64 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: AVAXUSDT LONG @ 34.78 (محاولة 1)
+✅ إغلاق LONG AVAXUSDT @ 34.97 (V58_P1_SHIELD) PnL=-0.54 | الكاش=97.77
+🚀 دخول SHORT LINKUSDT @ 14.061 | ستوب هيكلي 14.107 | رافعة 3.2x (A) | هامش معزول 97.64 | تصفية بعيدة x96 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: LINKUSDT SHORT @ 14.107 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): LINKUSDT -> 14.032
+✅ إغلاق SHORT LINKUSDT @ 14.032 (SHIELD_BE) PnL=+0.37 | الكاش=97.89
+🚀 دخول SHORT AVAXUSDT @ 34.85 | ستوب هيكلي 35.06 | رافعة 4.0x (A+) | هامش معزول 97.73 | تصفية بعيدة x41 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: AVAXUSDT SHORT @ 35.06 (محاولة 1)
+✅ إغلاق SHORT AVAXUSDT @ 35.06 (STOP_BLUE) PnL=-2.65 | الكاش=94.92
+🚀 دخول SHORT XRPUSDT @ 0.5157 | ستوب هيكلي 0.5198 | رافعة 1.0x (C) | هامش معزول 94.89 | تصفية بعيدة x126 عن الستوب
+🛡️ STOP_MARKET مُثبّت على المنصة: XRPUSDT SHORT @ 0.5198 (محاولة 1)
+🔄 تحديث STOP_MARKET (BREAKEVEN +1.0R): XRPUSDT -> 0.5146
+✅ إغلاق SHORT XRPUSDT @ 0.5006 (END_OF_DATA) PnL=+2.79 | الكاش=97.63
+
+📊 v63 demo: trades=46 skipped=6 boxes=18 cash=97.63
+PARITY: paper=46 book=26 late=0

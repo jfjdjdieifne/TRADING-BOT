@@ -1,0 +1,1 @@
+🛡️ *ترقية درع:* ADAUSDT تفعيل SWING_TRAIL 15m (+2.5R)
