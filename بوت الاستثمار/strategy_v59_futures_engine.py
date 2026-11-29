@@ -1152,7 +1152,18 @@ _V58_P1EXT = ("x4_p1_shield", "x6_spot_ultimate", "x7_spot_bear_cisd")
 #   v59 lab (bearish zones on the real chart == bullish zones inverted).
 FUTURES_COST = 0.0004        # 0.04% per side (entry + exit = 0.08% RT)
 FUT_LEVERAGE = 1.0           # 1.0 | 2.0 | 3.0 (set by the v59 lab)
-FUT_MAX_LOSS_PCT = {2: 0.025, 3: 0.032}   # of current cash, per trade
+FUT_MAX_LOSS_PCT = {2: 0.025, 3: 0.032, 3.5: 0.033}   # of current cash, per trade
+# ---- v61: structural physics anchor (universal, platform-independent) --
+# STRUCT_COST is the chart-physics ruler (box-width floor, breakeven
+# breathing room, lock/floor geometry). FEE/COST stays the exchange's
+# accounting fee (0.04%/side). FUT_STRUCT_ANCHOR off = v59/v60 behaviour.
+FUT_STRUCT_ANCHOR = False
+STRUCT_COST = 0.0010
+FUT_COGNITIVE_PATIENCE = False   # v61 k3: counter-HTF boxes need d=0.35 depth
+
+
+def _sc():
+    return STRUCT_COST if FUT_STRUCT_ANCHOR else COST
 
 def _v57_depth_on(eng, time):
     if V57_MODE not in _V57_SHIELD:
@@ -2582,7 +2593,7 @@ class ICTBoxEngine:
         _ltf_risk = entry - stop
         _need_htf = (STOP_SOURCE == "htf"
                      or (STOP_SOURCE == "hybrid"
-                         and _ltf_risk <= 2 * COST * entry))
+                         and _ltf_risk <= 2 * _sc() * entry))
         if _need_htf:
             # FIX2 nesting: when the LTF sniper sits inside a valid HTF
             # demand box, the HTF floor is the real invalidation. In
@@ -2620,7 +2631,7 @@ class ICTBoxEngine:
         # setup; the round-trip requirement is enforced at the FILL,
         # where risk is final (see _enter).
         _floor = (RISK_FLOOR_PCT / 100.0 * entry
-                  if RISK_FLOOR_STAGE == "both" else COST * entry)
+                  if RISK_FLOOR_STAGE == "both" else _sc() * entry)
         if risk <= _floor:
             self.cnt("reject_risk_below_one_fee")
             return
@@ -2887,7 +2898,7 @@ class ICTBoxEngine:
     def _red_ladder(self, entry_px: float, risk: float):
         """T1..T3 = HTF RedBox_BSL above entry whose first rung clears
         the net +3R line. Returns (ladder, gate_ok)."""
-        lock = ((entry_px * (1 + COST) + MIN_R * risk) / (1 - COST))
+        lock = ((entry_px * (1 + _sc()) + MIN_R * risk) / (1 - _sc()))
         seen = set()
         reds = []
         for r in (self.htf_canvas.active_reds()
@@ -3044,7 +3055,7 @@ class ICTBoxEngine:
                 self.cnt("fill_cancel_premium")
                 return
             risk = fill_px - s.stop
-            if risk <= max(COST * fill_px,
+            if risk <= max(_sc() * fill_px,
                            RISK_FLOOR_PCT / 100.0 * fill_px):
                 self.cnt("reject_risk_below_one_fee")
                 return
@@ -3095,6 +3106,14 @@ class ICTBoxEngine:
         if (V58_MODE in _V58_SEAT
                 and str(self.symbol).startswith(("SOLUSDT", "BTCUSDT"))):
             _v52_lvl = s.entry - V55_DEPTH * (s.entry - s.stop)
+        if FUT_COGNITIVE_PATIENCE:
+            _nar = getattr(self, "setup_narrative", None) or {}
+            _rp = (s.entry - s.stop) / s.entry if s.entry > 0 else 0.0
+            if (_nar.get("nar_flow_4h") == "BEAR"
+                    and _nar.get("nar_flow_1h") == "BEAR"
+                    and _rp <= 0.0085):
+                _v52_lvl = s.entry - 0.35 * (s.entry - s.stop)
+                self.cnt("v61_counter_htf_depth")
         if V57_MODE in _V57_MILK:
             _cd = (self.pool.get("v57_cd") or {}).get(self.symbol)
             if _cd is not None and time < _cd:
@@ -3215,7 +3234,7 @@ class ICTBoxEngine:
                 self.state = "WAIT_ANCHOR"
                 self.cnt("v35_dust_box_veto")
                 return
-            if risk <= max(COST * fill_px, RISK_FLOOR_PCT / 100.0 * fill_px):
+            if risk <= max(_sc() * fill_px, RISK_FLOOR_PCT / 100.0 * fill_px):
                 self.cnt("reject_risk_below_one_fee"); return
             ladder, ok = self._red_ladder(fill_px, risk)
             if not ok:
@@ -3226,7 +3245,7 @@ class ICTBoxEngine:
                 # it can never clear its own BE line. CISD_TIER3_EXEMPT
                 # decides whether the reclaim itself counts as the proof;
                 # both settings are measured, neither is assumed.
-                be_line = fill_px * (1 + 2 * COST)
+                be_line = fill_px * (1 + 2 * _sc())
                 if c < be_line and not (is_cisd and CISD_TIER3_EXEMPT):
                     self.cnt("tier3_fill_needs_proof"); return
             self.targets = ladder
@@ -3266,14 +3285,14 @@ class ICTBoxEngine:
         # FIX3 tier-3: after3 losses the reclaim must already be
         # above the breakeven line so the shield can never raw-lose
         if self.consec_losses >= LOSS_STREAK_RESET + 1:
-            if c < s.entry * (1 + 2 * COST):
+            if c < s.entry * (1 + 2 * _sc()):
                 self.cnt("tier3_fill_needs_proof")
                 return
         # target ladder must clear net +3R from THIS close (entry =
         # the confirm close itself, per prompt: "ندخل عند إغلاق
         # الشمعة" — the stop distance then equals risk exactly)
         risk = c - s.stop
-        if risk <= COST * c:
+        if risk <= _sc() * c:
             self.cnt("reject_risk_below_one_fee")
             return
         ladder, ok = self._red_ladder(c, risk)
@@ -3368,7 +3387,7 @@ class ICTBoxEngine:
         if not ok:
             self.cnt("fill_cancel_target_within_3r"); return
         if self.consec_losses >= LOSS_STREAK_RESET + 1:
-            if c < fill_px * (1 + 2 * COST):
+            if c < fill_px * (1 + 2 * _sc()):
                 self.cnt("tier3_fill_needs_proof"); return
         self.targets = ladder
         self.cnt(f"fill_v29_{ENTRY_ARM}")
@@ -3482,7 +3501,7 @@ class ICTBoxEngine:
         # the streak is never gated on a condition the market cannot
         # satisfy (the 2023 coma above came from gating the SETUP).
         if TIER3_ENTRY_CHOKE and self.consec_losses >= LOSS_STREAK_RESET + 1 \
-                and risk <= 2 * COST * fill_px:
+                and risk <= 2 * _sc() * fill_px:
             self.setup = None
             self.state = "WAIT_ANCHOR"
             self.cnt("tier3_skip_no_be_room")
@@ -3722,7 +3741,7 @@ class ICTBoxEngine:
         # mechanism that makes a 4th consecutive loss impossible.
         self._be_at_entry = False
         if TIER3_ENTRY_CHOKE and self.tier3_at_entry:
-            be = fill_px * (1 + 2 * COST)
+            be = fill_px * (1 + 2 * _sc())
             if be < fill_px + risk:      # keep the stop a real stop
                 self.stop_px = max(self.stop_px, be)
                 self.be_armed = True
@@ -3734,21 +3753,21 @@ class ICTBoxEngine:
         # v34 (2ب): the lock line is LOCK_R net of the round-trip fee, so
         # with LOCK_R=2.0 a position may never fall back under +2.00R once
         # an execution-frame CLOSE has reached it.
-        self.lock_line = ((fill_px * (1 + COST) + LOCK_R * risk)
-                          / (1 - COST))
+        self.lock_line = ((fill_px * (1 + _sc()) + LOCK_R * risk)
+                          / (1 - _sc()))
         # ---- v31 ARM 2: the FLOOR may arm later than the +3R gate ----
         # The entry gate above stays at MIN_R = 3.00 (sacred); the floor
         # that ends the ride is a separate line, swept by LOCK_ARM_R.
-        self.floor_line = ((fill_px * (1 + COST) + LOCK_ARM_R * risk)
-                           / (1 - COST))
+        self.floor_line = ((fill_px * (1 + _sc()) + LOCK_ARM_R * risk)
+                           / (1 - _sc()))
         if V54_MODE in _V54_MFAMILY:
             _mrisk = max(risk, fill_px * V54_MFLOOR)
-            self.floor_line = ((fill_px * (1 + COST) + LOCK_ARM_R * _mrisk)
-                               / (1 - COST))
+            self.floor_line = ((fill_px * (1 + _sc()) + LOCK_ARM_R * _mrisk)
+                               / (1 - _sc()))
         if V56_MODE in _V56_FLOOR:
             _prisk = max(risk, fill_px * V56_PROFIT_FLOOR)   # v56 asymmetric
-            self.floor_line = ((fill_px * (1 + COST) + LOCK_ARM_R * _prisk)
-                               / (1 - COST))
+            self.floor_line = ((fill_px * (1 + _sc()) + LOCK_ARM_R * _prisk)
+                               / (1 - _sc()))
         self.struct_trailed = False
         self.harvested = False
         self.protected_blue = s.wave_low
@@ -4163,7 +4182,7 @@ class ICTBoxEngine:
             floor_r = self.mfe_close
         # the armed price is expressed net of the round-trip cost, exactly as
         # lock_line is, so "+1.5R" means +1.5R AFTER fees
-        px = (self.entry_px * (1 + COST) + floor_r * self.risk) / (1 - COST)
+        px = (self.entry_px * (1 + _sc()) + floor_r * self.risk) / (1 - _sc())
         if px > self.stop_px:
             self.stop_px = px
             self.ratchet = True
@@ -4535,12 +4554,12 @@ class ICTBoxEngine:
         shield_close_only = (CLOSE_BASED_SHIELD and self.be_armed
                              and not self.ratchet
                              and self.stop_px
-                             <= self.entry_px * (1 + 2 * COST) + 1e-9)
+                             <= self.entry_px * (1 + 2 * _sc()) + 1e-9)
         hit = c <= self.stop_px if shield_close_only else l <= self.stop_px
         if defend and hit:
             px = (c if shield_close_only
                   else (self.stop_px if o >= self.stop_px else o))
-            be_now = self.entry_px * (1 + 2 * COST)
+            be_now = self.entry_px * (1 + 2 * _sc())
             _br = (V50_MODE in ("s1_shield_br", "s1s3_combo", "s1s2s3_combo")
                    and self.be_armed
                    and self.stop_px < be_now - 1e-9)
@@ -4700,7 +4719,7 @@ class ICTBoxEngine:
                 fired = c >= self.entry_px + float(rule[1:]) * self.risk
             elif rule == "NONE":
                 fired = False
-            be = self.entry_px * (1 + 2 * COST)       # entry + fees
+            be = self.entry_px * (1 + 2 * _sc())       # entry + fees
             # ---- v50 S1: SHIELD BREATHING ROOM ----------------------- #
             # The autopsy of the 452 SHIELD_BE trades found 146 (32.3%)
             # went on to print +2.0x without EVER breaking orig_stop, with
@@ -4743,7 +4762,7 @@ class ICTBoxEngine:
             if gross >= _minr and (
                     not STRUCT_TRAIL_NEEDS_DISP
                     or self.disp_mid or self.disp_bos):
-                be = self.entry_px * (1 + 2 * COST)
+                be = self.entry_px * (1 + 2 * _sc())
                 srcs = []
                 lens = ("v32" if TRAIL_LENS_PRE == "exec"
                         and STRUCT_TRAIL_SRC in ("exec", "htf", "both")
@@ -5203,7 +5222,7 @@ def run_backtest(data_dir: Path, start: str, end: str,
     global COST, MIN_RISK_PCT, MIN_R, LOCK_ARM_R, EXIT_SLIP
     COST = FEE + SLIPPAGE_BPS / 10000.0
     EXIT_SLIP = EXIT_SLIPPAGE_BPS / 10000.0
-    MIN_RISK_PCT = 2 * COST
+    MIN_RISK_PCT = 2 * _sc()
     # ---- v34 (2): THE 2:1 LAW, RESOLVED PER RUN -----------------------
     # MIN_R and LOCK_ARM_R are the two module constants every R threshold
     # in the engine already reads, so aliasing them here changes all four

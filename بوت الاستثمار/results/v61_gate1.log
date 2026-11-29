@@ -1,0 +1,35 @@
+[done] kA_L__NOV26__0.csv                     n= 16 net=   -2.16 pf=0.221 dd=2.7% 50s v47fires={'v50_floor': 2, 'v50_knife': 1}
+[done] kA_L__W1__0.csv                        n=138 net= +109.40 pf=3.261 dd=8.7% 268s v47fires={'v50_knife': 5, 'v50_floor': 8}
+[done] kA_L__MOD_Y2__0.csv                    n=265 net=  +34.73 pf=1.639 dd=11.2% 400s v47fires={'v50_knife': 14, 'v50_floor': 8}
+[done] kA_L__OLD7__0.csv                      n=144 net=  +10.77 pf=1.342 dd=12.0% 201s v47fires={'v50_floor': 9, 'v50_knife': 8}
+[done] kA_S__NOV26__0.csv                     n= 12 net=  +23.50 pf=18.508 dd=4.1% 54s v47fires={'v50_knife': 1, 'v50_floor': 2}
+[done] kA_S__W1__0.csv                        n=141 net=  +11.33 pf=1.424 dd=16.4% 195s v47fires={'v50_knife': 12, 'v50_floor': 12}
+[done] kA_S__MOD_Y2__0.csv                    n=233 net=  +73.88 pf=2.467 dd=10.1% 539s v47fires={'v50_floor': 5, 'v50_knife': 6}
+[done] kA_S__OLD7__0.csv                      n=166 net=  +56.64 pf=2.855 dd=5.8% 175s v47fires={'v50_knife': 15, 'v50_floor': 10}
+[done] kB_S__NOV26__0.csv                     n= 13 net=  +25.61 pf=18.872 dd=3.9% 52s v47fires={}
+[done] kB_S__W1__0.csv                        n=134 net=   +0.45 pf=1.018 dd=17.2% 202s v47fires={'v50_floor': 10, 'v50_knife': 8}
+[done] kB_S__MOD_Y2__0.csv                    n=244 net=  +35.20 pf=1.63 dd=11.6% 527s v47fires={'v50_floor': 12, 'v50_knife': 7}
+[done] kB_S__OLD7__0.csv                      n=173 net=  +48.67 pf=2.488 dd=6.8% 172s v47fires={'v50_knife': 13, 'v50_floor': 17}
+[done] kC_L__NOV26__0.csv                     n=  6 net=   -1.33 pf=0.082 dd=1.8% 47s v47fires={}
+[done] kC_L__W1__0.csv                        n=114 net=  +44.47 pf=2.247 dd=10.2% 252s v47fires={'v50_knife': 2, 'v50_floor': 6}
+[done] kC_L__MOD_Y2__0.csv                    n=188 net=  +21.03 pf=1.53 dd=10.1% 388s v47fires={'v50_floor': 12, 'v50_knife': 6}
+[done] kC_L__OLD7__0.csv                      n=116 net=  +29.98 pf=2.141 dd=8.5% 192s v47fires={'v50_floor': 8, 'v50_knife': 4}
+[done] kC_S__NOV26__0.csv                     n=  8 net=   +1.18 pf=1.766 dd=4.2% 52s v47fires={}
+[done] kC_S__W1__0.csv                        n=104 net=  +11.15 pf=1.489 dd=9.0% 191s v47fires={'v50_floor': 10, 'v50_knife': 7}
+[done] kC_S__MOD_Y2__0.csv                    n=218 net=  +36.93 pf=1.801 dd=8.9% 563s v47fires={'v50_floor': 10, 'v50_knife': 7}
+[done] kC_S__OLD7__0.csv                      n=107 net=  +54.67 pf=3.647 dd=5.7% 180s v47fires={'v50_floor': 5, 'v50_knife': 4}
+[k1_bi_anchored_1x] NOV26 n=26 net=+21.86 (L=14 S=12)
+[k2_bi_hybrid_physics_1x] NOV26 n=27 net=+23.95 (L=14 S=13)
+[k3_bi_cognitive_patience_1x] NOV26 n=12 net=-1.21 (L=5 S=7)
+[k1_bi_anchored_1x] W1 n=230 net=+117.28 (L=125 S=105)
+[k2_bi_hybrid_physics_1x] W1 n=226 net=+65.20 (L=124 S=102)
+[k3_bi_cognitive_patience_1x] W1 n=191 net=+39.18 (L=108 S=83)
+[k1_bi_anchored_1x] MOD_Y2 n=429 net=+154.00 (L=220 S=209)
+[k2_bi_hybrid_physics_1x] MOD_Y2 n=434 net=+89.10 (L=223 S=211)
+[k3_bi_cognitive_patience_1x] MOD_Y2 n=352 net=+60.65 (L=160 S=192)
+[k1_bi_anchored_1x] OLD7 n=252 net=+50.53 (L=117 S=135)
+[k2_bi_hybrid_physics_1x] OLD7 n=263 net=+44.49 (L=122 S=141)
+[k3_bi_cognitive_patience_1x] OLD7 n=185 net=+99.46 (L=97 S=88)
+GATE1: {'k1_bi_anchored_1x': 321.81, 'k2_bi_hybrid_physics_1x': 198.79, 'k3_bi_cognitive_patience_1x': 199.29} -> survivors: ['k1_bi_anchored_1x', 'k3_bi_cognitive_patience_1x']
+
+v61 gate1 total 4698s
