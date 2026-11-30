@@ -1,0 +1,10 @@
+{
+ "policy": "base_harsh",
+ "n": 1641,
+ "net": 646.3,
+ "pf": 2.016,
+ "wr": 48.6,
+ "maxdd": 16.5,
+ "tails_R5": 105,
+ "tails_R10": 55
+}

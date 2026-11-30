@@ -1,0 +1,11 @@
+[base_harsh] W1 merged n=230 net=+86.34
+[base_harsh] W2 merged n=210 net=+144.88
+[base_harsh] OLD7 merged n=262 net=+23.90
+[base_harsh__kA_L__MOD_Y1] n=298
+[base_harsh__kA_S__MOD_Y1] n=304
+[base_harsh] MOD_Y1 merged n=503 net=+309.75
+[base_harsh__kA_L__MOD_Y2] n=267
+[base_harsh__kA_S__MOD_Y2] n=228
+[base_harsh] MOD_Y2 merged n=436 net=+81.43
+SUMMARY {"policy": "base_harsh", "n": 1641, "net": 646.3, "pf": 2.016, "wr": 48.6, "maxdd": 16.5, "tails_R5": 105, "tails_R10": 55}
+done in 3223s

@@ -1161,6 +1161,8 @@ FUT_STRUCT_ANCHOR = False
 STRUCT_COST = 0.0010
 FUT_COGNITIVE_PATIENCE = False   # v61 k3: counter-HTF boxes need d=0.35 depth
 FUT_LIVE_START_TS = None         # v62: no entry may fill before this ts (paper/live gate)
+FUT_PEN_POLICY = ""              # v64 audit only: "" off | "strict" | "ttl3" (never ships on)
+FUT_PEN_MIN_BPS = 0.0            # v64: fill needs bar penetration > this many bps past fill_px
 
 
 def _sc():
@@ -3396,6 +3398,30 @@ class ICTBoxEngine:
 
     # ---------------- fill ------------------------------------------ #
     def _enter(self, s: Setup, fill_px, idx, time, cisd=False):
+        # ---- v64 PENETRATION GATE (audit only, default off): a resting
+        # limit at the seam is only deemed filled if the touch bar traded
+        # THROUGH fill_px by > FUT_PEN_MIN_BPS. "strict" cancels the setup
+        # on a superficial touch (Fresh Touch preserved); "ttl3" keeps the
+        # order alive up to 3 exec bars after the first superficial touch.
+        if FUT_PEN_POLICY and not cisd:
+            _bars = getattr(self.exec_canvas, "bars", [])
+            if 0 <= idx < len(_bars):
+                _l = float(_bars[idx][2])
+                _pen_bps = (fill_px - _l) / fill_px * 10000.0 if fill_px > 0 else 0.0
+                if not (_pen_bps > FUT_PEN_MIN_BPS):
+                    if FUT_PEN_POLICY == "ttl3":
+                        _t0 = getattr(s, "_pen_touch_idx", None)
+                        if _t0 is None:
+                            s._pen_touch_idx = idx
+                            self.cnt("v64_pen_ttl_wait")
+                            return
+                        if idx - _t0 <= 3:
+                            self.cnt("v64_pen_ttl_wait")
+                            return
+                    self.cnt("v64_pen_reject")
+                    self.setup = None
+                    self.state = "WAIT_ANCHOR"
+                    return
         # ---- v62 WARMUP_GATE: during warmup the state machine builds
         # structure/boxes/streak, but no retroactive late entry may fill.
         # Only a FRESH touch at/after FUT_LIVE_START_TS can open a trade.

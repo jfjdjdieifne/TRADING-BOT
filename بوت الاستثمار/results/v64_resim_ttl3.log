@@ -1,0 +1,11 @@
+[ttl3] W1 merged n=217 net=+6.34
+[ttl3] W2 merged n=218 net=+93.79
+[ttl3] OLD7 merged n=242 net=+37.50
+[ttl3__kA_L__MOD_Y1] n=275
+[ttl3__kA_S__MOD_Y1] n=312
+[ttl3] MOD_Y1 merged n=491 net=+261.89
+[ttl3__kA_L__MOD_Y2] n=223
+[ttl3__kA_S__MOD_Y2] n=208
+[ttl3] MOD_Y2 merged n=391 net=+48.72
+SUMMARY {"policy": "ttl3", "n": 1559, "net": 448.25, "pf": 1.758, "wr": 48.5, "maxdd": 14.3, "tails_R5": 87, "tails_R10": 43}
+done in 3262s
