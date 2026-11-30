@@ -1,0 +1,5 @@
+[base__kA_L__BTC22B__b0] n=14
+[base__kA_S__BTC22B__b0] n=18
+[base] BTC22B merged n=31 net=-0.46
+SUMMARY {"arm": "base__b0", "n": 31, "net": -0.46, "pf": 0.876, "wr": 54.8, "maxdd": 2.2, "tails_R5": 0, "tails_R10": 0, "banks_v65": 0, "months_neg": null}
+SUMMARY_B {"arm": "base__b0", "n": 31, "net": -0.46, "pf": 0.876, "wr": 54.8, "maxdd": 2.2, "tails_R5": 0, "tails_R10": 0, "banks_v65": 0, "months_neg": null}
