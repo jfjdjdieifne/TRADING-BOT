@@ -1164,6 +1164,8 @@ FUT_LIVE_START_TS = None         # v62: no entry may fill before this ts (paper/
 FUT_PEN_POLICY = ""              # v64 audit only: "" off | "strict" | "ttl3" (never ships on)
 FUT_PEN_MIN_BPS = 0.0            # v64: fill needs bar penetration > this many bps past fill_px
 V65_MODE = "off"                 # v65 DOL brain: off|m1_ladder|m2_context (never ships on)
+V66_MODE = "off"                 # v66: off|n1_post_t1_floor (never ships on)
+V66_FLOOR_FRAC = 1.0             # v66: 1.0=consumed box bottom | 0.70=70% of distance
 V65_FRONT_RUN = 0.85             # institutional front-run zone of T1 (owner spec 85%-100%)
 
 
@@ -3757,6 +3759,9 @@ class ICTBoxEngine:
         self.v65_consumed = set()      # v65: stations displaced-through
         self.v65_watch = None          # v65: (level, sweep_bar_low, sweep_idx)
         self.v65_prev_close = None     # v65: arrival semantics memory
+        self.v66_prev_t1 = None        # v66: last seen head target (bot, top)
+        self.v66_pending_floor = None  # v66: floor applied next bar
+        self.v66_touch_for = None      # v66: target bottom already touch-floored
         self.v65_counter = None        # v65: counter-HTF context latch
         # ---- v25: the story must PROVE itself before any protection
         self.disp_mid = False          # 4H PurpleBox.mid crossed
@@ -4467,6 +4472,11 @@ class ICTBoxEngine:
             self.mfe = max(self.mfe, (h - self.entry_px) / self.risk)
             self.mfe_close = max(self.mfe_close,
                                  (c - self.entry_px) / self.risk)
+        # ---- v66 n1: apply the consumed-target floor armed LAST bar ---
+        if V66_MODE == "n1" and getattr(self, "v66_pending_floor", None):
+            if self.v66_pending_floor > self.stop_px:
+                self.stop_px = self.v66_pending_floor
+            self.v66_pending_floor = None
         # ---- v65: ICT DOL liquidity-map & target-reaction brain -------
         # Active only once the trade is insured (shield armed / ratchet /
         # +2R printed). At each structural station: a body CLOSE through
@@ -5054,6 +5064,35 @@ class ICTBoxEngine:
                 # traded THROUGH the box — consumed, aim higher
                 self.targets.remove(T)
                 self.cnt("target_consumed")
+        # ---- v66 n1: POST-T1 CONSUMED-TARGET FLOOR --------------------
+        # Zero interference before the official target is touched. Once
+        # the head target T_k is consumed (popped above), its box bottom
+        # becomes a guaranteed structural floor from the NEXT bar: the
+        # ride to T2/T3/+25R stays alive, but a round-trip back to the
+        # $0.00 entry becomes impossible. A touch of T1 that closes back
+        # below its bottom without a native TARGET_REJECTION exit arms
+        # a floor under that rejection bar instead.
+        if V66_MODE == "n1" and self.risk > 0 and getattr(self, "qty", 0) > 0:
+            _cur = self.targets[0] if self.targets else None
+            _prev = getattr(self, "v66_prev_t1", None)
+            if _prev is not None:
+                _pb, _pt = _prev
+                if (_cur is None or _cur.y_bottom != _pb) and h >= _pb:
+                    _fl = (self.entry_px + V66_FLOOR_FRAC * (_pb - self.entry_px)
+                           - 0.05 * self.risk)
+                    if _fl > self.stop_px:
+                        self.v66_pending_floor = _fl
+                        self.cnt("v66_consumed_floor")
+                elif _cur is not None and _cur.y_bottom == _pb:
+                    if (h >= _pb and c < _pb
+                            and getattr(self, "v66_touch_for", None) != _pb):
+                        _fl = l - 0.05 * self.risk
+                        if _fl > self.stop_px:
+                            self.v66_pending_floor = _fl
+                            self.cnt("v66_touch_floor")
+                        self.v66_touch_for = _pb
+            self.v66_prev_t1 = ((_cur.y_bottom, _cur.y_top)
+                                if _cur is not None else None)
         # ---- FIX4: once the +3R lock is on, the ride continues with
         # the stop trailing ascending HTF BlueBox bottoms ABOVE the
         # lock (1H lens for the LTF snipers,4H board for the1h engine).
