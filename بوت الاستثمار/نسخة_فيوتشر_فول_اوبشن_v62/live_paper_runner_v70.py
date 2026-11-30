@@ -4,8 +4,9 @@
 + Weekly Vault Tracker (/vault inherited).
 
 Brains (sizing only, Zero Butterfly):
-  --brain v68_sniper_shielded (DEFAULT: sniper_turbo + peak brake
-      dd_from_peak>5% -> lev/caps x0.65 until recovery; 43m DD 17.3%)
+  --brain v70_trap_skipper_turbo (DEFAULT: trap-skipper turbo --
+      ZERO_TRAP/STOP_HUNT_TRAP at 0.0x shadow, full turbo sizes else;
+      43m Executed WR 52.8%, weekly40 wealth highest of the family)
   --brain v68_sniper_turbo    (NOISE 1x | B 2.8x | A 4.5x | A+ 5.0x)
   --brain v68_sniper          (B 2.5x, score2&streak>=1 -> 1.5x; A 4.0x)
   --brain v67_beast / v67_shredder / v61_turbo (references via v67)
@@ -188,7 +189,7 @@ def run_demo70(start, end, capital, brain, tg, sweep_frac=0.40):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--brain", default="v70_trap_skipper_shielded", choices=list(V63.BRAINS))
+    ap.add_argument("--brain", default="v70_trap_skipper_turbo", choices=list(V63.BRAINS))
     ap.add_argument("--start", default="2026-11-01"); ap.add_argument("--end", default="2026-11-21")
     ap.add_argument("--capital", type=float, default=100.0)
     ap.add_argument("--vault-frac", type=float, default=0.40)
