@@ -11,7 +11,8 @@
 # <200 chars, total backtest log target < 10KB (summary only by default;
 # LOG_TRADES=False), ~<10k orders (one seat, few dozen in the test window),
 # runtime << 12h (8 symbols, minute data, 2-month default window).
-# Default test window = untouched OOS gap Aug-Sep 2023. Change dates/cash freely.
+# Default test window = FULL YEARS 2023-2025 (site backtest limit 12h;
+# if it times out, run one year at a time). Change dates/cash freely.
 from AlgorithmImports import *
 
 STRUCT, FEE = 0.0010, 0.0004          # anchored physics vs accounting fee
@@ -71,7 +72,7 @@ class Sym:
 
 class K1Champion(QCAlgorithm):
     def Initialize(self):
-        self.SetStartDate(2023, 8, 1); self.SetEndDate(2023, 9, 30)   # OOS gap
+        self.SetStartDate(2023, 1, 1); self.SetEndDate(2025, 12, 31)  # full years
         self.SetCash(100)                                             # <- your balance
         self.SetBrokerageModel(BrokerageName.Binance, AccountType.Margin)
         self.SetTimeZone("Utc"); self.UniverseSettings.Resolution = Resolution.Minute
