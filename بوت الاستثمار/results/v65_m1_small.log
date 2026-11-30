@@ -1,0 +1,11 @@
+[m1__kA_L__NOV26__b0] n=16
+[m1__kA_S__NOV26__b0] n=18
+[m1] NOV26 merged n=33 net=+13.03
+[m1__kA_L__OOS23__b0] n=44
+[m1__kA_S__OOS23__b0] n=27
+[m1] OOS23 merged n=65 net=+12.30
+[m1__kA_L__OOS24__b0] n=30
+[m1__kA_S__OOS24__b0] n=21
+[m1] OOS24 merged n=47 net=+15.90
+SUMMARY {"arm": "m1__b0", "n": 145, "net": 41.22, "pf": 2.875, "wr": 56.6, "maxdd": 2.7, "tails_R5": 9, "tails_R10": 4, "banks_v65": 17, "months_neg": null}
+done in 493s

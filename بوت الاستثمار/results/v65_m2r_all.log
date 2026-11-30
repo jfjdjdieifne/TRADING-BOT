@@ -1,0 +1,20 @@
+[m2__kA_L__NOV26__b0] n=16
+[m2__kA_S__NOV26__b0] n=18
+[m2] NOV26 merged n=33 net=+13.03
+[m2__kA_L__OOS23__b0] n=44
+[m2__kA_S__OOS23__b0] n=27
+[m2] OOS23 merged n=65 net=+10.16
+[m2__kA_L__OOS24__b0] n=30
+[m2__kA_S__OOS24__b0] n=21
+[m2] OOS24 merged n=47 net=+15.90
+[m2__kA_L__W1__b0] n=156
+[m2__kA_S__W1__b0] n=145
+[m2] W1 merged n=271 net=+48.11
+[m2__kA_L__MOD_Y2__b0] n=277
+[m2__kA_S__MOD_Y2__b0] n=248
+[m2] MOD_Y2 merged n=491 net=+91.72
+[m2__kA_L__OLD7__b0] n=178
+[m2__kA_S__OLD7__b0] n=189
+[m2] OLD7 merged n=317 net=+68.04
+SUMMARY {"arm": "m2__b0", "n": 1224, "net": 246.96, "pf": 1.825, "wr": 52.5, "maxdd": 5.5, "tails_R5": 73, "tails_R10": 26, "banks_v65": 153, "months_neg": null}
+done in 2799s

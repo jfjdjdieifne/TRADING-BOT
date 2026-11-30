@@ -1163,6 +1163,8 @@ FUT_COGNITIVE_PATIENCE = False   # v61 k3: counter-HTF boxes need d=0.35 depth
 FUT_LIVE_START_TS = None         # v62: no entry may fill before this ts (paper/live gate)
 FUT_PEN_POLICY = ""              # v64 audit only: "" off | "strict" | "ttl3" (never ships on)
 FUT_PEN_MIN_BPS = 0.0            # v64: fill needs bar penetration > this many bps past fill_px
+V65_MODE = "off"                 # v65 DOL brain: off|m1_ladder|m2_context (never ships on)
+V65_FRONT_RUN = 0.85             # institutional front-run zone of T1 (owner spec 85%-100%)
 
 
 def _sc():
@@ -3752,6 +3754,10 @@ class ICTBoxEngine:
         self.v57_lows = []
         self.mfe_close = 0.0           # same, measured on CLOSES only
         self.t1_hit = False            # FIX4: T1 reached -> trail arm
+        self.v65_consumed = set()      # v65: stations displaced-through
+        self.v65_watch = None          # v65: (level, sweep_bar_low, sweep_idx)
+        self.v65_prev_close = None     # v65: arrival semantics memory
+        self.v65_counter = None        # v65: counter-HTF context latch
         # ---- v25: the story must PROVE itself before any protection
         self.disp_mid = False          # 4H PurpleBox.mid crossed
         self.disp_bos = False          # post-entry break of structure
@@ -4431,12 +4437,119 @@ class ICTBoxEngine:
         if x > self.v47_max_x:
             self.v47_max_x = x
 
+    def _v65_stations(self):
+        """v65 liquidity ladder (long-space; shorts run inverted tape):
+        S1 = first opposing RedBox_BSL pool below T1 (internal DOL),
+        S2front = 85% front-run of current T1, S2 = current T1 pool.
+        Returns ordered [(bottom, top, kind)]; a pool is DISPLACED only
+        by a close above its TOP, swept/rejected by a close back below
+        its BOTTOM after trading into it."""
+        if not self.targets:
+            return []
+        t1b, t1t = self.targets[0].y_bottom, self.targets[0].y_top
+        reds = {}
+        for cv in (self.htf_canvas, self.struct_canvas):
+            for b in cv.active_reds():
+                if self.entry_px < b.y_bottom < t1b:
+                    reds[round(float(b.y_bottom), 10)] = float(b.y_top)
+        out = []
+        if reds:
+            s1 = min(reds)
+            out.append((s1, reds[s1], "S1"))
+        fr = self.entry_px + V65_FRONT_RUN * (t1b - self.entry_px)
+        out.append((fr, fr, "FRONT"))
+        out.append((float(t1b), float(t1t), "T1"))
+        return out
+
     def _manage(self, o, h, l, c, idx, time, tf5=False):
         t = self.trade
         if self.risk > 0:
             self.mfe = max(self.mfe, (h - self.entry_px) / self.risk)
             self.mfe_close = max(self.mfe_close,
                                  (c - self.entry_px) / self.risk)
+        # ---- v65: ICT DOL liquidity-map & target-reaction brain -------
+        # Active only once the trade is insured (shield armed / ratchet /
+        # +2R printed). At each structural station: a body CLOSE through
+        # = displacement -> station consumed, broken pool becomes the
+        # structural floor; a sweep that CLOSES back inside = liquidity
+        # taken -> bank at the close (or CISD-confirm under the sweep
+        # bar's low within 3 bars). m2: counter-HTF treats S1 as the
+        # final target (any inside close banks); aligned flow only banks
+        # at FRONT/T1 and lets S1 convert into protection.
+        if V65_MODE in ("m1_ladder", "m2_context") and self.risk > 0 \
+                and getattr(self, "qty", 0) > 0 \
+                and (self.ratchet or getattr(self, "be_armed", False)
+                     or self.mfe >= 2.0):
+            if self.v65_counter is None:
+                # m2 context = RANGE vs EXPANSION, read structurally:
+                # if the primary DOL (T1) sits at/inside the 4H dealing
+                # range ceiling, the range caps the move -> harvest the
+                # internal station. If T1 is beyond the range high the
+                # sky is open (LRLR) -> ride to the external pool.
+                _pur = self.struct_canvas.purple
+                _tgt = self.targets[0].y_bottom if self.targets else None
+                self.v65_counter = bool(
+                    _pur is not None and _tgt is not None
+                    and _tgt <= _pur.y_top)
+            _cR = (c - self.entry_px) / self.risk
+            _pc = getattr(self, "v65_prev_close", None)
+            # deferred structural floor: armed by a displacement CLOSE,
+            # applied only from the NEXT bar (no intrabar lookahead --
+            # the same discipline as the v58 ratchet).
+            if getattr(self, "v65_pending_floor", None) is not None:
+                if self.v65_pending_floor > self.stop_px:
+                    self.stop_px = self.v65_pending_floor
+                self.v65_pending_floor = None
+            # pending CISD confirmation under a prior sweep bar
+            if self.v65_watch is not None:
+                _lvl, _slow, _sidx = self.v65_watch
+                if c > _lvl:                       # displacement won instead
+                    self.v65_consumed.add(round(_lvl, 8))
+                    self.v65_watch = None
+                elif c < _slow and idx > _sidx:
+                    self.cnt("v65_dol_cisd")
+                    self._exit(c, "V65_DOL_BANK", idx, time)
+                    return
+                elif idx - _sidx > 3:
+                    self.v65_watch = None
+            for _lvl, _top, _kind in self._v65_stations():
+                _key = round(_lvl, 8)
+                # ARRIVAL semantics: react only on the bar that first
+                # reaches the station from below (prev close < level).
+                if _key in self.v65_consumed or h < _lvl:
+                    continue
+                if _pc is None or _pc >= _lvl:
+                    continue
+                if c > _top and c > o:             # displacement thru pool
+                    self.v65_consumed.add(_key)
+                    self.cnt("v65_disp_through")
+                    if _kind in ("S1", "T1"):      # pool -> structural floor
+                        _fl = _lvl - 0.05 * self.risk
+                        if _fl > self.stop_px:
+                            self.v65_pending_floor = _fl
+                            self.cnt("v65_floor_from_station")
+                    if self.v65_watch and self.v65_watch[0] == _lvl:
+                        self.v65_watch = None
+                    continue
+                if c < _lvl:                       # swept, closed back inside
+                    _bank = _cR >= 1.0 and (
+                        _kind in ("FRONT", "T1") or V65_MODE == "m1_ladder"
+                        or self.v65_counter)
+                    if _bank and c < o:            # bearish rejection close
+                        self.cnt("v65_dol_bank")
+                        self._exit(c, "V65_DOL_BANK", idx, time)
+                        return
+                    if _bank:                      # arm CISD confirmation
+                        self.v65_watch = (_lvl, l, idx)
+                    self.v65_consumed.add(_key)
+                elif _kind != "FRONT":             # close inside the pool
+                    _bank = _cR >= 1.0 and (
+                        V65_MODE == "m1_ladder" or self.v65_counter
+                        or _kind == "T1")
+                    if _bank:                      # indecision: CISD watch
+                        self.v65_watch = (_lvl, l, idx)
+                    self.v65_consumed.add(_key)
+            self.v65_prev_close = c
         # ---- v58: HARD PROFIT RATCHET (x1/x5) --------------------------- #
         # Armed by the PREVIOUS bar's mfe, so the stop raised here can only
         # be hit by this bar's own later price action (no intrabar lookahead).
