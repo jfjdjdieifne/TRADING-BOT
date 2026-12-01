@@ -1,0 +1,66 @@
+{
+ "BASE_salary": {
+  "wealth": 2110.3,
+  "maxdd_pct": 25.0,
+  "executed": 1147,
+  "wr": 52.7,
+  "max_lose_streak": 9,
+  "profitable_months": "35/43"
+ },
+ "BASE_weekly40": {
+  "wealth": 474663.56,
+  "maxdd_pct": 24.1,
+  "executed": 1147,
+  "wr": 52.7,
+  "max_lose_streak": 9,
+  "profitable_months": "35/43"
+ },
+ "A1_salary": {
+  "wealth": 1935.83,
+  "maxdd_pct": 16.6,
+  "executed": 1147,
+  "wr": 62.0,
+  "max_lose_streak": 6,
+  "profitable_months": "36/43"
+ },
+ "A1_weekly40": {
+  "wealth": 294932.65,
+  "maxdd_pct": 15.0,
+  "executed": 1147,
+  "wr": 62.0,
+  "max_lose_streak": 6,
+  "profitable_months": "36/43"
+ },
+ "A2_salary": {
+  "wealth": 1576.58,
+  "maxdd_pct": 15.9,
+  "executed": 1147,
+  "wr": 62.0,
+  "max_lose_streak": 6,
+  "profitable_months": "38/43"
+ },
+ "A2_weekly40": {
+  "wealth": 104061.28,
+  "maxdd_pct": 14.7,
+  "executed": 1147,
+  "wr": 62.0,
+  "max_lose_streak": 6,
+  "profitable_months": "38/43"
+ },
+ "A3_salary": {
+  "wealth": 1652.27,
+  "maxdd_pct": 15.9,
+  "executed": 1147,
+  "wr": 62.0,
+  "max_lose_streak": 6,
+  "profitable_months": "38/43"
+ },
+ "A3_weekly40": {
+  "wealth": 131263.67,
+  "maxdd_pct": 14.8,
+  "executed": 1147,
+  "wr": 62.0,
+  "max_lose_streak": 6,
+  "profitable_months": "38/43"
+ }
+}
