@@ -187,6 +187,77 @@ def run_demo70(start, end, capital, brain, tg, sweep_frac=0.40):
     return S, tracker
 
 
+# ------------------------------------------------- Telegram UX v70 (buttons-first)
+KEYBOARD70 = {"inline_keyboard": [
+    [{"text": "📊 الحالة الآن", "callback_data": "status"},
+     {"text": "🎯 الرادار", "callback_data": "radar"}],
+    [{"text": "🏆 الإحصائيات", "callback_data": "stats"},
+     {"text": "💎 الدرجات", "callback_data": "grades"}],
+    [{"text": "🔍 آخر 5 صفقات", "callback_data": "last5"},
+     {"text": "🛡️ حالة الدرع", "callback_data": "shield"}],
+    [{"text": "🏦 الخزنة الأسبوعية", "callback_data": "vault"},
+     {"text": "🧠 تصدير للذكاء", "callback_data": "ai_export"}],
+    [{"text": "❓ مساعدة — شو فيني أعمل؟", "callback_data": "help"}]]}
+
+HELP70 = ("🤖 *مركز التحكم — بوت التداول الورقي v70*\n"
+          "لا حاجة لكتابة أي أمر: كل شيء بالكبسات أسفل أي رسالة.\n\n"
+          "📊 *الحالة الآن* — الرصيد، الصفقات المفتوحة، الربح الحالي\n"
+          "🎯 *الرادار* — إشارات قيد التكوّن (مطاردة حية للفرص)\n"
+          "🏆 *الإحصائيات* — نسبة النجاح و PF وأداء الفترة كاملة\n"
+          "💎 *الدرجات* — توزيع الصفقات حسب فئات القنّاص\n"
+          "🔍 *آخر 5 صفقات* — تفاصيل آخر الصفقات المنفذة والظلية\n"
+          "🛡️ *حالة الدرع* — الفرامل وسلسلة الخسائر الآن\n"
+          "🏦 *الخزنة الأسبوعية* — الجيب المقسوم وما سُحب منه\n"
+          "🧠 *تصدير للذكاء* — كبسولة جنائية كاملة للتحليل\n\n"
+          "أو اكتب /start لعرض هذه القائمة من جديد.")
+
+MENU70 = [{"command": "start", "description": "🏠 القائمة الرئيسية والمساعدة"},
+          {"command": "status", "description": "📊 الحالة الآن: رصيد وصفقات مفتوحة"},
+          {"command": "radar", "description": "🎯 الرادار: إشارات قيد التكوّن"},
+          {"command": "stats", "description": "🏆 الإحصائيات: نجاح و PF"},
+          {"command": "grades", "description": "💎 الدرجات: توزيع فئات القنّاص"},
+          {"command": "last5", "description": "🔍 آخر 5 صفقات منفذة"},
+          {"command": "shield", "description": "🛡️ حالة الدرع والفرامل"},
+          {"command": "vault", "description": "🏦 الخزنة الأسبوعية والجيب"},
+          {"command": "ai_export", "description": "🧠 تصدير جنائي للذكاء الاصطناعي"},
+          {"command": "help", "description": "❓ مساعدة: شرح كل كبسة"}]
+
+
+class Telegram70(V63.Telegram):
+    """v63 Telegram + لوحة كبسات منظمة ثابتة على الداشبورد + قائمة أوامر رسمية."""
+
+    def send(self, text, keyboard=True):
+        p = {"chat_id": self.chat or "demo", "text": text, "parse_mode": "Markdown"}
+        if keyboard: p["reply_markup"] = KEYBOARD70
+        return self._call("sendMessage", p)
+
+    def edit_dashboard(self, text):
+        if not self.dashboard_message_id: return self.pin_dashboard(text)
+        return self._call("editMessageText",
+                          {"chat_id": self.chat or "demo",
+                           "message_id": self.dashboard_message_id,
+                           "text": text, "parse_mode": "Markdown",
+                           "reply_markup": KEYBOARD70})
+
+    def register_commands(self):
+        if self.enabled: self._call("setMyCommands", {"commands": MENU70})
+
+    def poll_commands(self, handler):
+        if not self.enabled: return
+        r = self._call("getUpdates", {"offset": self._offset, "timeout": 1})
+        for upd in (r or {}).get("result", []) or []:
+            self._offset = upd["update_id"] + 1
+            msg = upd.get("message") or {}
+            cq = upd.get("callback_query") or {}
+            if cq.get("id"):
+                self._call("answerCallbackQuery", {"callback_query_id": cq["id"]})
+            text = msg.get("text") or (cq.get("data") or "")
+            if text:
+                cmd = text.strip().split()[0].lstrip("/").split("@")[0].lower()
+                reply = handler(cmd)
+                if reply: self.send(reply)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--brain", default="v70_trap_skipper_turbo", choices=list(V63.BRAINS))
@@ -197,16 +268,17 @@ def main():
     ap.add_argument("--once", action="store_true"); ap.add_argument("--poll-seconds", type=int, default=300)
     ap.add_argument("--feed", default="local_replay")
     a = ap.parse_args()
-    tg = Telegram(demo=a.demo_telegram)
+    tg = Telegram70(demo=a.demo_telegram); tg.register_commands()
     if a.feed == "binance_live" and not a.demo_telegram:
         S = Session(a.capital, a.brain); tracker = WeeklyVaultTracker(a.capital, a.vault_frac)
         cmds = dict(V63.COMMANDS); cmds["vault"] = lambda s: vault_text(tracker, s)
+        cmds["help"] = cmds["start"] = lambda s: HELP70
         tg.pin_dashboard(dashboard67(S, tracker))
         print(f"📡 LIVE PAPER v70 ({V63.BRAINS[a.brain]['label']}): داشبورد + /vault نشط.", flush=True)
         while True:
             tracker.on_balance(pd.Timestamp.now(tz="UTC"), S.cash)
             tg.edit_dashboard(dashboard67(S, tracker))
-            tg.poll_commands(lambda c: cmds.get(c, lambda s: "❓ أمر غير معروف")(S))
+            tg.poll_commands(lambda c: cmds.get(c, lambda s: HELP70)(S))
             if a.once:
                 return 0
             time.sleep(a.poll_seconds)
