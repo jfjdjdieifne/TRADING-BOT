@@ -1,0 +1,46 @@
+{
+ "BASE v70_trap_skipper_turbo": {
+  "label": "BASE v70_trap_skipper_turbo",
+  "wealth": 2110.3,
+  "pocket": 1970.44,
+  "maxdd_pct": 25.0,
+  "executed": 1147,
+  "wr": 52.7,
+  "max_lose_streak": 9,
+  "profitable_months": "35/43",
+  "ratchet_fired": 0
+ },
+ "A_ratchet_only": {
+  "label": "A_ratchet_only",
+  "wealth": 1296.4,
+  "pocket": 1184.02,
+  "maxdd_pct": 16.0,
+  "executed": 1147,
+  "wr": 62.0,
+  "max_lose_streak": 6,
+  "profitable_months": "38/43",
+  "ratchet_fired": 234
+ },
+ "B_knife_shadow_only": {
+  "label": "B_knife_shadow_only",
+  "wealth": 2034.73,
+  "pocket": 1895.87,
+  "maxdd_pct": 21.1,
+  "executed": 1109,
+  "wr": 52.8,
+  "max_lose_streak": 8,
+  "profitable_months": "34/43",
+  "ratchet_fired": 0
+ },
+ "C_ratchet+knife": {
+  "label": "C_ratchet+knife",
+  "wealth": 1194.06,
+  "pocket": 1082.49,
+  "maxdd_pct": 16.0,
+  "executed": 1109,
+  "wr": 62.2,
+  "max_lose_streak": 5,
+  "profitable_months": "38/43",
+  "ratchet_fired": 228
+ }
+}
