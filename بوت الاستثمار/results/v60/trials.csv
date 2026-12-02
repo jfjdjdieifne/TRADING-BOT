@@ -1,0 +1,5 @@
+trial_id,phase,hypothesis,config,window,fill_model,slippage_bps,fee_bps,n,final_equity,Calmar,maxDD_pct,n_Rge5,n_Rge10,verdict,reason
+E1_k010,2.4e,E1 limit up 0.10x stop_dist,k=0.10,REGISTERED,,,,,,,,,,registered,
+E1_k020,2.4e,E1 limit up 0.20x stop_dist,k=0.20,REGISTERED,,,,,,,,,,registered,
+E1_k030,2.4e,E1 limit up 0.30x stop_dist,k=0.30,REGISTERED,,,,,,,,,,registered,
+E2,2.4e,E2 confirmatory 5m close above seam then next-open market,single,REGISTERED,,,,,,,,,,registered,
