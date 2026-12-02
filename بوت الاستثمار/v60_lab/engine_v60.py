@@ -74,10 +74,13 @@ def run(config: dict, data, t0: str, t1: str) -> pd.DataFrame:
     slip = float(config.get("slippage_bps", 0))
     eng.SLIPPAGE_BPS = slip
     eng.EXIT_SLIPPAGE_BPS = slip
+    skipped = []
     for k, v in (config.get("engine_globals") or {}).items():
         if not hasattr(eng, k):
-            raise ValueError(f"unknown engine global in config: {k}")
+            skipped.append(k)          # tournament apply() guards the same way
+            continue
         setattr(eng, k, v)
+    run.last_skipped_knobs = skipped
     if isinstance(data, (str, Path)):
         data_dir = Path(data)
         ctx = None
