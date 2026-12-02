@@ -72,8 +72,13 @@ def norm(d):
 def run_sabotage(Ts):
     OUT.mkdir(parents=True, exist_ok=True)
     data = load_dict()
-    full = norm(E.run(E.CONFIG_X2_S3FAST24, data, T0, T1))
-    full.to_csv(OUT / "full_dict_run.csv", index=False)
+    ck = OUT / "full_dict_run.csv"
+    if ck.exists():
+        full = norm(pd.read_csv(ck))
+        print(f"full dict run loaded from checkpoint trades={len(full)}", flush=True)
+    else:
+        full = norm(E.run(E.CONFIG_X2_S3FAST24, data, T0, T1))
+        full.to_csv(ck, index=False)
     print(f"full dict run trades={len(full)}", flush=True)
     for T in Ts:
         t = pd.Timestamp(T, tz="UTC")
