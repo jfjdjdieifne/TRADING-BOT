@@ -34,6 +34,8 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 REF = ROOT / "strategy_v36_ict_champion.py"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 _counter = [0]
 
