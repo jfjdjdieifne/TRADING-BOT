@@ -37,6 +37,10 @@ def bopen_data():
         d = {}
         for s in BASE8:
             df = pd.read_parquet(PARQUET / f"{s}_5m.parquet")
+            df = df.rename(columns={"open": "Open", "high": "High",
+                                    "low": "Low", "close": "Close",
+                                    "volume": "Volume"})
+            df["Datetime"] = pd.to_datetime(df.Datetime).dt.tz_localize(None)
             df = df[(df.Datetime >= "2018-10-01") & (df.Datetime <= "2022-01-15")]
             d[f"{s}_5m"] = df.reset_index(drop=True)
         _bopen_cache["d"] = d
@@ -50,7 +54,7 @@ def ticks():
     out = {}
     for s in BASE8:
         df = pd.read_parquet(PARQUET / f"{s}_5m.parquet",
-                             columns=["Open", "High", "Low", "Close"])
+                             columns=["open", "high", "low", "close"])
         vals = np.unique(np.round(df.to_numpy().ravel(), 8))
         diffs = np.diff(vals)
         out[f"{s}_5m"] = float(diffs[diffs > 1e-12].min())
