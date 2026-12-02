@@ -110,6 +110,10 @@ if __name__ == "__main__":
         fetch_symbol(s, "2019-01", "2022-12", log, stats)
     for s in CANDS:
         fetch_symbol(s, "2021-01", "2026-11", log, stats)
+    # OOS_D (phase 2.4d, registered in results/v60/OOS_D_REGISTRATION.md
+    # BEFORE any run): collapsed/delisted USDT pairs, behaviour-not-profit.
+    for s in ["LUNAUSDT", "FTTUSDT", "SRMUSDT"]:
+        fetch_symbol(s, "2019-01", "2026-11", log, stats)
     (HERE / "listing_first_candle.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
     (HERE / "fetch_stats.json").write_text(json.dumps(stats, indent=1), encoding="utf-8")
     print("WROTE listing_first_candle.json + fetch_stats.json")
