@@ -60,6 +60,8 @@ def _materialise(data: dict, tmp: Path) -> Path:
 
 
 def run(config: dict, data, t0: str, t1: str) -> pd.DataFrame:
+    from guard import check_window
+    check_window(config, t0, t1)          # phase 2.0: B_sealed guard
     fill = config.get("fill_model", "touch")
     if fill != "touch":
         raise ValueError(f"fill_model={fill!r} declared but not implemented "

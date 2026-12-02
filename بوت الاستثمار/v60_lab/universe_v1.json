@@ -186,5 +186,23 @@
    "2026-11"
   ]
  },
- "data_gap_policy": "delete gaps, never interpolate; no backfill before listing"
+ "data_gap_policy": "delete gaps, never interpolate; no backfill before listing",
+ "time_split_amendment_phase2_0": {
+  "B_open": [
+   "2019-01",
+   "2021-12"
+  ],
+  "B_open_role": "accept/reject decisions",
+  "B_sealed": [
+   "2022-01",
+   "2022-12"
+  ],
+  "B_sealed_rule": "SEALED: no run may touch this range until the owner explicitly orders it in phase 5; engine guard raises unless config['unseal_B'] == True",
+  "OOS_A_role": "contaminated_informational: computed and displayed, never enters any accept/reject decision",
+  "decision_windows": [
+   "B_open",
+   "OOS_C"
+  ],
+  "note": "Original 0.3 split kept above for the record; this amendment supersedes window roles from phase 2 onward, per owner order at phase 2 start (before any run on 2019-2022)."
+ }
 }
