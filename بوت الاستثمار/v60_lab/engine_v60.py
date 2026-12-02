@@ -91,19 +91,35 @@ def run(config: dict, data, t0: str, t1: str) -> pd.DataFrame:
     return trades
 
 
-# ---- frozen preset: x2_s3fast24 on the m5_kz foundation (as generated
-# the preserved v58 books; see lab_spot_engine_unleashed.spot_run) ------
-CONFIG_X2_S3FAST24 = {
-    "capital": 100.0, "warmup_days": 60, "fee_bps": 10,
-    "slippage_bps": 0, "fill_model": "touch",
-    "engine_globals": {
+# ---- frozen preset: x2_s3fast24 EXACTLY as the preserved v58 books
+# were generated: lab_v50_tournament.apply (SHIPPED + arm knobs) with
+# lab_v58_tournament.apply58 on top. Replicated knob for knob. --------
+def _x2_globals():
+    import lab_v37_anti_fragile as L37
+    g = dict(L37.SHIPPED)
+    g.update({
+        "CAPITAL": 100.0, "FULL_100_DEPLOY": True, "MAX_OPEN_POSITIONS": 1,
+        "V43_POST3R_MODE": "off", "V44_PARTIAL_3R_FRAC": 0.0,
+        "V44_RUNNER_POST3R_MODE": "off", "V44_EXIT_BRAIN_MODE": "off",
+        "V45_BRAIN_MODE": "off", "V46_BRAIN_MODE": "off",
+        "V47_MODE": "off", "V48_MODE": "off", "V49_MODE": "off",
         "V50_MODE": "p1_knife", "V50_X": -0.25,
+        "V50_SHIELD_X": -0.30, "V50_KNIFE_X": -0.65,
+        "V49_CAP": 4.0, "V49_BOX_HOURS": 24.0, "V49_BOX_TOL": 0.0025,
+        "V48_X": -0.20, "V47_X1": 1.0, "V47_X2": 1.5,
+        "V47_RAISE_AT": 4.0, "V47_COOLDOWN_H": 8.0,
+        "SLIPPAGE_BPS": 0.0, "EXIT_SLIPPAGE_BPS": 0.0,
         "V52_MODE": "m5_kz", "V52_DEPTH": 0.35,
         "V53_MODE": "off", "V54_MODE": "off", "V55_MODE": "off", "V56_MODE": "off",
         "V57_MODE": "u1_stop_streak", "V58_MODE": "x2_s3_fast24",
-        "STRUCT_TF": "4h", "PER_COIN_COOLDOWN": 2, "COOLDOWN_DAYS": 14.0,
-        "EXIT_SLIPPAGE_BPS": 0.0, "SLIPPAGE_BPS": 0.0,
-    },
+    })
+    return g
+
+
+CONFIG_X2_S3FAST24 = {
+    "capital": 100.0, "warmup_days": 60, "fee_bps": 10,
+    "slippage_bps": 0, "fill_model": "touch",
+    "engine_globals": _x2_globals(),
 }
 
 WINDOWS_REF = {"W1": ("2023-10-01", "2024-03-31"), "W2": ("2024-05-01", "2024-10-31"),
