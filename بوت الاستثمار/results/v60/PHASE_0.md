@@ -111,3 +111,61 @@
 | # | question |
 |---|---|
 | Q1 (unchanged) | Run locally `python بوت الاستثمار/v60_lab/fetch_history.py`, then `python بوت الاستثمار/v60_lab/data_audit.py`, then `python بوت الاستثمار/v60_lab/complete_universe.py`, push data + listing_first_candle.json. On arrival I commit the completed universe_v1.json BEFORE any run(), then start phase 1. |
+
+## COMPLETION (data arrived via GitHub Actions data-v60 branch, SHA256 verified)
+
+### audit — 22 symbols (data/binance_5m_v60 parquet)
+
+| symbol | first | last | bars | expected | missing | gaps>3 | max_gap | zero_vol |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| ADAUSDT | 2019-01-01 | 2022-12-31 | 419970 | 420768 | 798 | 20 | 121 | 167 |
+| BTCUSDT | 2019-01-01 | 2022-12-31 | 419970 | 420768 | 798 | 20 | 121 | 42 |
+| BNBUSDT | 2019-01-01 | 2022-12-31 | 419970 | 420768 | 798 | 20 | 121 | 42 |
+| ETHUSDT | 2019-01-01 | 2022-12-31 | 419970 | 420768 | 798 | 20 | 121 | 42 |
+| XRPUSDT | 2019-01-01 | 2022-12-31 | 419970 | 420768 | 798 | 20 | 121 | 42 |
+| LINKUSDT | 2019-01-16 | 2022-12-31 | 415530 | 416328 | 798 | 20 | 121 | 4412 |
+| SOLUSDT | 2020-08-11 | 2022-12-31 | 251085 | 251352 | 267 | 9 | 57 | 177 |
+| AVAXUSDT | 2020-09-22 | 2022-12-31 | 238983 | 239250 | 267 | 9 | 57 | 609 |
+| DOTUSDT | 2021-01-01 | 2026-10-31 | 613227 | 613440 | 213 | 7 | 57 | 46 |
+| NEARUSDT | 2021-01-01 | 2026-10-31 | 613227 | 613440 | 213 | 7 | 57 | 32 |
+| ATOMUSDT | 2021-01-01 | 2026-10-31 | 613227 | 613440 | 213 | 7 | 57 | 168 |
+| LTCUSDT | 2021-01-01 | 2026-10-31 | 613227 | 613440 | 213 | 7 | 57 | 32 |
+| BCHUSDT | 2021-01-01 | 2026-10-31 | 613227 | 613440 | 213 | 7 | 57 | 135 |
+| ETCUSDT | 2021-01-01 | 2026-10-31 | 613227 | 613440 | 213 | 7 | 57 | 896 |
+| XLMUSDT | 2021-01-01 | 2026-10-31 | 613227 | 613440 | 213 | 7 | 57 | 38 |
+| ALGOUSDT | 2021-01-01 | 2026-10-31 | 613227 | 613440 | 213 | 7 | 57 | 327 |
+| HBARUSDT | 2021-01-01 | 2026-10-31 | 613227 | 613440 | 213 | 7 | 57 | 56 |
+| FILUSDT | 2021-01-01 | 2026-10-31 | 613227 | 613440 | 213 | 7 | 57 | 62 |
+| INJUSDT | 2021-01-01 | 2026-10-31 | 613227 | 613440 | 213 | 7 | 57 | 1090 |
+| OPUSDT | 2022-06-01 | 2026-10-31 | 464720 | 464736 | 16 | 1 | 17 | 134 |
+| APTUSDT | 2022-10-19 | 2026-10-31 | 424484 | 424500 | 16 | 1 | 17 | 134 |
+| ARBUSDT | 2023-03-23 | 2026-10-31 | 379676 | 379692 | 16 | 1 | 17 | 31 |
+
+### eligibility — strict criterion at fixed 2023-01-01 (avg daily quote vol Jan-2023; age at 2023-01-01)
+
+| symbol | avg_daily_quote_vol_2023_01 | first_candle | age_months_at_2023_01_01 | volume_ok | age_ok | ELIGIBLE |
+|---|---:|---|---:|:---:|:---:|:---:|
+| DOTUSDT | 31,700,143 | 2021-01* | 23.98* | yes | yes | **YES** |
+| NEARUSDT | 41,044,158 | 2021-01* | 23.98* | yes | yes | **YES** |
+| ATOMUSDT | 26,235,203 | 2021-01* | 23.98* | yes | yes | **YES** |
+| LTCUSDT | 66,270,431 | 2021-01* | 23.98* | yes | yes | **YES** |
+| ETCUSDT | 30,037,416 | 2021-01* | 23.98* | yes | yes | **YES** |
+| FILUSDT | 35,093,983 | 2021-01* | 23.98* | yes | yes | **YES** |
+| BCHUSDT | 8,188,356 | 2021-01* | 23.98* | no | yes | no |
+| XLMUSDT | 4,863,760 | 2021-01* | 23.98* | no | yes | no |
+| ALGOUSDT | 11,210,752 | 2021-01* | 23.98* | no | yes | no |
+| HBARUSDT | 7,408,593 | 2021-01* | 23.98* | no | yes | no |
+| INJUSDT | 11,130,385 | 2021-01* | 23.98* | no | yes | no |
+| OPUSDT | 58,451,649 | 2022-06 | 7.0 | yes | no | no |
+| APTUSDT | 156,188,554 | 2022-10 | 2.4 | yes | no | no |
+| ARBUSDT | 0 | 2023-03 | -2.7 | no | no | no |
+
+*2021-01 is the fetched-range floor: true listing is <= that date, so age >= 23.98 months — criterion applied literally at 2023-01-01. No coin admitted later under any circumstance. universe_v1.json committed completed (a9aead4) BEFORE any run() on candidates. Shariah screen: still owner-pending (run-all-then-delete rule stands).
+
+### gate 0
+
+| requirement | status |
+|---|---|
+| detailed audit table | PASS (above; gaps deleted policy, never interpolated) |
+| universe_v1.json complete + committed | PASS (a9aead4) |
+| warmup 60d registered | PASS (config_v60.json) |
