@@ -75,6 +75,64 @@ def _fresh_engine(fill_model="touch"):
     return mod
 
 
+def _install_c1a(eng, trigger_R: float, floor_R: float):
+    """C1a as an ENGINE rule on this fresh instance only (phase 2.4b):
+    a 5m CLOSE >= +trigger_R arms a +floor_R floor (live from the next
+    bar); a later 5m CLOSE <= floor exits at that close. Implemented by
+    wrapping ICTBoxEngine._manage on the loaded instance; the reference
+    file and every other rule stay untouched. 5m bars are the ones fed
+    with tf5=True, plus exec bars of the 5min engine itself."""
+    cls = eng.ICTBoxEngine
+    orig = cls._manage
+    fee = eng.FEE
+
+    def patched(self, o, h, l, c, idx, time, tf5=False):
+        is5m = tf5 or getattr(self, "exec_tf", "") == "5min"
+        if is5m and getattr(self, "_c1a_floor", None) is not None \
+                and getattr(self, "qty", 0) > 0 and c <= self._c1a_floor:
+            self._exit(c, "C1A_FLOOR", idx, time)
+            self._c1a_floor = None
+            return
+        orig(self, o, h, l, c, idx, time, tf5=tf5)
+        if is5m and getattr(self, "qty", 0) > 0 \
+                and getattr(self, "_c1a_floor", None) is None \
+                and getattr(self, "risk", 0) > 0 \
+                and (c - self.entry_px) / self.risk >= trigger_R:
+            self._c1a_floor = ((self.entry_px * (1 + fee) + floor_R * self.risk)
+                               / (1 - fee))
+
+    cls._manage = patched
+
+    # HTF engines only see 5m bars through manage_5m, which the champion
+    # keeps OFF (MANAGE_5M=False). For C1a we feed those bars to a
+    # C1a-ONLY wrapper (the original manage_5m management is NOT run, so
+    # no other exit can change) and open the feed gate on this instance.
+    def patched_manage_5m(self, o, h, l, c, time):
+        if getattr(self, "qty", 0) <= 0:
+            return
+        if getattr(self, "_c1a_floor", None) is not None and c <= self._c1a_floor:
+            self._exit(c, "C1A_FLOOR",
+                       max(0, len(self.exec_canvas.bars) - 1), time)
+            self._c1a_floor = None
+            return
+        if getattr(self, "_c1a_floor", None) is None \
+                and getattr(self, "risk", 0) > 0 \
+                and (c - self.entry_px) / self.risk >= trigger_R:
+            self._c1a_floor = ((self.entry_px * (1 + fee) + floor_R * self.risk)
+                               / (1 - fee))
+
+    cls.manage_5m = patched_manage_5m
+    eng.MANAGE_5M = True
+    # a fresh position must not inherit a previous trade's floor
+    orig_enter = cls._enter
+
+    def patched_enter(self, s, fill_px, idx, time, cisd=False):
+        self._c1a_floor = None
+        return orig_enter(self, s, fill_px, idx, time, cisd=cisd)
+
+    cls._enter = patched_enter
+
+
 def _materialise(data: dict, tmp: Path) -> Path:
     for sym, df in data.items():
         d = tmp / f"{sym}_5m"
@@ -94,11 +152,6 @@ def run(config: dict, data, t0: str, t1: str) -> pd.DataFrame:
     eng = _fresh_engine(fill)
     if fill == "through_tick":
         eng.FILL_TICK = dict(config.get("fill_tick") or {})
-    eng.CAPITAL = float(config.get("capital", 100.0))
-    eng.FEE = float(config.get("fee_bps", 10)) / 10000.0
-    slip = float(config.get("slippage_bps", 0))
-    eng.SLIPPAGE_BPS = slip
-    eng.EXIT_SLIPPAGE_BPS = slip
     skipped = []
     for k, v in (config.get("engine_globals") or {}).items():
         if not hasattr(eng, k):
@@ -106,6 +159,16 @@ def run(config: dict, data, t0: str, t1: str) -> pd.DataFrame:
             continue
         setattr(eng, k, v)
     run.last_skipped_knobs = skipped
+    # config-level execution costs WIN over preset globals (a preset may
+    # carry SLIPPAGE_BPS=0.0; the caller's slippage must not be silenced)
+    eng.CAPITAL = float(config.get("capital", 100.0))
+    eng.FEE = float(config.get("fee_bps", 10)) / 10000.0
+    slip = float(config.get("slippage_bps", 0))
+    eng.SLIPPAGE_BPS = slip
+    eng.EXIT_SLIPPAGE_BPS = slip
+    if config.get("c1a"):
+        _install_c1a(eng, float(config["c1a"].get("trigger", 3.0)),
+                     float(config["c1a"].get("floor", 0.5)))
     if isinstance(data, (str, Path)):
         data_dir = Path(data)
         ctx = None
