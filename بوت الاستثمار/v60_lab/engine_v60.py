@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""engine_v60.py -- phase 1: a PURE run() around the frozen reference
+engine (strategy_v36_ict_champion.py, NOT modified, spec 1.0).
+
+Purity contract:
+  * every call loads a FRESH module instance of the reference engine
+    (unique module name, its own globals dict) -- no state can leak
+    between runs, and the caller's process globals are never touched;
+  * config carries every knob; the same (config, data, t0, t1) always
+    returns the same trades DataFrame (deterministic);
+  * data: dict[str, DataFrame] of 5m OHLCV per symbol (Datetime UTC),
+    materialised to the engine's monthly-gz layout in a temp dir, or a
+    path to an existing engine data dir.
+
+config keys:
+  capital (100.0), warmup_days (60, frozen by spec 0.7),
+  fee_bps (10 -> engine FEE), slippage_bps (entry+exit stop slip),
+  fill_model: "touch" (reference behaviour). "through_1bp" /
+  "through_tick" / "next_bar" are DECLARED in the schema but NOT yet
+  implemented -- the reference engine fills on touch and may not be
+  modified (spec 1.0); passing them raises ValueError. This gap is
+  recorded in PHASE_1.md, not hidden.
+  engine_globals: dict of reference-engine module globals to override.
+"""
+from __future__ import annotations
+import importlib.util
+import sys
+import tempfile
+from pathlib import Path
+
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+REF = ROOT / "strategy_v36_ict_champion.py"
+
+_counter = [0]
+
+
+def _fresh_engine():
+    _counter[0] += 1
+    name = f"_ref_engine_v60_{_counter[0]}"
+    spec = importlib.util.spec_from_file_location(name, REF)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    sys.path.insert(0, str(ROOT))          # for `engine.causal_primitives`
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _materialise(data: dict, tmp: Path) -> Path:
+    for sym, df in data.items():
+        d = tmp / f"{sym}_5m"
+        d.mkdir(parents=True, exist_ok=True)
+        df = df.sort_values("Datetime")
+        for mon, g in df.groupby(df.Datetime.dt.strftime("%Y-%m")):
+            g.to_csv(d / f"{mon}.csv.gz", index=False, compression="gzip")
+    return tmp
+
+
+def run(config: dict, data, t0: str, t1: str) -> pd.DataFrame:
+    fill = config.get("fill_model", "touch")
+    if fill != "touch":
+        raise ValueError(f"fill_model={fill!r} declared but not implemented "
+                         f"in phase 1 (reference engine is touch-only, spec 1.0/1.3 gap)")
+    eng = _fresh_engine()
+    eng.CAPITAL = float(config.get("capital", 100.0))
+    eng.FEE = float(config.get("fee_bps", 10)) / 10000.0
+    slip = float(config.get("slippage_bps", 0))
+    eng.SLIPPAGE_BPS = slip
+    eng.EXIT_SLIPPAGE_BPS = slip
+    for k, v in (config.get("engine_globals") or {}).items():
+        if not hasattr(eng, k):
+            raise ValueError(f"unknown engine global in config: {k}")
+        setattr(eng, k, v)
+    if isinstance(data, (str, Path)):
+        data_dir = Path(data)
+        ctx = None
+    else:
+        ctx = tempfile.TemporaryDirectory()
+        data_dir = _materialise(data, Path(ctx.name))
+    try:
+        out = eng.run_backtest(data_dir, str(t0), str(t1),
+                               warmup_days=int(config.get("warmup_days", 60)),
+                               tag="v60")
+        trades = pd.DataFrame(out["trades"])
+    finally:
+        if ctx:
+            ctx.cleanup()
+    return trades
+
+
+# ---- frozen preset: x2_s3fast24 on the m5_kz foundation (as generated
+# the preserved v58 books; see lab_spot_engine_unleashed.spot_run) ------
+CONFIG_X2_S3FAST24 = {
+    "capital": 100.0, "warmup_days": 60, "fee_bps": 10,
+    "slippage_bps": 0, "fill_model": "touch",
+    "engine_globals": {
+        "V50_MODE": "p1_knife", "V50_X": -0.25,
+        "V52_MODE": "m5_kz", "V52_DEPTH": 0.35,
+        "V53_MODE": "off", "V54_MODE": "off", "V55_MODE": "off", "V56_MODE": "off",
+        "V57_MODE": "u1_stop_streak", "V58_MODE": "x2_s3_fast24",
+        "STRUCT_TF": "4h", "PER_COIN_COOLDOWN": 2, "COOLDOWN_DAYS": 14.0,
+        "EXIT_SLIPPAGE_BPS": 0.0, "SLIPPAGE_BPS": 0.0,
+    },
+}
+
+WINDOWS_REF = {"W1": ("2023-10-01", "2024-03-31"), "W2": ("2024-05-01", "2024-10-31"),
+               "OLD7": ("2023-01-01", "2023-07-31"), "MOD_Y1": ("2024-11-01", "2025-10-31"),
+               "MOD_Y2": ("2025-11-01", "2026-10-31")}
