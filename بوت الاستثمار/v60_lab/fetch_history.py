@@ -2,22 +2,24 @@
 # -*- coding: utf-8 -*-
 """fetch_history.py -- OWNER-RUN LOCALLY (sandbox has no Binance route).
 
-Downloads Binance Vision monthly 5m klines and writes them in the repo
-format: data/binance_5m/<SYM>_5m/YYYY-MM.csv.gz with columns
-Datetime,Open,High,Low,Close,Volume (UTC, bar-open stamps).
+Spec 0.5 (frozen):
+  * base 8 coins : 2019-01 -> 2022-12
+  * 14 candidates: 2021-01 -> 2026-11
+  * unified format: ONE parquet per symbol at
+        data/binance_5m_v60/<SYM>_5m.parquet
+    columns Datetime (UTC, millisecond), Open, High, Low, Close,
+    Volume, QuoteVolume. Microsecond source stamps are converted to
+    milliseconds automatically (magnitude detection).
+  * NO interpolation ever. A 404 month (pre-listing) is skipped and
+    logged; the first real candle per symbol is recorded in
+    v60_lab/listing_first_candle.json.
+Existing data/binance_5m/*.csv.gz files are NOT touched.
 
-Coverage:
-  * base 8 coins: 2019-01 .. 2022-12 (months before a coin's listing
-    return 404 and are skipped -- never backfilled).
-  * candidates: 2021-01 .. 2023-01 (enough to prove listing age > 12
-    months and to compute 2023-01 average daily quote volume; full
-    history for eligible coins: rerun with --full).
-
-Usage:  python fetch_history.py [--full]
+Requires: pandas, pyarrow.  Usage: python fetch_history.py
 """
 from __future__ import annotations
 import io
-import sys
+import json
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -25,7 +27,7 @@ from pathlib import Path
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-DATA = HERE.parent / "data" / "binance_5m"
+OUT = HERE.parent / "data" / "binance_5m_v60"
 BASE8 = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT", "AVAXUSDT", "LINKUSDT"]
 CANDS = ["DOTUSDT", "NEARUSDT", "ATOMUSDT", "LTCUSDT", "BCHUSDT", "ETCUSDT", "XLMUSDT",
          "ALGOUSDT", "HBARUSDT", "FILUSDT", "INJUSDT", "OPUSDT", "ARBUSDT", "APTUSDT"]
@@ -42,37 +44,46 @@ def months(a, b):
             y, m = y + 1, 1
 
 
-def fetch_month(sym, mon):
-    out = DATA / f"{sym}_5m" / f"{mon}.csv.gz"
-    if out.exists():
-        return "exists"
-    try:
-        with urllib.request.urlopen(URL.format(s=sym, m=mon), timeout=30) as r:
-            blob = r.read()
-    except Exception as e:
-        return f"skip({type(e).__name__})"          # 404 pre-listing or offline
-    z = zipfile.ZipFile(io.BytesIO(blob))
-    raw = pd.read_csv(io.BytesIO(z.read(z.namelist()[0])), header=None)
-    if str(raw.iloc[0, 0]).lower().startswith("open"):
-        raw = raw.iloc[1:].reset_index(drop=True)
-    df = pd.DataFrame({
-        "Datetime": pd.to_datetime(raw[0].astype("int64"), unit="ms", utc=True),
-        "Open": raw[1].astype(float), "High": raw[2].astype(float),
-        "Low": raw[3].astype(float), "Close": raw[4].astype(float),
-        "Volume": raw[5].astype(float)})
-    out.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(out, index=False, compression="gzip")
-    return f"ok({len(df)})"
+def to_ms(series):
+    """Binance stamps arrive in ms (old) or us (new). Auto-convert to ms."""
+    v = series.astype("int64")
+    return (v // 1000).where(v > 10**14, v)
+
+
+def fetch_symbol(sym, a, b, log):
+    frames, skipped = [], []
+    for mon in months(a, b):
+        try:
+            with urllib.request.urlopen(URL.format(s=sym, m=mon), timeout=30) as r:
+                blob = r.read()
+        except Exception:
+            skipped.append(mon)                      # 404 pre-listing: skip, log
+            continue
+        z = zipfile.ZipFile(io.BytesIO(blob))
+        raw = pd.read_csv(io.BytesIO(z.read(z.namelist()[0])), header=None)
+        if str(raw.iloc[0, 0]).lower().startswith("open"):
+            raw = raw.iloc[1:].reset_index(drop=True)
+        frames.append(pd.DataFrame({
+            "Datetime": pd.to_datetime(to_ms(raw[0]), unit="ms", utc=True),
+            "Open": raw[1].astype(float), "High": raw[2].astype(float),
+            "Low": raw[3].astype(float), "Close": raw[4].astype(float),
+            "Volume": raw[5].astype(float), "QuoteVolume": raw[7].astype(float)}))
+    if not frames:
+        log[sym] = {"first_candle": None, "skipped_months": skipped}
+        return
+    df = pd.concat(frames, ignore_index=True).drop_duplicates("Datetime").sort_values("Datetime")
+    OUT.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(OUT / f"{sym}_5m.parquet", index=False)
+    log[sym] = {"first_candle": str(df.Datetime.iloc[0]), "last_candle": str(df.Datetime.iloc[-1]),
+                "bars": int(len(df)), "skipped_months": skipped}
+    print(sym, log[sym]["first_candle"], "->", log[sym]["last_candle"], len(df), "skipped:", len(skipped), flush=True)
 
 
 if __name__ == "__main__":
-    full = "--full" in sys.argv
-    plan = [(s, "2019-01", "2022-12") for s in BASE8]
-    plan += [(s, "2021-01", "2026-11" if full else "2023-01") for s in CANDS]
-    for sym, a, b in plan:
-        stats = {}
-        for mon in months(a, b):
-            k = fetch_month(sym, mon).split("(")[0]
-            stats[k] = stats.get(k, 0) + 1
-        print(sym, stats, flush=True)
-    print("FINISHED. Now run: python data_audit.py")
+    log = {}
+    for s in BASE8:
+        fetch_symbol(s, "2019-01", "2022-12", log)
+    for s in CANDS:
+        fetch_symbol(s, "2021-01", "2026-11", log)
+    (HERE / "listing_first_candle.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
+    print("WROTE listing_first_candle.json -- now run data_audit.py then complete_universe.py")
