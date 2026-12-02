@@ -1,0 +1,15 @@
+{
+ "T": "2025-09-12 05:00",
+ "trades_closed_before_T": 252,
+ "closed_identical": true,
+ "open_at_T": 1,
+ "open_state_identical": true,
+ "open": [
+  {
+   "symbol": "ETHUSDT_5m",
+   "entry_time": "2025-09-10 20:00:00+00:00",
+   "identical": true
+  }
+ ],
+ "PASS": true
+}
