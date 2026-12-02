@@ -40,10 +40,34 @@ if str(ROOT) not in sys.path:
 _counter = [0]
 
 
-def _fresh_engine():
+FILL_MODELS = ("touch", "through_1bp", "through_tick", "next_bar")
+_TOUCH_SRC = "        if l <= _v52_lvl:\n            s.touched = True"
+_FILL_SRC = {
+    "through_1bp": "        if l <= _v52_lvl * (1 - 0.0001):\n            s.touched = True",
+    "through_tick": "        if l <= _v52_lvl - FILL_TICK.get(str(self.symbol), 0.0):\n            s.touched = True",
+    "next_bar": ("        if l <= _v52_lvl:\n"
+                 "            if getattr(s, \"_nb_touch_idx\", None) == idx - 1:\n"
+                 "                s.touched = True\n"
+                 "            s._nb_touch_idx = idx"),
+}
+
+
+def _fresh_engine(fill_model="touch"):
+    """Load a FRESH instance of the reference engine. The reference FILE
+    is never modified: for non-touch fill models the single limit-touch
+    line of the loaded instance is source-transformed in memory/temp
+    (the fill layer, spec 2.2); 'touch' loads the file verbatim."""
     _counter[0] += 1
     name = f"_ref_engine_v60_{_counter[0]}"
-    spec = importlib.util.spec_from_file_location(name, REF)
+    src_path = REF
+    if fill_model != "touch":
+        src = REF.read_text(encoding="utf-8")
+        assert src.count(_TOUCH_SRC) == 1, "limit-touch line not unique in reference"
+        src = src.replace(_TOUCH_SRC, _FILL_SRC[fill_model])
+        tmp = Path(tempfile.mkdtemp()) / f"ref_engine_{fill_model}.py"
+        tmp.write_text(src, encoding="utf-8")
+        src_path = tmp
+    spec = importlib.util.spec_from_file_location(name, src_path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules[name] = mod
     sys.path.insert(0, str(ROOT))          # for `engine.causal_primitives`
@@ -65,10 +89,11 @@ def run(config: dict, data, t0: str, t1: str) -> pd.DataFrame:
     from guard import check_window
     check_window(config, t0, t1)          # phase 2.0: B_sealed guard
     fill = config.get("fill_model", "touch")
-    if fill != "touch":
-        raise ValueError(f"fill_model={fill!r} declared but not implemented "
-                         f"in phase 1 (reference engine is touch-only, spec 1.0/1.3 gap)")
-    eng = _fresh_engine()
+    if fill not in FILL_MODELS:
+        raise ValueError(f"unknown fill_model {fill!r}")
+    eng = _fresh_engine(fill)
+    if fill == "through_tick":
+        eng.FILL_TICK = dict(config.get("fill_tick") or {})
     eng.CAPITAL = float(config.get("capital", 100.0))
     eng.FEE = float(config.get("fee_bps", 10)) / 10000.0
     slip = float(config.get("slippage_bps", 0))
