@@ -26,12 +26,12 @@ def main():
         p = PQ / f"{c['symbol']}_5m.parquet"
         if not p.exists():
             missing.append(c["symbol"]); continue
-        d = pd.read_parquet(p, columns=["Datetime", "QuoteVolume"])
+        d = pd.read_parquet(p, columns=["Datetime"])
         d["Datetime"] = pd.to_datetime(d.Datetime, utc=True)
         first = d.Datetime.iloc[0]
-        jan = d[(d.Datetime >= REF) & (d.Datetime < REF + pd.Timedelta(days=31))]
-        daily = jan.set_index("Datetime").QuoteVolume.resample("1D").sum()
-        avg_daily = float(daily.mean()) if len(daily) else 0.0
+        stats_p = HERE / "fetch_stats.json"
+        stats = json.loads(stats_p.read_text(encoding="utf-8")) if stats_p.exists() else {}
+        avg_daily = float(stats.get(c["symbol"], {}).get("avg_daily_quote_volume_2023_01", 0.0))
         age_months = (REF - first).days / 30.4375
         c["avg_daily_quote_volume_2023_01"] = round(avg_daily, 2)
         c["listing_first_month"] = str(first)[:7]
