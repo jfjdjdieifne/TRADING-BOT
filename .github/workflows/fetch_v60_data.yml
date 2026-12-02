@@ -31,6 +31,7 @@ jobs:
           mkdir -p /tmp/pub
           cp -r "$D" /tmp/pub/binance_5m_v60
           cp "$(find . -name listing_first_candle.json | head -1)" /tmp/pub/
+          cp "$(find . -name fetch_stats.json | head -1)" /tmp/pub/
           cp audit.txt /tmp/pub/
           (cd /tmp/pub && sha256sum binance_5m_v60/*.parquet > SHA256.txt)
           git config user.name "github-actions"

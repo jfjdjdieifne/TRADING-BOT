@@ -28,8 +28,8 @@ def _stats(sym, t, v):
 
 
 def audit_parquet(sym_dir_file):
-    d = pd.read_parquet(sym_dir_file, columns=["Datetime", "Volume"])
-    return _stats(sym_dir_file.stem, pd.to_datetime(d.Datetime, utc=True), d.Volume)
+    d = pd.read_parquet(sym_dir_file, columns=["Datetime", "volume"])
+    return _stats(sym_dir_file.stem, pd.to_datetime(d.Datetime, utc=True), d.volume)
 
 
 def audit_gz(sym_dir):
