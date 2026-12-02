@@ -24,7 +24,7 @@ def load(t0, t1):
     data = {}
     warm = (pd.Timestamp(t0) - pd.Timedelta(days=75)).strftime("%Y-%m")
     for d in sorted(DATA.iterdir()):
-        fs = [f for f in sorted(d.glob("*.csv.gz")) if warm <= f.stem <= t1[:7]]
+        fs = [f for f in sorted(d.glob("*.csv.gz")) if warm <= f.name.replace(".csv.gz", "") <= t1[:7]]
         if not fs:
             continue
         df = pd.concat([pd.read_csv(f, parse_dates=["Datetime"]) for f in fs], ignore_index=True)
