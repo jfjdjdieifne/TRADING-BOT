@@ -27,6 +27,8 @@ def coin_month_returns(window):
     rows = []
     for sym in BASE8:
         d = pd.read_csv(CACHE / f"{sym}_{src}.csv.gz", parse_dates=["ts"])
+        if getattr(d.ts.dt, "tz", None) is not None:
+            d["ts"] = d.ts.dt.tz_convert("UTC").dt.tz_localize(None)
         d = d[(d.ts >= a) & (d.ts <= pd.Timestamp(b) + pd.Timedelta(days=1))]
         g = d.groupby(d.ts.dt.strftime("%Y-%m")).close
         for mo, s in g:
