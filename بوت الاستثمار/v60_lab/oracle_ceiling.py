@@ -231,15 +231,16 @@ def main():
                                 "no_signal": 0}
         exits_sorted = tr.sort_values("exit_time")
         for wv in sel.itertuples():
-            t0, t1 = pd.Timestamp(wv.trough_ts), pd.Timestamp(wv.peak_ts)
-            hit = tr[(tr.symbol == wv.symbol) & (tr.entry_time >= t0) &
+            t0 = pd.to_datetime(wv.trough_ts, utc=True)
+            t1 = pd.to_datetime(wv.peak_ts, utc=True)
+            hit = tr[(tr.symbol == wv.symbol + "_5m") & (tr.entry_time >= t0) &
                      (tr.entry_time <= t1)]
             if len(hit):
                 entered += 1; continue
             overlap = tr[(tr.entry_time <= t1) & (tr.exit_time >= t0)]
             if len(overlap):
                 reasons["seat_occupied"] += 1; continue
-            same_exit = tr[(tr.symbol == wv.symbol) &
+            same_exit = tr[(tr.symbol == wv.symbol + "_5m") &
                            (tr.exit_time >= t0 - pd.Timedelta(days=14)) &
                            (tr.exit_time < t0)]
             if len(same_exit):
