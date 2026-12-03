@@ -58,7 +58,10 @@ def load5(symbol: str, window: str, a: str, b: str) -> pd.DataFrame:
 
 def dual_sim(cands: list[dict], e1: pd.DataFrame, window: str) -> pd.DataFrame:
     a, b = M.WINDOWS[window]
-    e1_open = [(pd.Timestamp(r.entry_time), pd.Timestamp(r.exit_time))
+    def _n(x):
+        t = pd.Timestamp(x)
+        return t.tz_localize(None) if t.tzinfo is not None else t
+    e1_open = [(_n(r.entry_time), _n(r.exit_time))
                for r in e1.itertuples()] if len(e1) else []
     eq, open_trades, done = SEAT, [], []
     for c in sorted(cands, key=lambda x: x["entry_time"]):
