@@ -18,7 +18,9 @@ import metrics_v60 as M
 
 OUT = ROOT / "results" / "v60" / "cells"
 LEGACY = ROOT / "data" / "binance_5m"
-PARQUET = ROOT / "data" / "binance_5m_v60"
+import os
+PARQUET = Path(os.environ.get("V60_PARQUET_DIR",
+                              ROOT / "data" / "binance_5m_v60"))
 BASE8 = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT",
          "AVAXUSDT", "LINKUSDT"]
 ELIGIBLE6 = ["DOTUSDT", "NEARUSDT", "ATOMUSDT", "LTCUSDT", "ETCUSDT", "FILUSDT"]
