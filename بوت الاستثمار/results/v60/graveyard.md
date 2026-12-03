@@ -10,3 +10,14 @@ p10_monthly down · 7 = improvement < 5% on both decision windows (noise, 7.3) �
 
 | id | hypothesis | verdict | reason | evidence (window, n, fill, slip, fee) |
 |---|---|---|---|---|
+| C1A_t2.5_f0.5 | C1a chosen on IS (Calmar 5.53) | REJECTED | 1,2,3,8 | B_open n=770 through_1bp s2 f10: final 195.8 (RB 422.09), Calmar 0.73 (RB 2.25), R>=5 25 vs 38 (-34%, golden-tail law broken), maxDD 34.5%; OOS_C n=1024: Calmar 2.41 vs RB 2.46. IS plateau also failed: neighbours f0.4=4.65, f0.6=4.50 < 85% of best 5.53 (=4.70) |
+| E1_k030 | E1 limit offset 0.30xstop (IS-chosen, IS Calmar 5.36) | REJECTED | 4 | B_open n=1058: Calmar 7.31, final 4374.5, R>=5 65 — but maxDD 34.5% vs RB 27.34% (+7.2pts > 3pt limit); OOS_C n=1546: Calmar 3.26, final 1239.9, maxDD 27.7% vs 19.62% (+8.1pts). §7 requires ALL criteria |
+| H4_r2 | H4 risk sizing 2% (only binding value; 4%/6% no-ops on IS) | REJECTED | 1 | B_open n=708: Calmar 2.07 vs RB 2.25; OOS_C n=949: Calmar 2.22 vs RB 2.46 |
+| H8_expanded14 | H8 universe_v1 expansion | REJECTED | 1 | IS n=500: Calmar 0.37 vs RB 2.88 (never advanced legitimately); OOS_C n=926: Calmar 0.63 vs 2.46, final 190.0 vs 468.66; B_open CI job failed (runner) — not needed, IS+OOS_C already reject |
+| E2 | E2 seam-touch + 5m close confirm | REJECTED | 5 | not expressible without frozen-engine surgery (D3/D9) |
+| H2 | H2 RS ordering at contention | REJECTED | 5 | ordering lives inside frozen engine seat allocation (D3) |
+| H3 | H3 risk-free pyramiding | REJECTED | 5 | position-add logic absent from frozen engine (D3) |
+| H5 | H5 DD de-sizing 0.6 at -10% | REJECTED | 5 | equity-feedback sizing absent from frozen engine (D3) |
+| H6 | H6 idle-cash 4H breakout module | REJECTED | 5 | second strategy module outside frozen engine (D3) |
+| H7 | H7 BTC EMA100 regime sizing | REJECTED | 5 | regime-conditional sizing absent from frozen engine (D3) |
+| H9 | H9 bear RSI bounce module | REJECTED | 5 | second strategy module outside frozen engine (D3) |

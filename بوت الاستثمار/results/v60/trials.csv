@@ -18,3 +18,19 @@ H6,H6,idle-cash 4H vol-contraction breakout <=30pct,REGISTERED,,,,,,,,,,,,,regis
 H7,H7,BTC 1D EMA100 regime 0.5x size only,REGISTERED,,,,,,,,,,,,,registered,
 H8,H8,universe_v1 eligible expansion,REGISTERED,,,,,,,,,,,,,registered,
 H9,H9,bear-market RSI bounce module <=30pct,REGISTERED,,,,,,,,,,,,,registered,
+C1A_t2.5_f0.5_Bopen,C1a,trig2.5 floor0.5 (IS-best),B_open,through_1bp,2,10,770,195.8,,0.73,34.5,25,17,2,1,REJECTED,"1,2,3,8"
+C1A_t2.5_f0.5_OOSC,C1a,trig2.5 floor0.5 (IS-best),OOS_C,through_1bp,2,10,1024,494.8,,2.41,20.9,53,28,2,2,REJECTED,1
+E1_k030_Bopen,E1,k=0.30 (IS-best),B_open,through_1bp,2,10,1058,4374.5,,7.31,34.5,65,37,3,1,REJECTED,4 maxDD +7.2pts
+E1_k030_OOSC,E1,k=0.30 (IS-best),OOS_C,through_1bp,2,10,1546,1239.9,,3.26,27.7,80,44,3,3,REJECTED,4 maxDD +8.1pts
+H4_r2_Bopen,H4,risk 2pct,B_open,through_1bp,2,10,708,378.2,,2.07,27.0,38,22,4,1,REJECTED,1
+H4_r2_OOSC,H4,risk 2pct,OOS_C,through_1bp,2,10,949,411.2,,2.22,19.6,53,28,4,4,REJECTED,1
+H8_IS,H8,expanded14,IS,through_1bp,2,10,500,121.9,,0.37,28.3,25,17,4,4,REJECTED,1
+H8_OOSC,H8,expanded14,OOS_C,through_1bp,2,10,926,190.0,,0.63,28.3,46,26,5,5,REJECTED,1
+H8_Bopen,H8,expanded14,B_open,through_1bp,2,10,,,,,,,,5,5,CI JOB FAILED,runner failure; rejected already on IS+OOS_C
+E2,E2,seam confirm,,,,,,,,,,,,,,REJECTED,5
+H2,H2,RS ordering,,,,,,,,,,,,,,REJECTED,5
+H3,H3,pyramiding,,,,,,,,,,,,,,REJECTED,5
+H5,H5,DD de-size,,,,,,,,,,,,,,REJECTED,5
+H6,H6,idle-cash breakout,,,,,,,,,,,,,,REJECTED,5
+H7,H7,BTC regime,,,,,,,,,,,,,,REJECTED,5
+H9,H9,bear RSI bounce,,,,,,,,,,,,,,REJECTED,5
