@@ -21,3 +21,4 @@ p10_monthly down · 7 = improvement < 5% on both decision windows (noise, 7.3) �
 | H6 | H6 idle-cash 4H breakout module | REJECTED | 5 | second strategy module outside frozen engine (D3) |
 | H7 | H7 BTC EMA100 regime sizing | REJECTED | 5 | regime-conditional sizing absent from frozen engine (D3) |
 | H9 | H9 bear RSI bounce module | REJECTED | 5 | second strategy module outside frozen engine (D3) |
+| H1_seats2 | H1 seats=2 (IS-chosen after D13 correction: IS Calmar 3.94) | REJECTED | 1,2 | B_open n=852 through_1bp s2 f10: final 121.4 (RB 422.09), Calmar 0.39 (RB 2.25); OOS_C n=1137: Calmar 3.19 (RB 2.46) — §7 requires BOTH windows, B_open collapse rejects |

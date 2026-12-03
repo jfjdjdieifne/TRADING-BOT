@@ -34,3 +34,7 @@ H5,H5,DD de-size,,,,,,,,,,,,,,REJECTED,5
 H6,H6,idle-cash breakout,,,,,,,,,,,,,,REJECTED,5
 H7,H7,BTC regime,,,,,,,,,,,,,,REJECTED,5
 H9,H9,bear RSI bounce,,,,,,,,,,,,,,REJECTED,5
+H1S2_Bopen,H1,seats=2 (IS-best corrected),B_open,through_1bp,2,10,852,121.4,,0.39,17.2,36,20,6,1,REJECTED,"1,2"
+H1S2_OOSC,H1,seats=2 (IS-best corrected),OOS_C,through_1bp,2,10,1137,294.2,,3.19,10.0,72,36,6,6,REJECTED,B_open failed (both required)
+SEALED_final,FINAL,RB x2 v60-final,B_sealed,through_1bp,2,10,249,96.88,-3.12,-0.12,26.0,12,8,6,6,PASS sec9,"loss 3.1% <=40%, maxDD 26.0% <= 2x baseline; run ONCE, re-sealed"
+SEALED_final_pess,FINAL,RB x2 v60-final,B_sealed,through_tick,5,10,303,91.46,-8.54,-0.37,23.2,14,7,6,6,PASS sec9,pessimistic twin of the single sealed run
