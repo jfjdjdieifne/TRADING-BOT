@@ -39,3 +39,6 @@ H1S2_OOSC,H1,seats=2 (IS-best corrected),OOS_C,through_1bp,2,10,1137,294.2,,3.19
 SEALED_final,FINAL,RB x2 v60-final,B_sealed,through_1bp,2,10,249,96.88,-3.12,-0.12,26.0,12,8,6,6,PASS sec9,"loss 3.1% <=40%, maxDD 26.0% <= 2x baseline; run ONCE, re-sealed"
 SEALED_final_pess,FINAL,RB x2 v60-final,B_sealed,through_tick,5,10,303,91.46,-8.54,-0.37,23.2,14,7,6,6,PASS sec9,pessimistic twin of the single sealed run
 HARVEST_DUAL,M_Harvest,1h sweep+CISD15m TP1 2R/50% TP2 3.5R dual $300,IS+B_open+OOS_C,next_bar,2,10,,,,,,,,,REGISTERED,"owner-ordered dev module D15; experimental, not a v60-final candidate"
+HARVEST_DUAL_IS,M_Harvest,harvest seat $150 of $300 dual,IS,next_bar,2,10,1194,-144.88,,,,0,0,7,6,REJECTED,"1,2 harvest seat loses; dual carried by E1"
+HARVEST_DUAL_Bopen,M_Harvest,harvest seat $150 of $300 dual,B_open,next_bar,2,10,1406,-130.78,,,,0,0,7,6,REJECTED,"1,2"
+HARVEST_DUAL_OOSC,M_Harvest,harvest seat $150 of $300 dual,OOS_C,next_bar,2,10,2338,-149.86,,,,0,0,7,7,REJECTED,"1,2"
