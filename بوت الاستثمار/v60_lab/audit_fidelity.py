@@ -212,9 +212,9 @@ def audit_book(book_path: Path, source: str, label: str):
                                                    win_low=float(xwin.Low.min()), win_high=float(xwin.High.max())))
     for k, v in viol.items():
         pd.DataFrame(v).to_csv(OUT / f"{label}_{k}.csv", index=False)
-    rd = {k: (dict(n=len(v), frac_gt_0p1pct=float(np.mean(np.array(v) > 0.001)) if v else None,
-                   frac_gt_1pct=float(np.mean(np.array(v) > 0.01)) if v else None,
-                   median_rel=float(np.median(v)) if v else None) for k, v in rel_diffs.items()}
+    rd = {k: dict(n=len(v), frac_gt_0p1pct=float(np.mean(np.array(v) > 0.001)) if v else None,
+                  frac_gt_1pct=float(np.mean(np.array(v) > 0.01)) if v else None,
+                  median_rel=float(np.median(v)) if v else None) for k, v in rel_diffs.items()}
     return tr, viol, conc, rd
 
 
