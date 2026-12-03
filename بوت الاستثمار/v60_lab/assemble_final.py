@@ -25,7 +25,7 @@ def f2(x): return f"{x:,.2f}"
 
 def mline(tag, w, m, fill="through_1bp", slip=2, fee=10):
     return (f"| {tag} | {w} | {m['n_trades']} | {fill} | {slip} | {fee} | "
-            f"{f2(m['final_equity'])} | {f2(m['CAGR_pct'])} | {f2(m['Calmar'])} | "
+            f"{f2(m['final_equity'])} | {f2(m['CAGR'])} | {f2(m['Calmar'])} | "
             f"{f2(m['maxDD_pct'])} | {f2(m['median_monthly'])} | {f2(m['p10_monthly'])} | "
             f"{m['n_Rge5']} | {m['n_Rge10']} |")
 
@@ -105,8 +105,8 @@ def main():
     L += ["", "Buy&Hold BTC والسلّة متساوية الأوزان (إعادة توازن شهرية): انظر diag/sec1_benchmarks.csv. "
               "على B_open وIS تتفوق المعايير السلبية على البوت بفارق كبير (سوق صاعد)؛ على OOS_C يتفوق البوت على BTC (Calmar 2.46 مقابل 0.82).",
           "", "## ٤) قرار الشجرة", "",
-          f"الفرع A: RB ‏B_open CAGR {f2(rb['B_open']['CAGR_pct'])}% وCalmar {f2(rb['B_open']['Calmar'])}؛ "
-          f"OOS_C CAGR {f2(rb['OOS_C']['CAGR_pct'])}% وCalmar {f2(rb['OOS_C']['Calmar'])} — كلاهما موجب وفوق 0.5.",
+          f"الفرع A: RB ‏B_open CAGR {f2(rb['B_open']['CAGR'])}% وCalmar {f2(rb['B_open']['Calmar'])}؛ "
+          f"OOS_C CAGR {f2(rb['OOS_C']['CAGR'])}% وCalmar {f2(rb['OOS_C']['Calmar'])} — كلاهما موجب وفوق 0.5.",
           "", "## ٥) جداول §3 (من الكتب فقط)", "",
           "- §3.1 سنوياً: diag/sec31_yearly.csv — IS 2023 سالب (−7.54%)، 2024 +164.92%.",
           "- §3.2 أفضل/أسوأ أشهر: diag/sec32_bestworst_months.csv — أفضل شهر IS ‏2024-11 (+68.64%) صفقة ADA واحدة R+56.1.",
