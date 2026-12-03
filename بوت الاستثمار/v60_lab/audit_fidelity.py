@@ -62,6 +62,7 @@ def load_primitives():
     spec = importlib.util.spec_from_file_location(
         "causal_primitives_audit", ROOT / "engine" / "causal_primitives.py")
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
     return mod
 
