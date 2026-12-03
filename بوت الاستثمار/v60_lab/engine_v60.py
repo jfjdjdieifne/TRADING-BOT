@@ -52,19 +52,36 @@ _FILL_SRC = {
 }
 
 
-def _fresh_engine(fill_model="touch"):
+def _fresh_engine(fill_model="touch", e1_k=0.0):
     """Load a FRESH instance of the reference engine. The reference FILE
     is never modified: for non-touch fill models the single limit-touch
     line of the loaded instance is source-transformed in memory/temp
-    (the fill layer, spec 2.2); 'touch' loads the file verbatim."""
+    (the fill layer, spec 2.2); 'touch' loads the file verbatim. e1_k>0
+    additionally moves the resting limit UP by k x stop_dist (E1, phase
+    2.4e/section 6): touch and fill price both use the shifted limit,
+    the absolute stop never moves."""
     _counter[0] += 1
     name = f"_ref_engine_v60_{_counter[0]}"
     src_path = REF
-    if fill_model != "touch":
+    if fill_model != "touch" or e1_k:
+        if e1_k and fill_model not in ("touch", "through_1bp"):
+            raise ValueError("E1 is only defined under touch/through_1bp")
         src = REF.read_text(encoding="utf-8")
         assert src.count(_TOUCH_SRC) == 1, "limit-touch line not unique in reference"
-        src = src.replace(_TOUCH_SRC, _FILL_SRC[fill_model])
-        tmp = Path(tempfile.mkdtemp()) / f"ref_engine_{fill_model}.py"
+        if e1_k:
+            thr = " * (1 - 0.0001)" if fill_model == "through_1bp" else ""
+            new_touch = (f"        _e1_limit = s.entry + {e1_k} * (s.entry - s.stop)\n"
+                         f"        if l <= _e1_limit{thr}:\n"
+                         f"            s.touched = True")
+            head, tail = src.split(_TOUCH_SRC)
+            # only the fill lines AFTER the touch line belong to this path
+            assert tail.count("fill_px = s.entry if o >= s.entry else o") == 2
+            tail = tail.replace("fill_px = s.entry if o >= s.entry else o",
+                                "fill_px = _e1_limit if o >= _e1_limit else o")
+            src = head + new_touch + tail
+        else:
+            src = src.replace(_TOUCH_SRC, _FILL_SRC[fill_model])
+        tmp = Path(tempfile.mkdtemp()) / f"ref_engine_{fill_model}_e1{e1_k}.py"
         tmp.write_text(src, encoding="utf-8")
         src_path = tmp
     spec = importlib.util.spec_from_file_location(name, src_path)
@@ -149,7 +166,7 @@ def run(config: dict, data, t0: str, t1: str) -> pd.DataFrame:
     fill = config.get("fill_model", "touch")
     if fill not in FILL_MODELS:
         raise ValueError(f"unknown fill_model {fill!r}")
-    eng = _fresh_engine(fill)
+    eng = _fresh_engine(fill, float(config.get("e1_k", 0) or 0))
     if fill == "through_tick":
         eng.FILL_TICK = dict(config.get("fill_tick") or {})
     skipped = []

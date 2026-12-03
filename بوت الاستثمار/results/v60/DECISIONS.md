@@ -1,0 +1,11 @@
+# DECISIONS — conservative interpretations, one line each (question, choice, reason)
+
+| # | question | choice | reason |
+|---|---|---|---|
+| D1 | Section 1.4 matrix (96 cells) vs decision-critical runs compete for the single heavy process | RB and decision-path runs first; matrix cells complete afterwards in the same checkpointed queue and are listed as un-run until their CSV exists | 0.8 allows one heavy process; no decision may rest on an un-run cell |
+| D2 | C1a in 2.4b matrix variant "x2c1a" | the engine-native C1a already installed in engine_v60 (trigger 3.0, floor 0.50) | it is the registered C1a definition from the forensics |
+| D3 | Hypotheses that need new engine subsystems (H2 ordering, H3 pyramiding, H5 DD-sizing, H6/H9 idle-cash modules, H7 regime sizing, E2 5m-confirm) if not expressible as engine globals or the engine_v60 source-transform wrapper | recorded in graveyard as rejected-reason-5 (not implementable inside the frozen reference without surgery), never approximated silently | 0.4 forbids unregistered changes; a silent approximation would be a different hypothesis |
+| D4 | Section 3.7 D1 (cooldowns off) | run as a labelled diagnostic on RB windows only, never an acceptance candidate | the document itself labels it diagnostic-only |
+| D5 | Seat occupancy (0.9) | sum(exit-entry durations of closed trades) / window duration | only closed-trade data exists for every book |
+| D6 | B&H basket benchmark | equal-weight, monthly rebalanced, coins with data in that month, from 1h closes | matches 0.9 wording |
+| D7 | OOS_C for base-8 in this document | the registered OOS_C window run on the base 8 (book exists from the oracle task); universe-expansion OOS_C is H8's separate run | the base-8 OOS_C books were already produced under RB for the oracle task |
