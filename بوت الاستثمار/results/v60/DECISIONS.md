@@ -9,3 +9,5 @@
 | D5 | Seat occupancy (0.9) | sum(exit-entry durations of closed trades) / window duration | only closed-trade data exists for every book |
 | D6 | B&H basket benchmark | equal-weight, monthly rebalanced, coins with data in that month, from 1h closes | matches 0.9 wording |
 | D7 | OOS_C for base-8 in this document | the registered OOS_C window run on the base 8 (book exists from the oracle task); universe-expansion OOS_C is H8's separate run | the base-8 OOS_C books were already produced under RB for the oracle task |
+| D8 | Section 3.4 "did a full ICT signal appear" | observable from the trade book only as an actual bot entry on that coin in that month; marked ict_signal_completed_from_book | no engine-internal setup log exists in any preserved book; inventing one would be a synthetic reconstruction |
+| D9 | H1 seat priority "lowest stop% first" | seats implemented via SLOTS + MAX_OPEN_POSITIONS; competition order stays the engine's native SMT order | stop%-priority ordering is not expressible without surgery to the frozen reference |
