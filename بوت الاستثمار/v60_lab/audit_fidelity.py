@@ -125,6 +125,7 @@ def audit_book(book_path: Path, source: str, label: str):
     tr["exit_time"] = pd.to_datetime(tr.exit_time, utc=True).dt.tz_localize(None)
     viol = {k: [] for k in ("sweep_theory", "seam_formula", "stop_formula", "structure_after_order",
                            "fill_range", "exit_feasible", "mfe_cap", "bos_order")}
+    rel_diffs = {"seam": [], "stop": []}
     conc = 0
     ev = []
     for _, r in tr.iterrows():
@@ -157,6 +158,7 @@ def audit_book(book_path: Path, source: str, label: str):
         green, yellow = parse_box(r.green), parse_box(r.yellow)
         if green and yellow and pd.notna(r.entry_line):
             expect = min(green.get("top", np.inf), yellow.get("bottom", np.inf))
+            rel_diffs["seam"].append(abs(expect - float(r.entry_line)) / expect)
             if abs(expect - float(r.entry_line)) > max(1e-9, 1e-6 * expect):
                 viol["seam_formula"].append(dict(book=label, symbol=sym, entry_time=str(r.entry_time),
                                                  entry_line=float(r.entry_line), formula=float(expect)))
@@ -167,6 +169,8 @@ def audit_book(book_path: Path, source: str, label: str):
             expect = min(green.get("bottom", np.inf), sweep_low)
             h = green.get("top", 0) - green.get("bottom", 0)
             expect = max(expect, float(r.entry_price) - h) if h > 0 else expect
+            if pd.notna(r.stop_price):
+                rel_diffs["stop"].append(abs(expect - float(r.stop_price)) / max(expect, 1e-12))
             if pd.notna(r.stop_price) and abs(expect - float(r.stop_price)) > max(1e-9, 1e-4 * expect):
                 viol["stop_formula"].append(dict(book=label, symbol=sym, entry_time=str(r.entry_time),
                                                  stop_book=float(r.stop_price), formula=float(expect),
@@ -179,30 +183,39 @@ def audit_book(book_path: Path, source: str, label: str):
                                                           field=f, value=int(v), entry_idx=int(r.entry_idx)))
         if pd.notna(r.get("bos_idx", -1)) and int(r.bos_idx) > int(r.entry_idx):
             viol["bos_order"].append(dict(book=label, symbol=sym, entry_time=str(r.entry_time)))
-        # --- 3.2 / 3.4 / 3.5 on raw 5m
+        # --- 3.2 / 3.4 / 3.5 on raw 5m. Engine stamps entry/exit at the
+        # CLOSE of the exec bar, so feasibility is checked over the whole
+        # exec window ending at the stamp.
         f5 = B["5min"]
-        i0 = int(np.searchsorted(f5.start.values, np.datetime64(r.entry_time - pd.Timedelta(minutes=5))))
+        dur = pd.Timedelta({"5min": "5min", "15min": "15min", "30min": "30min",
+                            "1h": "1h", "4h": "4h"}.get(r.exec_tf, "5min"))
+        win = f5[(f5.start >= r.entry_time - dur) & (f5.start < r.entry_time)]
+        i0 = int(np.searchsorted(f5.start.values, np.datetime64(r.entry_time - dur)))
         i1 = int(np.searchsorted(f5.start.values, np.datetime64(r.exit_time)))
         seg = f5.iloc[max(0, i0):max(0, i1) + 1]
-        if len(seg):
-            if not (seg.High.iloc[0] * (1 + 0.002) >= r.entry_price >= seg.Low.iloc[0] * (1 - 0.002)):
+        if len(win):
+            if not (win.High.max() * (1 + 0.002) >= r.entry_price >= win.Low.min() * (1 - 0.002)):
                 viol["fill_range"].append(dict(book=label, symbol=sym, entry_time=str(r.entry_time),
-                                                entry_price=float(r.entry_price), bar_low=float(seg.Low.iloc[0]),
-                                                bar_high=float(seg.High.iloc[0]), exec_tf=r.exec_tf))
+                                                entry_price=float(r.entry_price), win_low=float(win.Low.min()),
+                                                win_high=float(win.High.max()), exec_tf=r.exec_tf))
+        if len(seg):
             mfe_raw = (seg.High.max() - r.entry_price) / (r.entry_price - r.stop_price) \
                 if r.entry_price > r.stop_price else np.nan
             if pd.notna(mfe_raw) and (r.R > mfe_raw + 0.05 or (pd.notna(r.mfe_R) and r.mfe_R > mfe_raw + 0.05)):
                 viol["mfe_cap"].append(dict(book=label, symbol=sym, entry_time=str(r.entry_time),
                                              R_book=float(r.R), mfe_book=float(r.mfe_R) if pd.notna(r.mfe_R) else None,
                                              mfe_raw=float(mfe_raw)))
-            last = seg.iloc[-1]
-            if not (last.Low * (1 - 0.002) <= r.exit_price <= last.High * (1 + 0.002)):
+            xwin = f5[(f5.start >= r.exit_time - dur) & (f5.start < r.exit_time)]
+            if len(xwin) and not (xwin.Low.min() * (1 - 0.002) <= r.exit_price <= xwin.High.max() * (1 + 0.002)):
                 viol["exit_feasible"].append(dict(book=label, symbol=sym, exit_time=str(r.exit_time),
                                                    exit_reason=r.exit_reason, exit_price=float(r.exit_price),
-                                                   bar_low=float(last.Low), bar_high=float(last.High)))
+                                                   win_low=float(xwin.Low.min()), win_high=float(xwin.High.max())))
     for k, v in viol.items():
         pd.DataFrame(v).to_csv(OUT / f"{label}_{k}.csv", index=False)
-    return tr, viol, conc
+    rd = {k: (dict(n=len(v), frac_gt_0p1pct=float(np.mean(np.array(v) > 0.001)) if v else None,
+                   frac_gt_1pct=float(np.mean(np.array(v) > 0.01)) if v else None,
+                   median_rel=float(np.median(v)) if v else None) for k, v in rel_diffs.items()}
+    return tr, viol, conc, rd
 
 
 def e1_audit():
@@ -239,12 +252,12 @@ def main():
             ("RB_Bopen", RES / "phase24b/x2__B_open__through_1bp__s2__f10.0.csv", "parquet"),
             ("E1_IS_k030", RES / "cells/E1_IS_k030.csv", "legacy"),
             ("E1_Bopen_k030", RES / "cells/E1_Bopen_k030.csv", "parquet")):
-        tr, viol, conc = audit_book(path, source, label)
+        tr, viol, conc, rd = audit_book(path, source, label)
         books[label] = dict(n=len(tr), max_concurrent=conc,
                             sat_entries=int((tr.entry_time.dt.dayofweek == 5).sum()),
                             sat_exits=int((tr.exit_time.dt.dayofweek == 5).sum()),
                             sun_entries=int((tr.entry_time.dt.dayofweek == 6).sum()),
-                            violations={k: len(v) for k, v in viol.items()})
+                            violations={k: len(v) for k, v in viol.items()}, formula_rel_diffs=rd)
         print(label, books[label], flush=True)
     summary["books"] = books
     e1 = e1_audit()
