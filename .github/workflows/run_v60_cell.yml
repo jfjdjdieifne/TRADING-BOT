@@ -5,17 +5,36 @@ on:
       cells:
         description: 'JSON array of {"tag": "...", "args": "--window IS ..."}'
         required: true
+  push:
+    branches: ["arena/32ffea77-trading-bot"]
+    paths: [".github/workflows/run_v60_cell.yml", "بوت الاستثمار/v60_lab/cells_batch.json"]
 permissions:
   contents: write
 jobs:
+  gen:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/32ffea77-trading-bot
+      - id: m
+        run: |
+          if [ -n "${{ inputs.cells }}" ]; then
+            echo "matrix=${{ inputs.cells }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "matrix=$(jq -c . "بوت الاستثمار/v60_lab/cells_batch.json")" >> "$GITHUB_OUTPUT"
+          fi
   cell:
+    needs: gen
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
       fail-fast: false
       max-parallel: 10
       matrix:
-        include: ${{ fromJSON(inputs.cells) }}
+        include: ${{ fromJSON(needs.gen.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
