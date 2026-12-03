@@ -1,1 +1,50 @@
-[{"tag": "C1A_IS_t2.5_f0.5", "args": "--window IS --c1a 2.5:0.5"}, {"tag": "C1A_IS_t2.5_f0.6", "args": "--window IS --c1a 2.5:0.6"}, {"tag": "C1A_IS_t2.5_f0.75", "args": "--window IS --c1a 2.5:0.75"}, {"tag": "C1A_IS_t3.0_f0.3", "args": "--window IS --c1a 3.0:0.3"}, {"tag": "C1A_IS_t3.0_f0.4", "args": "--window IS --c1a 3.0:0.4"}, {"tag": "C1A_IS_t3.0_f0.5", "args": "--window IS --c1a 3.0:0.5"}, {"tag": "C1A_IS_t3.0_f0.6", "args": "--window IS --c1a 3.0:0.6"}, {"tag": "C1A_IS_t3.0_f0.75", "args": "--window IS --c1a 3.0:0.75"}, {"tag": "C1A_IS_t3.5_f0.3", "args": "--window IS --c1a 3.5:0.3"}, {"tag": "C1A_IS_t3.5_f0.4", "args": "--window IS --c1a 3.5:0.4"}, {"tag": "C1A_IS_t3.5_f0.5", "args": "--window IS --c1a 3.5:0.5"}, {"tag": "C1A_IS_t3.5_f0.6", "args": "--window IS --c1a 3.5:0.6"}, {"tag": "C1A_IS_t3.5_f0.75", "args": "--window IS --c1a 3.5:0.75"}, {"tag": "D1_IS", "args": "--window IS --globals '{\"PER_COIN_COOLDOWN\": 0, \"V57_MODE\": \"off\"}'"}, {"tag": "D1_Bopen", "args": "--window B_open --globals '{\"PER_COIN_COOLDOWN\": 0, \"V57_MODE\": \"off\"}'"}, {"tag": "E1_IS_k010", "args": "--window IS --e1 0.10"}, {"tag": "E1_IS_k020", "args": "--window IS --e1 0.20"}, {"tag": "E1_IS_k030", "args": "--window IS --e1 0.30"}, {"tag": "H1_IS_seats2", "args": "--window IS --globals '{\"MAX_OPEN_POSITIONS\": 2, \"SLOTS\": 2}'"}, {"tag": "H1_IS_seats3", "args": "--window IS --globals '{\"MAX_OPEN_POSITIONS\": 3, \"SLOTS\": 3}'"}, {"tag": "H4_IS_r2", "args": "--window IS --globals '{\"SIZING\": \"dollarR\", \"FULL_100_DEPLOY\": false, \"DOLLAR_R_PCT\": 2}'"}, {"tag": "H4_IS_r4", "args": "--window IS --globals '{\"SIZING\": \"dollarR\", \"FULL_100_DEPLOY\": false, \"DOLLAR_R_PCT\": 4}'"}, {"tag": "H4_IS_r6", "args": "--window IS --globals '{\"SIZING\": \"dollarR\", \"FULL_100_DEPLOY\": false, \"DOLLAR_R_PCT\": 6}'"}, {"tag": "H8_IS", "args": "--window IS --data expanded14"}, {"tag": "MX_IS_pess", "args": "--window IS --fill through_tick --slip 5"}, {"tag": "MX_Bopen_pess", "args": "--window B_open --fill through_tick --slip 5"}, {"tag": "MX_OOSC_pess", "args": "--window OOS_C --fill through_tick --slip 5"}, {"tag": "MX_IS_opt", "args": "--window IS --fill touch --slip 0"}, {"tag": "MX_OOSC_opt", "args": "--window OOS_C --fill touch --slip 0"}]
+[
+ {
+  "tag": "C1A_Bopen_t2.5_f0.5",
+  "args": "--window B_open --c1a 2.5:0.5"
+ },
+ {
+  "tag": "C1A_OOSC_t2.5_f0.5",
+  "args": "--window OOS_C --c1a 2.5:0.5"
+ },
+ {
+  "tag": "E1_Bopen_k030",
+  "args": "--window B_open --e1 0.3"
+ },
+ {
+  "tag": "E1_OOSC_k030",
+  "args": "--window OOS_C --e1 0.3"
+ },
+ {
+  "tag": "H4_Bopen_r2",
+  "args": "--window B_open --globals '{\"SIZING\": \"dollarR\", \"FULL_100_DEPLOY\": false, \"DOLLAR_R_PCT\": 2}'"
+ },
+ {
+  "tag": "H4_OOSC_r2",
+  "args": "--window OOS_C --globals '{\"SIZING\": \"dollarR\", \"FULL_100_DEPLOY\": false, \"DOLLAR_R_PCT\": 2}'"
+ },
+ {
+  "tag": "H8_Bopen",
+  "args": "--window B_open --data expanded14"
+ },
+ {
+  "tag": "H8_OOSC",
+  "args": "--window OOS_C --data expanded14"
+ },
+ {
+  "tag": "H1_IS_seats2b",
+  "args": "--window IS --globals '{\"MAX_OPEN_POSITIONS\": 2, \"SLOTS\": 2, \"FULL_100_DEPLOY\": false}'"
+ },
+ {
+  "tag": "H1_IS_seats3b",
+  "args": "--window IS --globals '{\"MAX_OPEN_POSITIONS\": 3, \"SLOTS\": 3, \"FULL_100_DEPLOY\": false}'"
+ },
+ {
+  "tag": "DLY_IS",
+  "args": "--window IS --fill next_bar --slip 2"
+ },
+ {
+  "tag": "DLY_Bopen",
+  "args": "--window B_open --fill next_bar --slip 2"
+ }
+]
