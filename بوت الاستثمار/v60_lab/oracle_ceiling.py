@@ -40,7 +40,7 @@ def h1_closes(sym, src):
     ck = CACHE / f"{sym}_{src}.csv.gz"
     if ck.exists():
         d = pd.read_csv(ck, parse_dates=["ts"])
-        return d.ts, d.close.to_numpy()
+        return _naive(d.ts), d.close.to_numpy()
     if src == "parquet":
         df = pd.read_parquet(PARQUET / f"{sym}_5m.parquet",
                              columns=["Datetime", "close"])
@@ -56,7 +56,13 @@ def h1_closes(sym, src):
     out = pd.DataFrame({"ts": g.index + pd.Timedelta(hours=1),
                         "close": g.values})
     out.to_csv(ck, index=False, compression="gzip")
-    return out.ts, out.close.to_numpy()
+    return _naive(out.ts), out.close.to_numpy()
+
+
+def _naive(ts):
+    if getattr(ts.dt, "tz", None) is not None:
+        return ts.dt.tz_convert("UTC").dt.tz_localize(None)
+    return ts
 
 
 def zigzag_waves(ts, c, thr):
