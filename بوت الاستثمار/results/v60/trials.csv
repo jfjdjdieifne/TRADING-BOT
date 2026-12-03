@@ -1,5 +1,20 @@
-trial_id,phase,hypothesis,config,window,fill_model,slippage_bps,fee_bps,n,final_equity,Calmar,maxDD_pct,n_Rge5,n_Rge10,verdict,reason
-E1_k010,2.4e,E1 limit up 0.10x stop_dist,k=0.10,REGISTERED,,,,,,,,,,registered,
-E1_k020,2.4e,E1 limit up 0.20x stop_dist,k=0.20,REGISTERED,,,,,,,,,,registered,
-E1_k030,2.4e,E1 limit up 0.30x stop_dist,k=0.30,REGISTERED,,,,,,,,,,registered,
-E2,2.4e,E2 confirmatory 5m close above seam then next-open market,single,REGISTERED,,,,,,,,,,registered,
+id,H,params,window,fill,slip,fee,n_trades,final_equity,CAGR_pct,Calmar,maxDD_pct,n_Rge5,n_Rge10,looks_B_open,looks_OOS_C,verdict,reason
+RB_Bopen,RB,x2_s3fast24,B_open,through_1bp,2,10,708,422.09,61.61,2.25,27.34,38,22,1,0,reference,
+RB_IS,RB,x2_s3fast24,IS,through_1bp,2,10,510,244.94,56.5,2.88,19.62,26,14,1,0,reference,
+RB_OOS_A,RB,x2_s3fast24,OOS_A,through_1bp,2,10,429,216.12,49.50,3.41,14.51,29,13,1,0,reference,informational only
+RB_OOS_C,RB,x2_s3fast24,OOS_C,through_1bp,2,10,949,468.66,48.35,2.46,19.62,53,28,1,1,reference,
+OPT_Bopen_touch,REF-OPTIMISTIC,x2_s3fast24,B_open,touch,0,10,756,161.75,,,,,,1,1,reference,optimistic ceiling only
+E1_k010,E1,k=0.10,REGISTERED,,,,,,,,,,,,,registered,
+E1_k020,E1,k=0.20,REGISTERED,,,,,,,,,,,,,registered,
+E1_k030,E1,k=0.30,REGISTERED,,,,,,,,,,,,,registered,
+E2,E2,single 5m confirm,REGISTERED,,,,,,,,,,,,,registered,
+C1A_GRID,C1a,floor{0.30,0.40,0.50,0.60,0.75}x trigger{2.5,3.0,3.5},REGISTERED,,,,,,,,,,,,,registered,
+H1_seats,H1,seats{1,2,3},REGISTERED,,,,,,,,,,,,,registered,
+H2,H2,relative-strength ordering only,REGISTERED,,,,,,,,,,,,,registered,
+H3,H3,risk-free pyramiding f{0.5,0.6,0.7},REGISTERED,,,,,,,,,,,,,registered,
+H4,H4,risk sizing {2,4,6}pct,REGISTERED,,,,,,,,,,,,,registered,
+H5,H5,anti-martingale 1.0->0.6 at -10pct DD,REGISTERED,,,,,,,,,,,,,registered,
+H6,H6,idle-cash 4H vol-contraction breakout <=30pct,REGISTERED,,,,,,,,,,,,,registered,
+H7,H7,BTC 1D EMA100 regime 0.5x size only,REGISTERED,,,,,,,,,,,,,registered,
+H8,H8,universe_v1 eligible expansion,REGISTERED,,,,,,,,,,,,,registered,
+H9,H9,bear-market RSI bounce module <=30pct,REGISTERED,,,,,,,,,,,,,registered,
