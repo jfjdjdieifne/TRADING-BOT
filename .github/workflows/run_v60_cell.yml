@@ -1,0 +1,79 @@
+name: run-v60-cell
+on:
+  workflow_dispatch:
+    inputs:
+      cells:
+        description: 'JSON array of {"tag": "...", "args": "--window IS ..."}'
+        required: true
+  push:
+    branches: ["arena/32ffea77-trading-bot"]
+    paths: [".github/workflows/run_v60_cell.yml", "بوت الاستثمار/v60_lab/cells_batch.json"]
+permissions:
+  contents: write
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/32ffea77-trading-bot
+      - id: m
+        run: |
+          if [ -n "${{ inputs.cells }}" ]; then
+            echo "matrix=${{ inputs.cells }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "matrix=$(jq -c . "بوت الاستثمار/v60_lab/cells_batch.json")" >> "$GITHUB_OUTPUT"
+          fi
+  cell:
+    needs: gen
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include: ${{ fromJSON(needs.gen.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/32ffea77-trading-bot
+      - uses: actions/checkout@v4
+        with:
+          ref: data-v60
+          path: pv60
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q pandas numpy pyarrow
+      - name: run one cell
+        env:
+          V60_PARQUET_DIR: ${{ github.workspace }}/pv60/binance_5m_v60
+        run: |
+          cd "بوت الاستثمار"
+          python v60_lab/run_cell.py --tag "${{ matrix.tag }}" ${{ matrix.args }}
+      - name: push result CSV to results-v60 branch
+        run: |
+          set -e
+          TAG="${{ matrix.tag }}"
+          SRC="بوت الاستثمار/results/v60/cells/${TAG}.csv"
+          test -f "$SRC"
+          cp "$SRC" "/tmp/${TAG}.csv"
+          REPO_URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}"
+          if ! git clone -q --branch results-v60 "$REPO_URL" /tmp/rr 2>/dev/null; then
+            mkdir -p /tmp/rr && cd /tmp/rr && git init -q && git checkout -q --orphan results-v60
+            git remote add origin "$REPO_URL"
+          fi
+          cd /tmp/rr
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          cp "/tmp/${TAG}.csv" .
+          git add "${TAG}.csv"
+          git commit -q -m "cell ${TAG}" || { echo "nothing new"; exit 0; }
+          for i in 1 2 3 4 5 6 7 8; do
+            if git push -q origin HEAD:results-v60; then echo "pushed ${TAG}"; exit 0; fi
+            echo "push retry $i"
+            git fetch -q origin results-v60 && git rebase -q FETCH_HEAD || true
+            sleep $((i * 7))
+          done
+          echo "PUSH FAILED ${TAG}"; exit 1

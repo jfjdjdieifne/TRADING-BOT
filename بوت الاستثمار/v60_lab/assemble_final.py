@@ -55,7 +55,7 @@ def estimate():
     if sealed.exists():
         mr = M.monthly_returns(pd.read_csv(sealed), "B_sealed")
         frames.append(mr)
-    allm = pd.concat(frames)
+    allm = pd.concat(frames) * 100  # monthly_returns are fractions; report in %
     rng = np.random.default_rng(10)
     boot = [rng.choice(allm, len(allm), replace=True).mean() for _ in range(10000)]
     rows = [f"- الأشهر الكليّة: {len(allm)} | متوسط الشهر: {allm.mean():+.2f}% | "
@@ -69,6 +69,13 @@ def estimate():
     rows += ["", f"تعويض الأشهر الحمراء: مجموع الأشهر الحمراء {red.sum():+.1f}% عبر {len(red)} شهراً؛ "
              f"أكبر شهر أخضر واحد ({allm.max():+.1f}%) يعوّض {abs(allm.max()/red.mean()):.1f} شهراً أحمر متوسطاً ({red.mean():+.2f}%)."]
     return "\n".join(rows)
+
+
+def md_table(df):
+    df = df.astype(str)
+    out = ["| " + " | ".join(df.columns) + " |", "|" + "---|" * len(df.columns)]
+    out += ["| " + " | ".join(str(v) for v in r) + " |" for r in df.values]
+    return "\n".join(out)
 
 
 def main():
@@ -98,7 +105,7 @@ def main():
           "", "## ٣) المصالحة + RB + المعايير (Benchmarks)", ""]
     rec = R / "diag" / "sec1_reconciliation.csv"
     if rec.exists():
-        L.append(pd.read_csv(rec).to_markdown(index=False))
+        L.append(md_table(pd.read_csv(rec)))
     L += ["", HDR]
     for w in ("IS", "OOS_A", "B_open", "OOS_C"):
         L.append(mline("RB x2", w, rb[w]))
@@ -126,7 +133,7 @@ def main():
           "", "الحكم: الهضبة فشلت على IS نفسها (الجيران 4.65 و4.50 < ‏85%×5.53=4.70)، وعلى B_open انهار Calmar إلى 0.73 "
               "وانكسر قانون الذيل الذهبي (R≥5: ‏25 مقابل 38، ‎−34%). C1a «عينة فقط» وتُحذف. السبب 8+3+1+2.", "",
           "## ٧) جدول الفرضيات (§6/§7)", ""]
-    L.append(trials.to_markdown(index=False))
+    L.append(md_table(trials))
     L += ["", "تفاصيل الرفض بالأرقام في graveyard.md. القاعدة: الكلّ على B_open وOOS_C معاً مقابل RB، وتحسّن <5% ضجيج.", "",
           "## ٨) النهائي مقابل RB", "", HDR]
     for w in ("B_open", "OOS_C"):

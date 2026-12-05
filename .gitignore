@@ -28,3 +28,7 @@ smoke/
 .closure_*.sha
 .tools_gate_*.txt
 .build_mutations.json
+
+# v60 data snapshots live on the data-v60 branch only
+بوت الاستثمار/data/binance_5m_v60/
+audit.txt

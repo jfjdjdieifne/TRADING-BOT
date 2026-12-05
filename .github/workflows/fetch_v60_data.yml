@@ -1,0 +1,44 @@
+name: fetch-v60-data
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/32ffea77-trading-bot"]
+    paths: [".github/workflows/fetch_v60_data.yml"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install pandas pyarrow requests
+      - name: probe
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/5m/BTCUSDT-5m-2019-01.zip)
+          echo "PROBE_HTTP=$code"
+          test "$code" = "200"
+      - name: fetch
+        run: python "بوت الاستثمار/v60_lab/fetch_history.py"
+      - name: audit
+        run: python "بوت الاستثمار/v60_lab/data_audit.py" | tee audit.txt
+      - name: publish to data-v60 branch
+        run: |
+          set -e
+          D=$(find . -type d -name binance_5m_v60 | head -1)
+          mkdir -p /tmp/pub
+          cp -r "$D" /tmp/pub/binance_5m_v60
+          cp "$(find . -name listing_first_candle.json | head -1)" /tmp/pub/
+          cp "$(find . -name fetch_stats.json | head -1)" /tmp/pub/
+          cp audit.txt /tmp/pub/
+          (cd /tmp/pub && sha256sum binance_5m_v60/*.parquet > SHA256.txt)
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout --orphan data-v60-tmp
+          git rm -rf . -q
+          cp -r /tmp/pub/* .
+          git add -A
+          git commit -m "v60 data snapshot (run ${{ github.run_number }})"
+          git push -f origin HEAD:data-v60

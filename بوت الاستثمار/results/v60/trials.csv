@@ -8,11 +8,11 @@ E1_k010,E1,k=0.10,REGISTERED,,,,,,,,,,,,,registered,
 E1_k020,E1,k=0.20,REGISTERED,,,,,,,,,,,,,registered,
 E1_k030,E1,k=0.30,REGISTERED,,,,,,,,,,,,,registered,
 E2,E2,single 5m confirm,REGISTERED,,,,,,,,,,,,,registered,
-C1A_GRID,C1a,floor{0.30,0.40,0.50,0.60,0.75}x trigger{2.5,3.0,3.5},REGISTERED,,,,,,,,,,,,,registered,
-H1_seats,H1,seats{1,2,3},REGISTERED,,,,,,,,,,,,,registered,
+C1A_GRID,C1a,"floor{0.30,0.40,0.50,0.60,0.75}x trigger{2.5,3.0,3.5}",REGISTERED,,,,,,,,,,,,,registered,
+H1_seats,H1,"seats{1,2,3}",REGISTERED,,,,,,,,,,,,,registered,
 H2,H2,relative-strength ordering only,REGISTERED,,,,,,,,,,,,,registered,
-H3,H3,risk-free pyramiding f{0.5,0.6,0.7},REGISTERED,,,,,,,,,,,,,registered,
-H4,H4,risk sizing {2,4,6}pct,REGISTERED,,,,,,,,,,,,,registered,
+H3,H3,"risk-free pyramiding f{0.5,0.6,0.7}",REGISTERED,,,,,,,,,,,,,registered,
+H4,H4,"risk sizing {2,4,6}pct",REGISTERED,,,,,,,,,,,,,registered,
 H5,H5,anti-martingale 1.0->0.6 at -10pct DD,REGISTERED,,,,,,,,,,,,,registered,
 H6,H6,idle-cash 4H vol-contraction breakout <=30pct,REGISTERED,,,,,,,,,,,,,registered,
 H7,H7,BTC 1D EMA100 regime 0.5x size only,REGISTERED,,,,,,,,,,,,,registered,
@@ -38,6 +38,11 @@ H1S2_Bopen,H1,seats=2 (IS-best corrected),B_open,through_1bp,2,10,852,121.4,,0.3
 H1S2_OOSC,H1,seats=2 (IS-best corrected),OOS_C,through_1bp,2,10,1137,294.2,,3.19,10.0,72,36,6,6,REJECTED,B_open failed (both required)
 SEALED_final,FINAL,RB x2 v60-final,B_sealed,through_1bp,2,10,249,96.88,-3.12,-0.12,26.0,12,8,6,6,PASS sec9,"loss 3.1% <=40%, maxDD 26.0% <= 2x baseline; run ONCE, re-sealed"
 SEALED_final_pess,FINAL,RB x2 v60-final,B_sealed,through_tick,5,10,303,91.46,-8.54,-0.37,23.2,14,7,6,6,PASS sec9,pessimistic twin of the single sealed run
-V61_A_control_IS,V61,armA sniper after phase3 book-safety fixes,IS,through_1bp,2,10,,,,,,,,,,REGISTERED,
-V61_C_truesweep_IS,V61,armC sniper+true sweep break of box bottom,IS,through_1bp,2,10,,,,,,,,,,REGISTERED,
-V61_B_fidelity_IS,V61,armB fidelity_true all fidelity fixes + CISD dual,IS,through_1bp,2,10,,,,,,,,,,REGISTERED,
+HARVEST_DUAL,M_Harvest,1h sweep+CISD15m TP1 2R/50% TP2 3.5R dual $300,IS+B_open+OOS_C,next_bar,2,10,,,,,,,,,REGISTERED,"owner-ordered dev module D15; experimental, not a v60-final candidate"
+HARVEST_DUAL_IS,M_Harvest,harvest seat $150 of $300 dual,IS,next_bar,2,10,1194,-144.88,,,,0,0,7,6,REJECTED,"1,2 harvest seat loses; dual carried by E1"
+HARVEST_DUAL_Bopen,M_Harvest,harvest seat $150 of $300 dual,B_open,next_bar,2,10,1406,-130.78,,,,0,0,7,6,REJECTED,"1,2"
+HARVEST_DUAL_OOSC,M_Harvest,harvest seat $150 of $300 dual,OOS_C,next_bar,2,10,2338,-149.86,,,,0,0,7,7,REJECTED,"1,2"
+V61_A_control_IS,V61,armA sniper after phase3 book-safety fixes,IS,through_1bp,2,10,510,244.94,,2.88,19.62,26,14,0,0,CONTROL (=RB on IS trade-by-trade 510/510),
+V61_C_truesweep_IS,V61,armC sniper+true sweep break of box bottom,IS,through_1bp,2,10,,,,,,,,,REGISTERED,
+V61_B_fidelity_IS,V61,armB fidelity_true all fidelity fixes + CISD dual,IS,through_1bp,2,10,,,,,,,,,REGISTERED,
+V62_E1_KGRID_IS,V62,control+E1 k grid {0.20,0.25,0.30,0.35,0.40} plateau shield,IS,through_1bp,2,10,,,,,,,,,REGISTERED,"hypothesis: k=0.30 stands on a plateau not an isolated spike; combo beats control (IS Calmar>2.91 final>244.94 DD<=38%)"
