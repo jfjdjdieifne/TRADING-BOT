@@ -39,6 +39,11 @@ def main():
             cfg["engine_globals"] = g
         if kind == "usd1floor":
             cfg["c1a"] = {"trigger": 3.0, "floor": 1.0}
+        if kind == "knifeoff":
+            g["V50_KNIFE_X"] = -99.0
+            cfg["engine_globals"] = g
+        if kind == "floor":
+            cfg["c1a"] = {"trigger": 3.0, "floor": 1.0}
         t0, t1 = WINDOWS[window]
         data = bopen_data() if window == "B_open" else LEGACY
         print(f"RUN {ck.name} ...", flush=True)
