@@ -45,4 +45,9 @@ HARVEST_DUAL_OOSC,M_Harvest,harvest seat $150 of $300 dual,OOS_C,next_bar,2,10,2
 V61_A_control_IS,V61,armA sniper after phase3 book-safety fixes,IS,through_1bp,2,10,510,244.94,,2.88,19.62,26,14,0,0,CONTROL (=RB on IS trade-by-trade 510/510),
 V61_C_truesweep_IS,V61,armC sniper+true sweep break of box bottom,IS,through_1bp,2,10,,,,,,,,,REGISTERED,
 V61_B_fidelity_IS,V61,armB fidelity_true all fidelity fixes + CISD dual,IS,through_1bp,2,10,,,,,,,,,REGISTERED,
-V62_E1_KGRID_IS,V62,control+E1 k grid {0.20,0.25,0.30,0.35,0.40} plateau shield,IS,through_1bp,2,10,,,,,,,,,REGISTERED,"hypothesis: k=0.30 stands on a plateau not an isolated spike; combo beats control (IS Calmar>2.91 final>244.94 DD<=38%)"
+V62_E1_KGRID_IS,V62,control+E1 k grid {0.20,0.25,0.30,0.35,0.40} plateau shield,802,616.96,2,5.36,27.67,43,26,0,0,REJECTED,"plateau (a) FAIL: Calmar(k0.25)=2.45 < 0.7xCalmar(k0.30)=3.75; k=0.30 isolated spike, E1 buried definitively; judgement windows never looked",,REGISTERED,hypothesis: k=0.30 stands on a plateau not an isolated spike; combo beats control (IS Calmar>2.91 final>244.94 DD<=38%)
+V62_E1_k020_IS,V62,E1 grid k=0.20 (detail row),IS,through_1bp,2,10,721,529.54,,4.97,26.18,39,24,0,0,detail,
+V62_E1_k025_IS,V62,E1 grid k=0.25 (detail row),IS,through_1bp,2,10,786,332.17,,2.45,33.53,46,24,0,0,detail,
+V62_E1_k030_IS,V62,E1 grid k=0.30 (detail row),IS,through_1bp,2,10,802,616.96,,5.36,27.67,43,26,0,0,detail,
+V62_E1_k035_IS,V62,E1 grid k=0.35 (detail row),IS,through_1bp,2,10,829,631.53,,7.12,21.26,50,26,0,0,detail,
+V62_E1_k040_IS,V62,E1 grid k=0.40 (detail row),IS,through_1bp,2,10,827,553.49,,3.82,35.42,44,22,0,0,detail,
