@@ -1,0 +1,2 @@
+run,window,variant,fill_model,slippage_bps,fee_bps,n,final_equity,return_pct,maxDD_pct,Calmar,WR_pct,avg_R,sum_R,n_Rge5,n_Rge10,PF,n_C1A
+x2__B_open__touch__s0__f10.0,B_open,x2,touch,0.0,10.0,756,161.75294446792975,61.75294446792975,25.022205217318216,2.467925745616925,9.788359788359788,0.18582682660361025,140.48508091232935,36,20,1.1905430058090467,0

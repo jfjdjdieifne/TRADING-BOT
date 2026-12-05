@@ -1,0 +1,208 @@
+{
+ "version": "universe_v1",
+ "registered_before_any_backtest_on_new_coins": true,
+ "registration_note": "Written and committed BEFORE any backtest on candidate coins. Eligibility fields stay PENDING until 5m/1d data exists locally; no value is guessed.",
+ "shariah_constraints": {
+  "spot_only": true,
+  "long_only": true,
+  "leverage": 1.0,
+  "no_short": true,
+  "no_interest_overnight": true
+ },
+ "base_universe_existing_8": [
+  "BTCUSDT",
+  "ETHUSDT",
+  "BNBUSDT",
+  "SOLUSDT",
+  "XRPUSDT",
+  "ADAUSDT",
+  "AVAXUSDT",
+  "LINKUSDT"
+ ],
+ "candidate_criteria_verbatim": {
+  "candidates": [
+   "DOTUSDT",
+   "NEARUSDT",
+   "ATOMUSDT",
+   "LTCUSDT",
+   "BCHUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "ALGOUSDT",
+   "HBARUSDT",
+   "FILUSDT",
+   "INJUSDT",
+   "OPUSDT",
+   "ARBUSDT",
+   "APTUSDT"
+  ],
+  "avg_daily_quote_volume_usdt_in_2023_01_gt": 20000000,
+  "listing_age_months_at_first_use_gt": 12,
+  "shariah_screen": "OWNER_LATER: run on all, then delete owner-rejected coins WITHOUT looking at their performance"
+ },
+ "candidates": [
+  {
+   "symbol": "DOTUSDT",
+   "avg_daily_quote_volume_2023_01": 31700143.33,
+   "listing_first_month": "2021-01",
+   "listing_age_ok": true,
+   "volume_ok": true,
+   "eligible": true,
+   "listing_age_months_at_2023_01_01": 23.98
+  },
+  {
+   "symbol": "NEARUSDT",
+   "avg_daily_quote_volume_2023_01": 41044157.62,
+   "listing_first_month": "2021-01",
+   "listing_age_ok": true,
+   "volume_ok": true,
+   "eligible": true,
+   "listing_age_months_at_2023_01_01": 23.98
+  },
+  {
+   "symbol": "ATOMUSDT",
+   "avg_daily_quote_volume_2023_01": 26235203.01,
+   "listing_first_month": "2021-01",
+   "listing_age_ok": true,
+   "volume_ok": true,
+   "eligible": true,
+   "listing_age_months_at_2023_01_01": 23.98
+  },
+  {
+   "symbol": "LTCUSDT",
+   "avg_daily_quote_volume_2023_01": 66270431.2,
+   "listing_first_month": "2021-01",
+   "listing_age_ok": true,
+   "volume_ok": true,
+   "eligible": true,
+   "listing_age_months_at_2023_01_01": 23.98
+  },
+  {
+   "symbol": "BCHUSDT",
+   "avg_daily_quote_volume_2023_01": 8188355.96,
+   "listing_first_month": "2021-01",
+   "listing_age_ok": true,
+   "volume_ok": false,
+   "eligible": false,
+   "listing_age_months_at_2023_01_01": 23.98
+  },
+  {
+   "symbol": "ETCUSDT",
+   "avg_daily_quote_volume_2023_01": 30037416.47,
+   "listing_first_month": "2021-01",
+   "listing_age_ok": true,
+   "volume_ok": true,
+   "eligible": true,
+   "listing_age_months_at_2023_01_01": 23.98
+  },
+  {
+   "symbol": "XLMUSDT",
+   "avg_daily_quote_volume_2023_01": 4863759.83,
+   "listing_first_month": "2021-01",
+   "listing_age_ok": true,
+   "volume_ok": false,
+   "eligible": false,
+   "listing_age_months_at_2023_01_01": 23.98
+  },
+  {
+   "symbol": "ALGOUSDT",
+   "avg_daily_quote_volume_2023_01": 11210752.01,
+   "listing_first_month": "2021-01",
+   "listing_age_ok": true,
+   "volume_ok": false,
+   "eligible": false,
+   "listing_age_months_at_2023_01_01": 23.98
+  },
+  {
+   "symbol": "HBARUSDT",
+   "avg_daily_quote_volume_2023_01": 7408592.5,
+   "listing_first_month": "2021-01",
+   "listing_age_ok": true,
+   "volume_ok": false,
+   "eligible": false,
+   "listing_age_months_at_2023_01_01": 23.98
+  },
+  {
+   "symbol": "FILUSDT",
+   "avg_daily_quote_volume_2023_01": 35093983.08,
+   "listing_first_month": "2021-01",
+   "listing_age_ok": true,
+   "volume_ok": true,
+   "eligible": true,
+   "listing_age_months_at_2023_01_01": 23.98
+  },
+  {
+   "symbol": "INJUSDT",
+   "avg_daily_quote_volume_2023_01": 11130384.62,
+   "listing_first_month": "2021-01",
+   "listing_age_ok": true,
+   "volume_ok": false,
+   "eligible": false,
+   "listing_age_months_at_2023_01_01": 23.98
+  },
+  {
+   "symbol": "OPUSDT",
+   "avg_daily_quote_volume_2023_01": 58451648.94,
+   "listing_first_month": "2022-06",
+   "listing_age_ok": false,
+   "volume_ok": true,
+   "eligible": false,
+   "listing_age_months_at_2023_01_01": 7.0
+  },
+  {
+   "symbol": "ARBUSDT",
+   "avg_daily_quote_volume_2023_01": 0.0,
+   "listing_first_month": "2023-03",
+   "listing_age_ok": false,
+   "volume_ok": false,
+   "eligible": false,
+   "listing_age_months_at_2023_01_01": -2.69
+  },
+  {
+   "symbol": "APTUSDT",
+   "avg_daily_quote_volume_2023_01": 156188553.91,
+   "listing_first_month": "2022-10",
+   "listing_age_ok": false,
+   "volume_ok": true,
+   "eligible": false,
+   "listing_age_months_at_2023_01_01": 2.4
+  }
+ ],
+ "time_split_forever": {
+  "IS": [
+   "2023-01",
+   "2024-12"
+  ],
+  "OOS_A": [
+   "2025-01",
+   "2026-11"
+  ],
+  "OOS_B": [
+   "2019-01",
+   "2022-12"
+  ],
+  "OOS_C": [
+   "2023-01",
+   "2026-11"
+  ]
+ },
+ "data_gap_policy": "delete gaps, never interpolate; no backfill before listing",
+ "time_split_amendment_phase2_0": {
+  "B_open": [
+   "2019-01",
+   "2021-12"
+  ],
+  "B_open_role": "accept/reject decisions",
+  "B_sealed": [
+   "2022-01",
+   "2022-12"
+  ],
+  "B_sealed_rule": "SEALED: no run may touch this range until the owner explicitly orders it in phase 5; engine guard raises unless config['unseal_B'] == True",
+  "OOS_A_role": "contaminated_informational: computed and displayed, never enters any accept/reject decision",
+  "decision_windows": [
+   "B_open",
+   "OOS_C"
+  ],
+  "note": "Original 0.3 split kept above for the record; this amendment supersedes window roles from phase 2 onward, per owner order at phase 2 start (before any run on 2019-2022)."
+ }
+}
