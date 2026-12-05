@@ -51,3 +51,5 @@ V62_E1_k025_IS,V62,E1 grid k=0.25 (detail row),IS,through_1bp,2,10,786,332.17,,2
 V62_E1_k030_IS,V62,E1 grid k=0.30 (detail row),IS,through_1bp,2,10,802,616.96,,5.36,27.67,43,26,0,0,detail,
 V62_E1_k035_IS,V62,E1 grid k=0.35 (detail row),IS,through_1bp,2,10,829,631.53,,7.12,21.26,50,26,0,0,detail,
 V62_E1_k040_IS,V62,E1 grid k=0.40 (detail row),IS,through_1bp,2,10,827,553.49,,3.82,35.42,44,22,0,0,detail,
+V63_USD1_IS,V63,control + fixed $1 risk (dollarR flat-$ transform, notional capped at cash, no leverage),IS,through_1bp,2,10,,,,,,,,,REGISTERED,"hypothesis: fixed-dollar risk kills R/$ inversion; $ expectancy and Calmar >= control, tail R>=10 intact, DD<=38%"
+V63_USD1FLOOR_IS,V63,USD1 + dollar floor arm +3R close -> floor +1R (C1a mechanism, distinct from rejected C1A_t2.5_f0.5),IS,through_1bp,2,10,,,,,,,,,REGISTERED,"hypothesis: locking +$1 after +$3 cuts EMERGENCY full round-trips without breaking tail"

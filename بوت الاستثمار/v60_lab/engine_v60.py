@@ -86,6 +86,10 @@ def _apply_arm(src: str, arm: str) -> str:
     return src
 
 
+_USD1_OLD = "                want = (DOLLAR_R_PCT / 100.0) * eq / risk_frac"
+_USD1_NEW = "                want = 1.0 / risk_frac  # v63: flat $1 risk"
+
+
 def _fresh_engine(fill_model="touch", e1_k=0.0, arm="control"):
     """Load a FRESH instance of the reference engine. The reference FILE
     is never modified: for non-touch fill models the single limit-touch
@@ -101,7 +105,14 @@ def _fresh_engine(fill_model="touch", e1_k=0.0, arm="control"):
         if e1_k and fill_model not in ("touch", "through_1bp"):
             raise ValueError("E1 is only defined under touch/through_1bp")
         src = REF.read_text(encoding="utf-8")
-        if arm != "control":
+        if arm == "usd1":
+            # v63: flat $1 risk. SIZING=dollarR + FULL_100_DEPLOY=False are
+            # set via engine_globals by the caller; here the dollarR want
+            # line is pinned to exactly $1 of risk (capped at cash inside
+            # the engine). Reference file never touched.
+            assert src.count(_USD1_OLD) == 1
+            src = src.replace(_USD1_OLD, _USD1_NEW)
+        elif arm != "control":
             src = _apply_arm(src, arm)
         assert src.count(_TOUCH_SRC) == 1, "limit-touch line not unique in reference"
         if e1_k:
