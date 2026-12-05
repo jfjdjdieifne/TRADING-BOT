@@ -1,0 +1,17 @@
+[pen2__kA_L__W1] n=131
+[pen2__kA_S__W1] n=113
+[pen2] W1 merged n=209 net=+9.56
+[pen2__kA_L__W2] n=118
+[pen2__kA_S__W2] n=103
+[pen2] W2 merged n=185 net=+39.63
+[pen2__kA_L__OLD7] n=132
+[pen2__kA_S__OLD7] n=129
+[pen2] OLD7 merged n=222 net=+18.31
+[pen2__kA_L__MOD_Y1] n=235
+[pen2__kA_S__MOD_Y1] n=246
+[pen2] MOD_Y1 merged n=410 net=+104.37
+[pen2__kA_L__MOD_Y2] n=228
+[pen2__kA_S__MOD_Y2] n=175
+[pen2] MOD_Y2 merged n=345 net=+93.30
+SUMMARY {"policy": "pen2", "n": 1371, "net": 265.16, "pf": 1.557, "wr": 48.6, "maxdd": 15.6, "tails_R5": 90, "tails_R10": 38}
+done in 21801s

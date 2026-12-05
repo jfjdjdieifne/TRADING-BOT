@@ -1,0 +1,12 @@
+{
+ "arm": "m2__b0",
+ "n": 1224,
+ "net": 246.96,
+ "pf": 1.825,
+ "wr": 52.5,
+ "maxdd": 5.5,
+ "tails_R5": 73,
+ "tails_R10": 26,
+ "banks_v65": 153,
+ "months_neg": null
+}

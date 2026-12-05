@@ -1,0 +1,11 @@
+[m2__kA_L__W1__b0] n=156
+[m2__kA_S__W1__b0] n=145
+[m2] W1 merged n=271 net=+48.11
+[m2__kA_L__MOD_Y2__b0] n=276
+[m2__kA_S__MOD_Y2__b0] n=244
+[m2] MOD_Y2 merged n=486 net=+77.97
+[m2__kA_L__OLD7__b0] n=176
+[m2__kA_S__OLD7__b0] n=189
+[m2] OLD7 merged n=319 net=+63.85
+SUMMARY {"arm": "m2__b0", "n": 1076, "net": 189.93, "pf": 1.694, "wr": 51.6, "maxdd": 5.9, "tails_R5": 61, "tails_R10": 21, "banks_v65": 131, "months_neg": null}
+done in 2368s

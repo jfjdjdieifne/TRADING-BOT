@@ -1,0 +1,8 @@
+[base__kA_L__W2__b0] n=129
+[base__kA_S__W2__b0] n=130
+[base] W2 merged n=227 net=+77.16
+[base__kA_L__MOD_Y1__b0] n=295
+[base__kA_S__MOD_Y1__b0] n=303
+[base] MOD_Y1 merged n=512 net=+333.20
+SUMMARY {"arm": "base__m3seat__b0", "n": 739, "net": 410.37, "pf": 2.241, "wr": 51.2, "maxdd": 6.5, "tails_R5": 42, "tails_R10": 15, "banks_v65": 0, "months_neg": null}
+done in 1764s

@@ -1,0 +1,2 @@
+window,fill,slip,fee,n_filled_RB,n_missed_under_RB,avgR_filled,avgR_missed,diff_filled_minus_missed,boot_CI95_lo,boot_CI95_hi,boot_resamples
+B_open,through_1bp vs touch,2 vs 0,10,708,302,0.3230481107981031,0.09075245657126235,0.23229565422684073,-0.5979170746235394,0.948902342896969,10000

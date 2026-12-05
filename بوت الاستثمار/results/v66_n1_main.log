@@ -1,0 +1,20 @@
+[n1__kA_L__NOV26__b0] n=16
+[n1__kA_S__NOV26__b0] n=15
+[n1] NOV26 merged n=30 net=+9.40
+[n1__kA_L__OOS23__b0] n=44
+[n1__kA_S__OOS23__b0] n=29
+[n1] OOS23 merged n=67 net=+13.06
+[n1__kA_L__OOS24__b0] n=30
+[n1__kA_S__OOS24__b0] n=28
+[n1] OOS24 merged n=53 net=+6.50
+[n1__kA_L__W1__b0] n=161
+[n1__kA_S__W1__b0] n=148
+[n1] W1 merged n=281 net=+48.39
+[n1__kA_L__MOD_Y2__b0] n=294
+[n1__kA_S__MOD_Y2__b0] n=243
+[n1] MOD_Y2 merged n=499 net=+97.09
+[n1__kA_L__OLD7__b0] n=180
+[n1__kA_S__OLD7__b0] n=185
+[n1] OLD7 merged n=319 net=+79.57
+SUMMARY {"arm": "n1", "n": 1249, "net": 253.99, "pf": 1.871, "wr": 51.6, "maxdd": 5.4, "tails_R5": 78, "tails_R10": 20}
+done in 2908s

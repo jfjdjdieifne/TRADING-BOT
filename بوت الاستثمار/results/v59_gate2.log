@@ -1,0 +1,15 @@
+[done] s_ult__W2__0.csv                       n=129 net=  +81.82 pf=3.05 dd=8.1% 361s v47fires={'v50_floor': 6, 'v50_knife': 4}
+[done] s_ult__MOD_Y1__0.csv                   n=275 net= +362.56 pf=2.355 dd=14.5% 1027s v47fires={'v50_floor': 15, 'v50_knife': 11}
+[done] fL__W2__0.csv                          n=156 net=  +31.10 pf=1.749 dd=9.4% 390s v47fires={'v50_floor': 12, 'v50_knife': 7}
+[done] fL__MOD_Y1__0.csv                      n=255 net= +211.89 pf=2.725 dd=13.0% 1026s v47fires={'v50_floor': 27, 'v50_knife': 10}
+[done] fS__W2__0.csv                          n=125 net=  +30.02 pf=1.989 dd=10.3% 470s v47fires={'v50_knife': 12, 'v50_floor': 7}
+[done] fS__MOD_Y1__0.csv                      n=312 net=  +70.75 pf=1.871 dd=13.4% 904s v47fires={'v50_floor': 20, 'v50_knife': 14}
+[f1] W2 n=156 net=+31.10
+[merged] f2_bi_htf_1x__W2 n=106 net=+31.35 (L=91 S=15)
+[merged] f3_bi_full_1x__W2 n=232 net=+45.60 (L=135 S=97)
+[f1] MOD_Y1 n=255 net=+211.89
+[merged] f2_bi_htf_1x__MOD_Y1 n=179 net=+127.22 (L=138 S=41)
+[merged] f3_bi_full_1x__MOD_Y1 n=447 net=+281.48 (L=218 S=229)
+GATE2 done for ['s_ult', 'f2_bi_htf_1x', 'f3_bi_full_1x']
+
+v59 gate2 total 4191s

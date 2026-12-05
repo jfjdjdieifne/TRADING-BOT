@@ -1,0 +1,8 @@
+[n2b] NOV26 merged n=26 net=+21.86 swaps=0
+[n2b] OOS23 merged n=61 net=+11.69 swaps=0
+[n2b] OOS24 merged n=46 net=-0.84 swaps=0
+[n2b] W1 merged n=230 net=+117.28 swaps=0
+[n2b] MOD_Y2 merged n=429 net=+154.00 swaps=0
+[n2b] OLD7 merged n=252 net=+50.53 swaps=0
+SUMMARY {"arm": "n2b", "n": 1044, "net": 354.53, "pf": 2.338, "wr": 48.8, "maxdd": 7.0, "tails_R5": 67, "tails_R10": 35}
+done in 6s

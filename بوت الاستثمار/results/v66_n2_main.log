@@ -1,0 +1,8 @@
+[base] NOV26 merged n=26 net=+21.41
+[base] OOS23 merged n=65 net=+8.78
+[base] OOS24 merged n=47 net=-0.75
+[base] W1 merged n=246 net=+28.44
+[base] MOD_Y2 merged n=438 net=+85.42
+[base] OLD7 merged n=264 net=+32.77
+SUMMARY {"arm": "base__m3seat__b0", "n": 1086, "net": 176.06, "pf": 1.727, "wr": 48.4, "maxdd": 8.0, "tails_R5": 54, "tails_R10": 26, "banks_v65": 0, "months_neg": null}
+done in 0s

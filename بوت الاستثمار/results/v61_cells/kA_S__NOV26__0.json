@@ -1,0 +1,39 @@
+{
+ "mode": "kA_S",
+ "win": "NOV26",
+ "bps": 0,
+ "n": 12,
+ "gross": 24.57,
+ "fees": 1.89,
+ "net": 23.5,
+ "pf": 18.508,
+ "wr": 58.3,
+ "wk": {
+  "2026-W45": 7.96,
+  "2026-W46": 6.57,
+  "2026-W47": 8.97
+ },
+ "yk": {
+  "2026-11": 23.5
+ },
+ "half": {
+  "H1": 14.53,
+  "H2": 8.97
+ },
+ "reasons": {
+  "SHIELD_BE": 3,
+  "TARGET_REJECTION": 2,
+  "STOP_BLUE": 2,
+  "BREAKEVEN": 1,
+  "V50_FLOOR_EXEC": 1,
+  "V58_P1_SHIELD": 1,
+  "V50_KNIFE_SCRATCH": 1,
+  "END_OF_DATA": 1
+ },
+ "secs": 53.5,
+ "maxDD": 4.09,
+ "counts": {
+  "v50_knife": 1,
+  "v50_floor": 2
+ }
+}

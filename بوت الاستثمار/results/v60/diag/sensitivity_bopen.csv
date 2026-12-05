@@ -1,0 +1,10 @@
+item,n,sum_R,final_equity,sum_R_touch,sum_R_through
+touch_book (optimistic),756,140.5,161.75,,
+through_1bp_s2_book (RB),708,228.7,422.09,,
+common trades (same coin+entry_time),454,,,113.1,89.5
+touch-only trades,302,27.4,,,
+through-only trades (seat refilled differently),254,139.2,,,
+touch-only absent: seat occupied in RB book,55,,,,
+touch-only absent: coin-cooldown proxy (same-coin RB exit <=14d before),180,,,,
+touch-only absent: never traded through 1bp / other,67,,,,
+common trades whose exit_reason changed,43,,,,

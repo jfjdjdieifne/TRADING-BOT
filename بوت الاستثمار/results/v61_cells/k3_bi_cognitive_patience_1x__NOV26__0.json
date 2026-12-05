@@ -1,0 +1,29 @@
+{
+ "mode": "k3_bi_cognitive_patience_1x",
+ "win": "NOV26",
+ "bps": 0,
+ "n": 12,
+ "gross": -0.25,
+ "fees": 1.68,
+ "net": -1.21,
+ "pf": 0.536,
+ "wr": 33.3,
+ "wk": {
+  "2026-W45": 0.08,
+  "2026-W46": -0.71,
+  "2026-W47": -0.58
+ },
+ "yk": {
+  "2026-11": -1.21
+ },
+ "half": {
+  "H1": -0.83,
+  "H2": -0.37
+ },
+ "reasons": {
+  "STOP_BLUE": 8,
+  "SHIELD_BE": 2,
+  "STRUCT_PROFIT": 1,
+  "EMERGENCY_STOP": 1
+ }
+}

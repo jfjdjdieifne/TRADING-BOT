@@ -1,0 +1,23 @@
+{
+ "window": "preserved OLD7+W1+W2+MOD_Y1+MOD_Y2 (973 touch trades)",
+ "fill_model": "touch",
+ "slippage_bps": 0,
+ "fee_bps": 10,
+ "n": 973,
+ "touch_bar_prior_exec_n": 30,
+ "filled_n": 772,
+ "missed_n": 201,
+ "filled_avg_R": 0.5542298010275891,
+ "missed_avg_R": 1.8523966039514395,
+ "diff_missed_minus_filled_R": 1.2981668029238502,
+ "diff_ci95_bootstrap10000": [
+  -0.8836166453841373,
+  4.877353263620959
+ ],
+ "filled_sum_R": 427.8654063932988,
+ "missed_sum_R": 372.3317173942393,
+ "filled_Rge5": 57,
+ "missed_Rge5": 15,
+ "filled_Rge10": 26,
+ "missed_Rge10": 9
+}

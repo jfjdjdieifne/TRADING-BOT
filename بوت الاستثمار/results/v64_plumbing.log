@@ -1,0 +1,128 @@
+computing t=0 penetration (exec-bar window)...
+computing TTL window penetration (t=0..+15m)...
+{
+ "time_in_book_bars_all": {
+  "n": 1623,
+  "median": 4.0,
+  "p25": 2.0,
+  "p75": 8.0,
+  "p90": 16.0,
+  "mean": 6.6
+ },
+ "time_in_book_min_all": {
+  "n": 1623,
+  "median": 30.0,
+  "p25": 15.0,
+  "p75": 90.0,
+  "p90": 300.0,
+  "mean": 117.3
+ },
+ "time_in_book_bars_tails": {
+  "n": 110,
+  "median": 5.0,
+  "p25": 2.0,
+  "p75": 12.0,
+  "p90": 17.1,
+  "mean": 8.3
+ },
+ "time_in_book_min_tails": {
+  "n": 110,
+  "median": 65.0,
+  "p25": 20.0,
+  "p75": 221.2,
+  "p90": 421.5,
+  "mean": 182.2
+ },
+ "exec_tf_mix_all": {
+  "5min": 941,
+  "15min": 360,
+  "30min": 203,
+  "1h": 119
+ },
+ "exec_tf_mix_tails": {
+  "5min": 48,
+  "15min": 23,
+  "30min": 21,
+  "1h": 18
+ },
+ "penetration_tables": {
+  "t0_exec_bar": {
+   "gt0_tick": {
+    "fills": 999,
+    "tails_R5": 61,
+    "mega_R10": 29,
+    "net_no_refill": 357.6
+   },
+   "ge1bps": {
+    "fills": 952,
+    "tails_R5": 58,
+    "mega_R10": 29,
+    "net_no_refill": 343.73
+   },
+   "ge2bps": {
+    "fills": 904,
+    "tails_R5": 54,
+    "mega_R10": 26,
+    "net_no_refill": 278.35
+   },
+   "ge5bps": {
+    "fills": 749,
+    "tails_R5": 43,
+    "mega_R10": 21,
+    "net_no_refill": 199.49
+   }
+  },
+  "t0_plus_15m_ttl": {
+   "gt0_tick": {
+    "fills": 1255,
+    "tails_R5": 67,
+    "mega_R10": 33,
+    "net_no_refill": 383.26
+   },
+   "ge1bps": {
+    "fills": 1225,
+    "tails_R5": 64,
+    "mega_R10": 33,
+    "net_no_refill": 361.73
+   },
+   "ge2bps": {
+    "fills": 1185,
+    "tails_R5": 61,
+    "mega_R10": 30,
+    "net_no_refill": 298.26
+   },
+   "ge5bps": {
+    "fills": 1069,
+    "tails_R5": 51,
+    "mega_R10": 26,
+    "net_no_refill": 220.98
+   }
+  },
+  "next_5m_bar_HARSH_prev": {
+   "gt0_tick": {
+    "fills": 586,
+    "tails_R5": 13,
+    "mega_R10": 8,
+    "net_no_refill": -100.04
+   },
+   "ge1bps": {
+    "fills": 574,
+    "tails_R5": 12,
+    "mega_R10": 7,
+    "net_no_refill": -109.72
+   },
+   "ge2bps": {
+    "fills": 556,
+    "tails_R5": 11,
+    "mega_R10": 7,
+    "net_no_refill": -121.39
+   },
+   "ge5bps": {
+    "fills": 503,
+    "tails_R5": 11,
+    "mega_R10": 7,
+    "net_no_refill": -108.77
+   }
+  }
+ }
+}

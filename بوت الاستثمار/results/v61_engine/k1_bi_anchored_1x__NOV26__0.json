@@ -1,0 +1,33 @@
+{
+ "mode": "k1_bi_anchored_1x",
+ "win": "NOV26",
+ "bps": 0,
+ "n": 26,
+ "gross": 24.36,
+ "fees": 3.83,
+ "net": 21.86,
+ "pf": 7.477,
+ "wr": 50.0,
+ "wk": {
+  "2026-W45": 6.97,
+  "2026-W46": 6.65,
+  "2026-W47": 8.24
+ },
+ "yk": {
+  "2026-11": 21.86
+ },
+ "half": {
+  "H1": 13.01,
+  "H2": 8.85
+ },
+ "reasons": {
+  "STOP_BLUE": 8,
+  "SHIELD_BE": 8,
+  "V50_FLOOR_EXEC": 3,
+  "TARGET_REJECTION": 2,
+  "V50_KNIFE_SCRATCH": 2,
+  "BREAKEVEN": 1,
+  "V58_P1_SHIELD": 1,
+  "END_OF_DATA": 1
+ }
+}

@@ -1,0 +1,1 @@
+🛡️ *ترقية درع:* SOLUSDT تفعيل SWING_TRAIL 15m (+2.5R)

@@ -1,0 +1,43 @@
+book n=1649 net=+956.22
+MFE>=2.5R: 564 | bounced (closed<0.5R): 322 | giveback_R sum=2016.6
+  40/322
+  80/322
+  120/322
+  160/322
+  200/322
+  240/322
+  280/322
+  320/322
+{
+ "book_n": 1649,
+ "book_net": 956.22,
+ "mfe_ge_2p5_n": 564,
+ "bounced_n": 322,
+ "analysed_ok": 322,
+ "giveback_R_total": 2016.6,
+ "giveback_usd_if_banked_at_half": null,
+ "peak_obstacle_pct": {
+  "reached_or_passed_T1_frac>=0.98": 27.3,
+  "front_run_80_98pct_of_T1": 15.2,
+  "below_80pct_of_T1": 57.5,
+  "opposing_15m_1H_swing_swept_at_peak": 5.3,
+  "opposing_swing_at_or_above_peak": 99.4,
+  "PDH_PDL_swept_at_peak": 2.2,
+  "counter_HTF_4h": 76.4
+ },
+ "peak_signal_pct": {
+  "wick_rejection_peak_bar": 33.2,
+  "cisd_or_engulf_within_2bars": 68.0,
+  "either_signal": 75.5,
+  "no_signal": 24.5
+ },
+ "bounced_by_exit": {
+  "SHIELD_BE": 109,
+  "EMERGENCY_STOP": 78,
+  "V50_FLOOR_EXEC": 69,
+  "STOP_BLUE": 56,
+  "BREAKEVEN": 5,
+  "STRUCT_PROFIT": 5
+ },
+ "bounced_counter_htf_share_pct": 76.4
+}
