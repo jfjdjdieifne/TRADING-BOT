@@ -34,3 +34,5 @@ p10_monthly down · 7 = improvement < 5% on both decision windows (noise, 7.3) �
 | V64_BR1 | 1H 20-bar breakout trend | REJECTED (IS screen) | new-edge screen | IS: final 96.22, Calmar -0.18, sumR -22.8/1102 |
 | V64_XSM1 | cross-sectional momentum top-3 monthly | REJECTED (judgement) | 1 (DD law D16) | IS 372.25/2.51 screen-pass; B_open final 5527 Calmar 4.05 but maxDD 69.34%; OOS_C 155.13/0.17, DD 70.48% |
 | V64_XSM2 | XSM1 + Faber 200d cash filter | REJECTED (judgement) | 1 (DD law D16) | IS 215.38/1.27, DD 36.96%; B_open DD 69.56%; OOS_C final 81.68 (losing), Calmar -0.07, DD 73.14% |
+| V65_DM1 | dual momentum (absolute+relative, inv-vol, daily SMA exit) | REJECTED (IS screen) | new-edge screen | IS: final 177.30, Calmar 0.88, DD 37.89% — systemic DD immune to per-coin filters |
+| V65_DM2 | DM1 + vol-target overlay | REJECTED (IS screen) | new-edge screen | IS: final 175.08, Calmar 0.92, DD 35.04% — vol-trimming taxes return as much as it cuts DD |

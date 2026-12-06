@@ -56,12 +56,16 @@ def weights_for(cands, vol):
 
 def main():
     window = sys.argv[1]
+    variant = sys.argv[2] if len(sys.argv) > 2 else "dm1"
     t0, t1 = WINDOWS[window]
     px = pd.DataFrame({s: daily_close(s, window) for s in BASE8}).sort_index()
     px = px[px.index >= pd.Timestamp(t0) - pd.Timedelta(days=220)]
     ret90 = px.pct_change(90)
     sma100 = px.rolling(100).mean()
     vol20 = px.pct_change().rolling(20).std()
+    basket_ret = px.pct_change().mean(axis=1)
+    basket_vol = basket_ret.rolling(20).std()
+    basket_vol_med = basket_vol.expanding(min_periods=250).median()
     month_ends = set(px.resample("ME").last().index)
     cash, hold = 100.0, {}                   # sym -> qty
     target_w = {}
@@ -94,6 +98,12 @@ def main():
                     and px.loc[d, s] > sma100.loc[d, s]]
             cand = sorted(cand, key=lambda s: -r[s])[:3]
             target_w = weights_for(cand, {s: vol20.loc[d, s] for s in cand})
+            if variant == "dm2":
+                bv = basket_vol.loc[d]
+                bm = basket_vol_med.loc[d]
+                if not np.isnan(bv) and not np.isnan(bm) and bv > 0:
+                    gross = min(1.0, bm / bv)
+                    target_w = {s: w * gross for s, w in target_w.items()}
             val = cash + sum(q * ex[s] for s, q in hold.items()
                              if not np.isnan(ex[s]))
             new_hold, spent = {}, 0.0
@@ -117,8 +127,8 @@ def main():
     final = float(curve[-1])
     cagr = (final / 100.0) ** (1 / YEARS[window]) - 1
     OUT.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(events).to_csv(OUT / f"dm1__{window}_events.csv", index=False)
-    eq.to_csv(OUT / f"dm1__{window}_equity.csv")
+    pd.DataFrame(events).to_csv(OUT / f"{variant}__{window}_events.csv", index=False)
+    eq.to_csv(OUT / f"{variant}__{window}_equity.csv")
     print({"window": window, "final": round(final, 2),
            "Calmar": round(cagr / dd, 2) if dd > 0 else None,
            "maxDD_pct": round(dd * 100, 2), "events": len(events)}, flush=True)
