@@ -29,3 +29,8 @@ p10_monthly down · 7 = improvement < 5% on both decision windows (noise, 7.3) �
 | V63_KNIFEOFF | V50_KNIFE_X=-99 (knife scratch off) | REJECTED (IS) | IS-gate | IS n=523: final 243.35 vs 244.94, Calmar 2.81 vs 2.88, sumR 150.5 vs 156.2 — neutral; knife is neither protection nor bleed on IS |
 | V63_FLOOR | control + arm +3R/floor +1R | REJECTED (IS) | IS-gate | IS n=565: final 180.60, Calmar 1.69, sumR 94.4, R>=10 11<14 — C1a-family floor rejected a third time (t2.5/f0.5, t3/f0.5 lineage, now t3/f1.0) |
 | V63_DELAY | 1-bar delayed fill (next_bar) | REJECTED (IS) | IS-gate | IS n=272 (from 510): final 125.65, Calmar 0.62, R>=10 8 — the instant seam limit fill is the edge itself |
+| V64_SR1 | sweep-reclaim 1H + displacement confirm (new edge) | REJECTED (IS screen) | new-edge screen | IS: final 99.89, Calmar -0.02, sumR 0.5/259 trades |
+| V64_SR2 | sweep-reclaim 1H, no confirmation | REJECTED (IS screen) | new-edge screen | IS: final 100.95, Calmar 0.05, sumR 4.7/454 |
+| V64_BR1 | 1H 20-bar breakout trend | REJECTED (IS screen) | new-edge screen | IS: final 96.22, Calmar -0.18, sumR -22.8/1102 |
+| V64_XSM1 | cross-sectional momentum top-3 monthly | REJECTED (judgement) | 1 (DD law D16) | IS 372.25/2.51 screen-pass; B_open final 5527 Calmar 4.05 but maxDD 69.34%; OOS_C 155.13/0.17, DD 70.48% |
+| V64_XSM2 | XSM1 + Faber 200d cash filter | REJECTED (judgement) | 1 (DD law D16) | IS 215.38/1.27, DD 36.96%; B_open DD 69.56%; OOS_C final 81.68 (losing), Calmar -0.07, DD 73.14% |

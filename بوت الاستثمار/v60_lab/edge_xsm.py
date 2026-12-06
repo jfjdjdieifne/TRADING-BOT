@@ -33,6 +33,9 @@ def main():
     px = pd.DataFrame({s: daily_close(s, window) for s in BASE8}).sort_index()
     px = px[px.index >= pd.Timestamp(t0) - pd.Timedelta(days=200)]
     ret90 = px.pct_change(90)
+    basket = (px / px.iloc[0]).mean(axis=1)
+    basket_sma = basket.rolling(200).mean()
+    variant = sys.argv[2] if len(sys.argv) > 2 else "xsm1"
     opens_next = px.shift(-1)          # execution proxy: next day close
     cash, hold = 100.0, {}              # sym -> qty
     eq_rows, trades = [], []
@@ -46,6 +49,9 @@ def main():
             eq_rows.append((d, val))
         if d in month_ends and i + 1 < len(days) and ret90.loc[d].notna().sum() >= 3:
             top = ret90.loc[d].nlargest(3).index.tolist()
+            if variant == "xsm2" and not np.isnan(basket_sma.loc[d]) \
+                    and basket.loc[d] < basket_sma.loc[d]:
+                top = []          # Faber: risk-off, hold cash
             ex = opens_next.loc[d]      # next-day closes (execution)
             target_val = val / 3.0
             new_hold = {}
@@ -69,7 +75,7 @@ def main():
     final = float(curve[-1])
     cagr = (final / 100.0) ** (1 / YEARS[window]) - 1
     OUT.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(trades).to_csv(OUT / f"xsm1__{window}_rebalances.csv", index=False)
+    pd.DataFrame(trades).to_csv(OUT / f"{variant}__{window}_rebalances.csv", index=False)
     print({"window": window, "final": round(final, 2),
            "Calmar": round(cagr / dd, 2) if dd > 0 else None,
            "maxDD_pct": round(dd * 100, 2), "rebalances": len(trades)}, flush=True)
