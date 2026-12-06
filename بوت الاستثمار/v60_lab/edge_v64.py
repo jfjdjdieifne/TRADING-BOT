@@ -88,6 +88,7 @@ def run_symbol(sym, window):
         if h4_close_time[j] <= times[i] and not np.isnan(sma4[j]):
             trend_up[i] = h4.Close.values[j] > sma4[j]
     lo20 = pd.Series(l).rolling(20).min().shift(1).values   # prior 20 lows
+    hi20 = pd.Series(h).rolling(20).max().shift(1).values   # prior 20 highs
     lo10 = pd.Series(l).rolling(10).min().shift(1).values
     cash, eq_curve, trades = 100.0, [], []
     pos = None
@@ -120,12 +121,41 @@ def run_symbol(sym, window):
         if pos is None and cooldown > 0:
             cooldown -= 1
         if pos is None and cooldown == 0 and tt >= t0 and tt <= t1 and i >= 2:
-            # setup at i-2, confirmation at i-1, entry at open i
-            s, cf = i - 2, i - 1
+            variant = run_symbol.variant
+            if variant == "br1":
+                s = i - 1
+                if np.isnan(hi20[s]) or np.isnan(a[s]) or not trend_up[s]:
+                    continue
+                if not (c[s] > hi20[s]):
+                    continue
+                entry = o[i] * (1 + SLIP)
+                stop = entry - 2.0 * a[s]
+                dist = entry - stop
+                if dist <= 0 or dist / entry < 0.003 or dist / entry > 0.08:
+                    continue
+                risk_usd = 0.01 * cash
+                qty = risk_usd / dist
+                if qty * entry > cash:
+                    qty = cash / entry
+                    risk_usd = qty * dist
+                if qty * entry < 10:
+                    continue
+                cost = qty * entry * (1 + FEE)
+                if cost > cash:
+                    continue
+                cash -= cost
+                pos = {"qty": qty, "stop": stop, "ei": i, "cost": cost,
+                       "meta": {"symbol": sym, "entry_time": str(times[i]),
+                                "entry_price": entry, "stop_price": stop,
+                                "risk_usd": risk_usd}}
+                continue
+            # setup at i-2, confirmation at i-1, entry at open i (sr1)
+            # sr2: reclaim bar at i-1, entry at open i (no confirmation)
+            s, cf = (i - 1, i - 1) if variant == "sr2" else (i - 2, i - 1)
             if np.isnan(lo20[s]) or np.isnan(a[cf]) or not trend_up[cf]:
                 continue
             swept = l[s] < lo20[s] and c[s] > lo20[s] and c[s] > o[s]
-            confirmed = c[cf] > h[s]
+            confirmed = True if variant == "sr2" else c[cf] > h[s]
             if not (swept and confirmed):
                 continue
             entry = o[i] * (1 + SLIP)
@@ -156,6 +186,7 @@ def main():
     window = sys.argv[1]
     tag = sys.argv[2] if len(sys.argv) > 2 else "sr1"
     OUT.mkdir(parents=True, exist_ok=True)
+    run_symbol.variant = tag
     curves, all_trades = {}, []
     for s in BASE8:
         eq, tr = run_symbol(s, window)
