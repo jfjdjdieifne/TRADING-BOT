@@ -981,3 +981,26 @@ Before using S2 witnesses in S5 candidate-wave representation:
 5. do not create a binary swing hierarchy or authorize S5 with an invented policy.
 
 The S2 output is now a real-data witness stream, not an authoritative market-structure label and not a trading edge.
+
+
+---
+
+## 19. CI separation — contract tests vs full archive audit
+
+The previous single workflow ran the 376-file archive audit and all-eight-symbol object construction on every MUF source/test edit. That caused redundant heavy runs while iterating on adapter code.
+
+The CI responsibilities are now separated:
+
+- `.github/workflows/test_muf_contracts.yml`
+  - triggers on MUF source/test changes;
+  - runs S1, InformationKey, HALAL 5m adapter, and S2 tests;
+  - runs the real BTC March source-to-S2 evidence-only integration;
+  - completed successfully in run `48275816326`.
+
+- `.github/workflows/audit_halal_spot_data.yml`
+  - triggers on raw archive, event-ledger, data-audit script/test changes, or manual dispatch;
+  - installs the Trading Intelligence package;
+  - validates all eight real symbol archive timelines;
+  - runs the complete 376-file data-integrity audit and retains its artifact.
+
+This keeps fast software regression checks separate from the intentionally strict, slower real-data completeness gate. The full archive audit remains red until the source coverage findings are resolved or explicitly accepted under a documented research-window policy; a code-test pass cannot turn incomplete market history into complete data.
