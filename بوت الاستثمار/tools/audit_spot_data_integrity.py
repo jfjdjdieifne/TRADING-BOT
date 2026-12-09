@@ -261,7 +261,7 @@ def audit_month_file(path: Path, symbol: str, month: str,
 def discover_month_files(data_dir: Path, symbols: list[str] | None,
                          months: list[str] | None) -> list[tuple[str, str, Path]]:
     selected_symbols = symbols or sorted(
-        p.name[:-4] for p in data_dir.glob("*_5m") if p.is_dir()
+        p.name for p in data_dir.glob("*_5m") if p.is_dir()
     )
     found: list[tuple[str, str, Path]] = []
     for symbol_dir in selected_symbols:
