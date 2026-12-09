@@ -110,5 +110,19 @@ class SpotDataIntegrityTests(unittest.TestCase):
             self.assertEqual(result["missing_expected_files"], ["BTCUSDT_5m/2023-01.csv.gz"])
             self.assertEqual(result["status"], "FAIL")
 
+    def test_explicit_utc_offset_is_normalized_without_rewriting_source(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "BTCUSDT_5m" / "2023-01.csv.gz"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with gzip.open(path, "wt", encoding="utf-8", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(["Datetime", "Open", "High", "Low", "Close", "Volume"])
+                writer.writerow(["2023-01-01 00:00:00+00:00", 100, 101, 99, 100, 1])
+            result = audit_month_file(path, "BTCUSDT", "2023-01")
+            self.assertEqual(result["first_timestamp_utc"], "2023-01-01T00:00:00+00:00")
+            self.assertEqual(result["timestamp_encoding_counts"], {"OFFSET_AWARE": 1})
+            self.assertEqual(result["timestamp_offset_counts"], {"+0000": 1})
+            self.assertEqual(result["malformed_rows"], 0)
+
 if __name__ == "__main__":
     unittest.main()
