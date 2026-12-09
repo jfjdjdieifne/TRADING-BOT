@@ -30,12 +30,12 @@ def trade_signature(trade: dict[str, Any]) -> str:
 
 
 def trade_identity(trade: dict[str, Any]) -> tuple[str, str, str, str]:
-    """Stable entry identity, separate from downstream exit/accounting changes."""
+    """Entry identity avoids mutable HTF row indexes and downstream exits."""
     return (
         str(trade.get("symbol", "")),
         str(trade.get("entry_time", "")),
         str(trade.get("exec_tf", "")),
-        str(trade.get("s1_anchor", "")),
+        str(trade.get("entry_price", "")),
     )
 
 
@@ -108,7 +108,7 @@ def main() -> int:
         changed_summaries.append({
             "identity": {
                 "symbol": identity[0], "entry_time": identity[1],
-                "exec_tf": identity[2], "s1_anchor": identity[3],
+                "exec_tf": identity[2], "entry_price": identity[3],
             },
             "legacy": trade_summary(legacy_map[identity]),
             "strict": trade_summary(strict_map[identity]),
