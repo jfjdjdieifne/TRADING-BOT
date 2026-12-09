@@ -14,6 +14,7 @@ import json
 import math
 import subprocess
 import sys
+import zlib
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -98,7 +99,7 @@ def audit_month_file(path: Path, symbol: str, month: str,
                 errors.append("duplicate_column_names")
             for record in reader:
                 rows += 1
-                if any(record.get(c) is None for c in REQUIRED_COLUMNS):
+                if None in record or any(record.get(c) is None for c in REQUIRED_COLUMNS):
                     malformed_rows += 1
                     continue
                 try:
@@ -155,7 +156,7 @@ def audit_month_file(path: Path, symbol: str, month: str,
                         bucket = datetime.fromtimestamp(bucket_epoch, tz=timezone.utc)
                         htf_members[name][bucket].add(timestamp)
 
-    except (OSError, EOFError, gzip.BadGzipFile, UnicodeDecodeError) as exc:
+    except (OSError, EOFError, gzip.BadGzipFile, UnicodeDecodeError, zlib.error) as exc:
         errors.append(f"file_read_error:{type(exc).__name__}:{exc}")
 
     expected_timestamps = (
@@ -285,6 +286,14 @@ def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None
         len(symbols) * len(months) if symbols is not None and months is not None
         else None
     )
+    missing_expected_files: list[str] = []
+    if symbols is not None and months is not None:
+        present = {(r["symbol"] + "_5m", r["month"]) for r in results}
+        missing_expected_files = [
+            f"{symbol}/{month}.csv.gz"
+            for symbol in symbols for month in months
+            if (symbol, month) not in present
+        ]
     failed = [r for r in results if r["status"] != "PASS"]
     summary = {
         "audit_version": "1.0.0",
@@ -297,12 +306,13 @@ def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None
         "months_discovered": discovered_months,
         "files_failed": len(failed),
         "files_passed": len(results) - len(failed),
+        "missing_expected_files": missing_expected_files,
         "total_observed_rows": sum(r["observed_rows"] for r in results),
         "total_missing_expected_5m_slots": sum(r["missing_expected_5m_slots"] for r in results),
         "total_duplicate_timestamps": sum(r["duplicate_timestamps"] for r in results),
         "total_invalid_ohlc_rows": sum(r["invalid_ohlc_envelopes"] for r in results),
         "files": results,
-        "status": "FAIL" if failed else "PASS",
+        "status": "FAIL" if failed or missing_expected_files else "PASS",
     }
     output_dir.mkdir(parents=True, exist_ok=True)
     report_path = output_dir / "spot_data_integrity_report.json"
@@ -322,6 +332,7 @@ def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None
         f"- Files discovered: {summary['files_discovered']}",
         f"- Files passed: {summary['files_passed']}",
         f"- Files failed: {summary['files_failed']}",
+        f"- Expected files missing: {len(summary['missing_expected_files'])}",
         f"- Observed rows: {summary['total_observed_rows']}",
         f"- Missing expected 5m slots: {summary['total_missing_expected_5m_slots']}",
         f"- Duplicate timestamps: {summary['total_duplicate_timestamps']}",
