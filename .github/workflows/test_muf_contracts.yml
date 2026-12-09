@@ -58,6 +58,8 @@ jobs:
           from trading_system.market_understanding.detector_witness import (
               AUTHORITY_STATUS_WITNESS_ONLY,
               WITNESS_MODE_EVIDENCE_ONLY,
+              adapt_detector_witness_stream,
+              verify_prefix_witness_invariance,
           )
           from trading_system.market_understanding.halal_spot_5m_adapter import (
               MissingSlotClassification,
@@ -108,6 +110,27 @@ jobs:
                   "witness_mode": bundle.witness_mode,
               })
 
+          prefix_checks = 0
+          traded_segments = dataset.contiguous_traded_segments()
+          for segment, full_segment in zip(segments, traded_segments):
+              full_bundle = segment.witness_bundle
+              prefix_lengths = sorted({
+                  1,
+                  (len(full_segment) + 1) // 2,
+                  len(full_segment),
+              })
+              for prefix_length in prefix_lengths:
+                  prefix_facts = tuple(
+                      item.published_fact for item in full_segment[:prefix_length]
+                  )
+                  prefix_bundle = adapt_detector_witness_stream(prefix_facts)
+                  assert verify_prefix_witness_invariance(
+                      prefix_bundle,
+                      full_bundle,
+                      at_key=full_segment[prefix_length - 1].availability_key,
+                  ) is True
+                  prefix_checks += 1
+
           print({
               "symbol": dataset.symbol,
               "source_observations": len(dataset.observations),
@@ -116,6 +139,7 @@ jobs:
               "s2_segments": result,
               "total_s2_candidate_witnesses": sum(x["observations"] for x in result),
               "binary_swing_confirmations": 0,
+              "selected_real_prefix_invariance_checks": prefix_checks,
               "authority": AUTHORITY_STATUS_WITNESS_ONLY,
           })
           PY
