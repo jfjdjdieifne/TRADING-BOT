@@ -65,6 +65,8 @@ def audit_month_file(path: Path, symbol: str, month: str,
 
     rows = 0
     malformed_rows = 0
+    extra_field_rows = 0
+    malformed_samples: list[dict[str, Any]] = []
     invalid_ohlc_rows = 0
     invalid_volume_rows = 0
     non_finite_rows = 0
@@ -99,8 +101,22 @@ def audit_month_file(path: Path, symbol: str, month: str,
                 errors.append("duplicate_column_names")
             for record in reader:
                 rows += 1
-                if None in record or any(record.get(c) is None for c in REQUIRED_COLUMNS):
+                if None in record:
+                    extra_field_rows += 1
+                    if len(malformed_samples) < 5:
+                        malformed_samples.append({
+                            "reason": "extra_csv_fields",
+                            "extra_values": record.get(None),
+                            "mapped_values": {k: record.get(k) for k in REQUIRED_COLUMNS},
+                        })
+                if any(record.get(c) is None for c in REQUIRED_COLUMNS):
                     malformed_rows += 1
+                    if len(malformed_samples) < 5:
+                        malformed_samples.append({
+                            "reason": "missing_required_value",
+                            "mapped_values": {k: record.get(k) for k in REQUIRED_COLUMNS},
+                            "extra_values": record.get(None),
+                        })
                     continue
                 try:
                     timestamp = _parse_utc_open_time(record["Datetime"].strip())
@@ -244,6 +260,8 @@ def audit_month_file(path: Path, symbol: str, month: str,
         "longest_consecutive_missing_run": longest_missing_run,
         "missing_timestamp_examples": missing_samples,
         "malformed_rows": malformed_rows,
+        "extra_csv_field_rows": extra_field_rows,
+        "malformed_row_samples": malformed_samples,
         "invalid_ohlc_envelopes": invalid_ohlc_rows,
         "non_finite_rows": non_finite_rows,
         "non_positive_price_rows": non_positive_price_rows,
