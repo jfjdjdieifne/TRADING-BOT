@@ -338,3 +338,24 @@ def test_information_time_contract_manifest_is_static_and_outcome_free():
         "score",
     ):
         assert forbidden not in text
+
+
+def test_time_indexed_bulk_key_builder_scales_across_numeric_position_boundaries():
+    index = pd.date_range(
+        "2026-01-01T00:05:00Z",
+        periods=12000,
+        freq="5min",
+    )
+    adapter = TimeIndexedTimelineAdapter("bulk-timeline")
+    keys = adapter.keys_for_index(
+        index,
+        InformationPhase.COMPLETED_ROW_AVAILABLE,
+    )
+    assert len(keys) == 12000
+    assert [keys[position].bar_position for position in (0, 9, 10, 99, 100, 9999, 11999)] == [
+        0, 9, 10, 99, 100, 9999, 11999
+    ]
+    assert keys[9999] == adapter.key_for_position(
+        index, 9999, InformationPhase.COMPLETED_ROW_AVAILABLE
+    )
+    assert keys[0] < keys[10] < keys[100] < keys[10000] < keys[-1]
