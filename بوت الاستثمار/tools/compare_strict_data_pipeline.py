@@ -39,7 +39,7 @@ def run(mode: str) -> dict[str, Any]:
         START,
         END,
         warmup_days=WARMUP_DAYS,
-        tag=f"data-pipeline-{mode}",
+        tag="data-pipeline-differential",
     )
     equity = result["equity"]
     equity_values = equity["equity"].astype(float) if not equity.empty else None
