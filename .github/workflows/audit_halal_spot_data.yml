@@ -74,21 +74,40 @@ jobs:
           import sys
           from pathlib import Path
           sys.path.insert(0, "بوت الاستثمار")
-          from engine.causal_primitives import load_asset_ohlcv, resample_causal_tf, resample_causal_tf_complete
+          from engine.causal_primitives import (
+              load_asset_ohlcv, resample_causal_tf, resample_causal_tf_complete,
+              zero_volume_flat_bar_mask,
+          )
           data_root = Path("بوت الاستثمار/data/binance_5m")
           symbols = ["ADAUSDT", "AVAXUSDT", "BNBUSDT", "BTCUSDT", "ETHUSDT", "LINKUSDT", "SOLUSDT", "XRPUSDT"]
           expected_dropped = {"5min": 0, "15min": 1, "30min": 1, "1h": 1, "4h": 1}
+          expected_flat_filtered_dropped = {"5min": 14, "15min": 5, "30min": 3, "1h": 2, "4h": 2}
           results = []
           for symbol in symbols:
               frame = load_asset_ohlcv(data_root / f"{symbol}_5m", strict_integrity=True)
-              dropped = {}
+              flat_mask = zero_volume_flat_bar_mask(frame)
+              assert int(flat_mask.sum()) == 14, (symbol, int(flat_mask.sum()))
+              dropped, flat_filtered_dropped = {}, {}
               for timeframe, expected in expected_dropped.items():
                   legacy = resample_causal_tf(frame, timeframe)
                   strict = resample_causal_tf_complete(frame, timeframe, "5min")
+                  flat_filtered = resample_causal_tf_complete(
+                      frame, timeframe, "5min", exclude_zero_volume_flat=True
+                  )
                   missing = legacy.index.difference(strict.index)
+                  flat_missing = legacy.index.difference(flat_filtered.index)
                   assert len(missing) == expected, (symbol, timeframe, len(missing), expected)
+                  flat_expected = expected_flat_filtered_dropped[timeframe]
+                  assert len(flat_missing) == flat_expected, (symbol, timeframe, len(flat_missing), flat_expected)
+                  assert flat_filtered.attrs["excluded_zero_volume_flat_rows"] == 14
                   dropped[timeframe] = [stamp.isoformat() for stamp in missing]
-              results.append({"symbol": symbol, "incomplete_bins_excluded": dropped})
+                  flat_filtered_dropped[timeframe] = [stamp.isoformat() for stamp in flat_missing]
+              results.append({
+                  "symbol": symbol,
+                  "zero_volume_flat_source_rows": int(flat_mask.sum()),
+                  "incomplete_bins_excluded": dropped,
+                  "zero_volume_flat_aware_bins_excluded": flat_filtered_dropped,
+              })
           print({"strict_htf_completeness_real_data": results})
           PY
 
