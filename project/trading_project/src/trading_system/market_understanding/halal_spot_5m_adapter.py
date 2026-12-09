@@ -297,7 +297,7 @@ def load_halal_spot_5m_archives(
     if expected_close_index.has_duplicates or not expected_close_index.is_monotonic_increasing:
         raise HalalSpot5mCoverageError("EXPECTED_CLOSE_GRID_INVALID")
 
-    timeline = timeline_id or f"BINANCE_SPOT_{symbol}_5M_UTC_CLOSE"
+    timeline = timeline_id or f"BINANCE_SPOT_{symbol}_5M_UTC_CLOSE_FROM_{first_start:%Y%m%d}"
     adapter = TimeIndexedTimelineAdapter(timeline_id=timeline)
     expected_keys = tuple(
         adapter.key_for_position(
@@ -314,6 +314,10 @@ def load_halal_spot_5m_archives(
 
     file_provenance = []
     for month, path in zip(months, paths):
+        if path.parent.name != f"{symbol}_5m":
+            raise HalalSpot5mSchemaError(
+                f"SYMBOL_DIRECTORY_MISMATCH:{path.parent.name}:{symbol}"
+            )
         file_provenance.append(
             HalalSpot5mFileProvenance(
                 month=month,
