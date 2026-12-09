@@ -110,3 +110,32 @@ This adapter does not:
 - change HALAL Spot's existing loader or strategy runner;
 - alter V60, frozen baselines, or main;
 - certify edge, execution, or profitability.
+
+
+## S2 evidence-only swing witnesses
+
+The adapter can reuse the existing Module 2.1A detector through the existing MUF S2 witness adapter:
+
+    segments = dataset.contiguous_traded_segments()
+    witnesses = dataset.build_s2_evidence_only_segments()
+
+Segmentation is an input-integrity requirement, not a swing rule:
+
+- only rows with positive source volume enter S2 segments;
+- a zero-volume flat row closes the current segment;
+- a zero-volume price-moving row is unresolved and closes the current segment;
+- any missing expected 5m position splits adjacent observations into separate segments;
+- no segment is allowed to bridge a non-traded row or a missing grid slot.
+
+The detector is invoked with no confirmation policy. Its output is therefore EVIDENCE_ONLY_NOT_CONFIGURED: candidate witnesses only, no binary swing-event witnesses, and WITNESS_ONLY_NOT_MUF_AUTHORITATIVE authority.
+
+Module 2.1A tracks one alternating wick-extreme candidate. It does not classify HH/HL/LH/LL, BOS/CHoCH, liquidity, zones, or trade signals. Candidate-side counts are detector state, not directional market labels.
+
+Real BTCUSDT March 2023 validation produced two segments around the zero-volume/maintenance interval:
+
+- positions 0–6,761: 6,762 traded observations;
+- positions 6,792–8,927: 2,136 traded observations;
+- total S2 candidate witnesses: 8,898;
+- binary swing-event witnesses: 0.
+
+The 14 zero-volume flat rows and 16 absent event-aligned slots remain explicit in the source dataset; they are not passed as traded bars to S2. This is not yet a complete multi-scale swing hierarchy or a trading signal.
