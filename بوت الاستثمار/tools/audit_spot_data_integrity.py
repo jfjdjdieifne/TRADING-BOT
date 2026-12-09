@@ -59,7 +59,8 @@ def _parse_utc_open_time(raw: str) -> tuple[datetime, str, str]:
 
 
 def audit_month_file(path: Path, symbol: str, month: str,
-                     repo_root: Path | None = None) -> dict[str, Any]:
+                     repo_root: Path | None = None,
+                     event_windows: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     start, end = month_bounds(month)
     expected_count = int((end - start).total_seconds() // INTERVAL_SECONDS)
     sha = hashlib.sha256()
@@ -236,11 +237,13 @@ def audit_month_file(path: Path, symbol: str, month: str,
     trailing_missing_count = 0
     internal_missing_count = 0
     missing_samples: list[str] = []
+    missing_timestamps: list[datetime] = []
     current_missing_run = 0
     longest_missing_run = 0
     for expected in expected_timestamps:
         if expected not in timestamps:
             missing_count += 1
+            missing_timestamps.append(expected)
             if first_timestamp is None:
                 internal_missing_count += 1
             elif expected < first_timestamp:
@@ -256,6 +259,22 @@ def audit_month_file(path: Path, symbol: str, month: str,
             longest_missing_run = max(longest_missing_run, current_missing_run)
             current_missing_run = 0
     longest_missing_run = max(longest_missing_run, current_missing_run)
+
+    event_windows = event_windows or []
+    matched_event_ids: set[str] = set()
+    event_aligned_missing_timestamps: list[datetime] = []
+    for missing_timestamp in missing_timestamps:
+        matches = [event for event in event_windows
+                   if event["start"] <= missing_timestamp < event["resume"]]
+        if matches:
+            event_aligned_missing_timestamps.append(missing_timestamp)
+            matched_event_ids.update(event["event_id"] for event in matches)
+    event_aligned_internal_missing_count = sum(
+        1 for timestamp in event_aligned_missing_timestamps
+        if first_timestamp is not None and last_timestamp is not None
+        and first_timestamp <= timestamp <= last_timestamp
+    )
+    unclassified_internal_missing_count = internal_missing_count - event_aligned_internal_missing_count
 
     partial_htf: dict[str, dict[str, Any]] = {}
     for name, seconds in HTF_SECONDS.items():
@@ -297,6 +316,10 @@ def audit_month_file(path: Path, symbol: str, month: str,
         errors.append("out_of_month_timestamps")
     if internal_missing_count:
         errors.append("internal_missing_expected_5m_slots")
+    if event_aligned_internal_missing_count:
+        errors.append("event_aligned_internal_missing_slots")
+    if unclassified_internal_missing_count:
+        errors.append("unclassified_internal_missing_slots")
     if leading_missing_count or trailing_missing_count:
         errors.append("partial_month_coverage")
     has_partial_htf = any(v["partial_or_incomplete_bins"] for v in partial_htf.values())
@@ -328,6 +351,9 @@ def audit_month_file(path: Path, symbol: str, month: str,
         "missing_expected_5m_slots": missing_count,
         "leading_missing_5m_slots": leading_missing_count,
         "internal_missing_5m_slots": internal_missing_count,
+        "event_aligned_internal_missing_5m_slots": event_aligned_internal_missing_count,
+        "unclassified_internal_missing_5m_slots": unclassified_internal_missing_count,
+        "matched_event_ids": sorted(matched_event_ids),
         "trailing_missing_5m_slots": trailing_missing_count,
         "longest_consecutive_missing_run": longest_missing_run,
         "missing_timestamp_examples": missing_samples,
@@ -346,9 +372,12 @@ def audit_month_file(path: Path, symbol: str, month: str,
         "derived_timeframe_completeness": partial_htf,
         "errors": sorted(set(errors)),
         "status": (
-            "FAIL" if any(e not in {"partial_month_coverage", "incomplete_derived_timeframe_bins"} for e in errors)
-            or internal_missing_count > 0
-            else "PARTIAL" if leading_missing_count or trailing_missing_count or has_partial_htf
+            "FAIL" if any(e not in {
+                "partial_month_coverage", "incomplete_derived_timeframe_bins",
+                "internal_missing_expected_5m_slots", "event_aligned_internal_missing_slots",
+            } for e in errors) or unclassified_internal_missing_count > 0
+            else "PARTIAL" if leading_missing_count or trailing_missing_count
+            or has_partial_htf or event_aligned_internal_missing_count
             else "PASS"
         ),
     }
@@ -370,11 +399,34 @@ def discover_month_files(data_dir: Path, symbols: list[str] | None,
     return found
 
 
+def load_event_windows(path: Path | None) -> list[dict[str, Any]]:
+    """Load retrospective venue-event windows for data-gap classification only."""
+    if path is None:
+        return []
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    records = payload.get("records")
+    if not isinstance(records, list):
+        raise ValueError("event ledger must contain a records list")
+    windows = []
+    for record in records:
+        start = datetime.fromisoformat(record["event_start_utc"].replace("Z", "+00:00"))
+        resume = datetime.fromisoformat(record["event_resume_utc"].replace("Z", "+00:00"))
+        if start.tzinfo is None or resume.tzinfo is None or resume <= start:
+            raise ValueError(f"invalid UTC event window: {record['event_id']}")
+        windows.append({"event_id": record["event_id"],
+                        "start": start.astimezone(timezone.utc),
+                        "resume": resume.astimezone(timezone.utc)})
+    return windows
+
+
 def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None,
-              months: list[str] | None = None, repo_root: Path | None = None) -> dict[str, Any]:
+              months: list[str] | None = None, repo_root: Path | None = None,
+              event_ledger_path: Path | None = None) -> dict[str, Any]:
     files = discover_month_files(data_dir, symbols, months)
+    event_windows = load_event_windows(event_ledger_path)
     results = [
-        audit_month_file(path, symbol, month, repo_root=repo_root)
+        audit_month_file(path, symbol, month, repo_root=repo_root,
+                         event_windows=event_windows)
         for symbol, month, path in files
     ]
     discovered_symbols = sorted({symbol for symbol, _, _ in files})
@@ -409,6 +461,10 @@ def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None
         "total_observed_rows": sum(r["observed_rows"] for r in results),
         "total_missing_expected_5m_slots": sum(r["missing_expected_5m_slots"] for r in results),
         "total_internal_missing_5m_slots": sum(r["internal_missing_5m_slots"] for r in results),
+        "total_event_aligned_internal_missing_5m_slots": sum(r["event_aligned_internal_missing_5m_slots"] for r in results),
+        "total_unclassified_internal_missing_5m_slots": sum(r["unclassified_internal_missing_5m_slots"] for r in results),
+        "files_with_event_aligned_gaps": sum(bool(r["matched_event_ids"]) for r in results),
+        "event_ledger_path": event_ledger_path.as_posix() if event_ledger_path else None,
         "total_leading_missing_5m_slots": sum(r["leading_missing_5m_slots"] for r in results),
         "total_trailing_missing_5m_slots": sum(r["trailing_missing_5m_slots"] for r in results),
         "total_duplicate_timestamps": sum(r["duplicate_timestamps"] for r in results),
@@ -439,6 +495,9 @@ def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None
         f"- Observed rows: {summary['total_observed_rows']}",
         f"- Missing expected 5m slots: {summary['total_missing_expected_5m_slots']}",
         f"- Internal missing slots: {summary['total_internal_missing_5m_slots']}",
+        f"- Event-aligned internal missing slots: {summary['total_event_aligned_internal_missing_5m_slots']}",
+        f"- Unclassified internal missing slots: {summary['total_unclassified_internal_missing_5m_slots']}",
+        f"- Files with event-aligned gaps: {summary['files_with_event_aligned_gaps']}",
         f"- Leading missing slots: {summary['total_leading_missing_5m_slots']}",
         f"- Trailing missing slots: {summary['total_trailing_missing_5m_slots']}",
         f"- Duplicate timestamps: {summary['total_duplicate_timestamps']}",
@@ -467,9 +526,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-dir", type=Path, default=Path("spot-data-audit-output"))
     parser.add_argument("--symbols", nargs="*")
     parser.add_argument("--months", nargs="*")
+    parser.add_argument("--event-ledger", type=Path, default=None,
+                        help="retrospective event ledger used only to classify observed gaps")
     args = parser.parse_args(argv)
     repo_root = Path.cwd()
-    result = run_audit(args.data_dir, args.output_dir, args.symbols, args.months, repo_root)
+    result = run_audit(args.data_dir, args.output_dir, args.symbols, args.months, repo_root,
+                       event_ledger_path=args.event_ledger)
     print(json.dumps({k: v for k, v in result.items() if k != "files"}, indent=2))
     return 1 if result["status"] == "FAIL" else 0
 
