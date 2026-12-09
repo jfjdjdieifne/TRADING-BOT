@@ -223,3 +223,21 @@ def test_positions_continue_across_month_boundary(tmp_path: Path) -> None:
     assert feb_first.availability_key.bar_position == 8928
     assert dataset.observations[-1].availability_key.bar_position == 8928 + 8063
     assert dataset.coverage_status == "COMPLETE"
+
+
+def test_positive_volume_inside_retrospective_halt_is_flagged_not_discarded(tmp_path: Path) -> None:
+    path = tmp_path / "BTCUSDT_5m" / "2023-03.csv.gz"
+    event_path = tmp_path / "events.json"
+    march_24_offset = 23 * 288
+    event_bar_index = march_24_offset + 138
+    write_archive(path, "2023-03", include_indices={event_bar_index})
+    write_event_ledger(
+        event_path,
+        "2023-03-24T11:27:00Z",
+        "2023-03-24T14:00:00Z",
+    )
+    dataset = load_one(path, event_path=event_path)
+
+    assert dataset.event_scope_conflict_count == 1
+    assert dataset.observations[0].activity_state is MarketActivityState.TRADED
+    assert dataset.observations[0].retrospective_event_id == "SYNTHETIC_SPOT_HALT"
