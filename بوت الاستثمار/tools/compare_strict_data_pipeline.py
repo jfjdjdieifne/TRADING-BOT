@@ -29,6 +29,24 @@ def trade_signature(trade: dict[str, Any]) -> str:
     return json.dumps(trade, sort_keys=True, default=str, separators=(",", ":"))
 
 
+def trade_identity(trade: dict[str, Any]) -> tuple[str, str, str, str]:
+    """Stable entry identity, separate from downstream exit/accounting changes."""
+    return (
+        str(trade.get("symbol", "")),
+        str(trade.get("entry_time", "")),
+        str(trade.get("exec_tf", "")),
+        str(trade.get("s1_anchor", "")),
+    )
+
+
+def trade_summary(trade: dict[str, Any]) -> dict[str, Any]:
+    fields = (
+        "entry_time", "exit_time", "exit_reason", "net_pnl", "R",
+        "notional", "entry_price", "stop_price", "risk_pct",
+    )
+    return {field: trade.get(field) for field in fields}
+
+
 def run(mode: str) -> dict[str, Any]:
     if mode == "strict":
         os.environ[FLAG] = "1"
@@ -74,6 +92,28 @@ def main() -> int:
         changed_equity_rows = 0
         max_abs_equity_delta = None
 
+    legacy_map = {trade_identity(t): t for t in legacy["trades"]}
+    strict_map = {trade_identity(t): t for t in strict["trades"]}
+    if len(legacy_map) != len(legacy["trades"]) or len(strict_map) != len(strict["trades"]):
+        raise ValueError("trade identity collision; refine trade_identity before interpreting results")
+    legacy_ids, strict_ids = set(legacy_map), set(strict_map)
+    common_ids = legacy_ids & strict_ids
+    changed_common = [
+        identity for identity in sorted(common_ids)
+        if trade_signature(legacy_map[identity]) != trade_signature(strict_map[identity])
+    ]
+    unchanged_common = len(common_ids) - len(changed_common)
+    changed_summaries = []
+    for identity in changed_common:
+        changed_summaries.append({
+            "identity": {
+                "symbol": identity[0], "entry_time": identity[1],
+                "exec_tf": identity[2], "s1_anchor": identity[3],
+            },
+            "legacy": trade_summary(legacy_map[identity]),
+            "strict": trade_summary(strict_map[identity]),
+        })
+
     payload = {
         "comparison_type": "LEGACY_VS_STRICT_DATA_PIPELINE",
         "profitability_claim": False,
@@ -82,8 +122,22 @@ def main() -> int:
         "legacy": {k: v for k, v in legacy.items() if k not in {"trades", "trade_signatures", "equity"}},
         "strict": {k: v for k, v in strict.items() if k not in {"trades", "trade_signatures", "equity"}},
         "trade_books_identical": legacy["trade_signatures"] == strict["trade_signatures"],
-        "legacy_only_trade_signatures": sorted(set(legacy["trade_signatures"]) - set(strict["trade_signatures"])),
-        "strict_only_trade_signatures": sorted(set(strict["trade_signatures"]) - set(legacy["trade_signatures"])),
+        "trade_identity_comparison": {
+            "legacy_only_entry_identities": len(legacy_ids - strict_ids),
+            "strict_only_entry_identities": len(strict_ids - legacy_ids),
+            "common_entry_identities": len(common_ids),
+            "changed_common_trade_records": len(changed_common),
+            "unchanged_common_trade_records": unchanged_common,
+            "changed_common_trade_summaries": changed_summaries,
+            "legacy_only_identities": [
+                {"symbol": x[0], "entry_time": x[1], "exec_tf": x[2], "s1_anchor": x[3]}
+                for x in sorted(legacy_ids - strict_ids)
+            ],
+            "strict_only_identities": [
+                {"symbol": x[0], "entry_time": x[1], "exec_tf": x[2], "s1_anchor": x[3]}
+                for x in sorted(strict_ids - legacy_ids)
+            ],
+        },
         "equity_common_rows": len(common),
         "equity_rows_changed_over_1e-9": changed_equity_rows,
         "max_absolute_equity_delta": max_abs_equity_delta,
