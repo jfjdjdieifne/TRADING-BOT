@@ -16,6 +16,7 @@ from engine.causal_primitives import (  # noqa: E402
     load_asset_ohlcv,
     resample_causal_tf,
     resample_causal_tf_complete,
+    zero_volume_flat_bar_mask,
 )
 
 
@@ -148,6 +149,48 @@ class CompleteResamplingTests(unittest.TestCase):
         )
         strict = resample_causal_tf_complete(frame(index), "15min", "5min")
         self.assertTrue(strict.empty)
+
+    def test_zero_volume_flat_mask_is_exact_and_source_preserving(self) -> None:
+        index = pd.date_range(
+            "2023-01-01 00:00:00", periods=3, freq="5min", tz="UTC"
+        )
+        source = pd.DataFrame({
+            "Open": [100.0, 100.0, 100.0],
+            "High": [100.0, 101.0, 100.0],
+            "Low": [100.0, 99.0, 100.0],
+            "Close": [100.0, 100.5, 100.0],
+            "Volume": [0.0, 0.0, 1.0],
+        }, index=index)
+        original = source.copy(deep=True)
+
+        mask = zero_volume_flat_bar_mask(source)
+
+        self.assertEqual(mask.tolist(), [True, False, False])
+        pd.testing.assert_frame_equal(source, original)
+
+    def test_excluding_zero_volume_flat_rows_preserves_original_positions(self) -> None:
+        index = pd.date_range(
+            "2023-01-01 00:00:00", periods=6, freq="5min", tz="UTC"
+        )
+        source = frame(index)
+        source["Volume"] = 1.0
+        source.loc[index[1], ["Open", "High", "Low", "Close", "Volume"]] = [
+            101.0, 101.0, 101.0, 101.0, 0.0
+        ]
+        original = source.copy(deep=True)
+
+        inclusive = resample_causal_tf_complete(source, "15min", "5min")
+        excluded = resample_causal_tf_complete(
+            source, "15min", "5min", exclude_zero_volume_flat=True
+        )
+
+        self.assertEqual(len(inclusive), 2)
+        self.assertEqual(len(excluded), 1)
+        self.assertEqual(excluded.index[0], pd.Timestamp("2023-01-01 00:30:00", tz="UTC"))
+        self.assertEqual(int(excluded.iloc[0]["first_1m_pos"]), 3)
+        self.assertEqual(int(excluded.iloc[0]["last_1m_pos"]), 5)
+        self.assertEqual(excluded.attrs["excluded_zero_volume_flat_rows"], 1)
+        pd.testing.assert_frame_equal(source, original)
 
     def test_completed_bins_are_prefix_invariant(self) -> None:
         index = pd.date_range(
