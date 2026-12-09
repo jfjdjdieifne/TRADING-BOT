@@ -193,34 +193,6 @@ class PositionalTimelineAdapter:
             deterministic_sequence=deterministic_sequence,
         )
 
-    def keys_for_index(
-        self,
-        index: pd.Index,
-        information_phase: InformationPhase,
-        deterministic_sequence: int = 0,
-    ) -> Tuple[InformationKey, ...]:
-        """Build the complete key axis after validating the index exactly once.
-
-        Use this bulk API for large declared grids. Calling key_for_position
-        repeatedly revalidates the full DatetimeIndex on every call and is
-        therefore unsuitable for large source timelines.
-        """
-        self.validate_index(index)
-        sequence = _strict_nonnegative_int(
-            deterministic_sequence, "deterministic_sequence"
-        )
-        return tuple(
-            InformationKey(
-                information_key_version=INFORMATION_KEY_VERSION,
-                timeline_id=self.timeline_id,
-                bar_position=position,
-                event_time_utc=pd.Timestamp(timestamp).tz_convert("UTC"),
-                information_phase=information_phase,
-                deterministic_sequence=sequence,
-            )
-            for position, timestamp in enumerate(index)
-        )
-
     def validate_key(self, key: InformationKey, index: pd.Index) -> None:
         if not isinstance(key, InformationKey):
             raise TimelineAdapterError("explicit InformationKey required")
@@ -276,6 +248,34 @@ class TimeIndexedTimelineAdapter:
             event_time_utc=timestamp,
             information_phase=information_phase,
             deterministic_sequence=deterministic_sequence,
+        )
+
+    def keys_for_index(
+        self,
+        index: pd.Index,
+        information_phase: InformationPhase,
+        deterministic_sequence: int = 0,
+    ) -> Tuple[InformationKey, ...]:
+        """Build the complete key axis after validating the index exactly once.
+
+        Use this bulk API for large declared grids. Calling key_for_position
+        repeatedly revalidates the full DatetimeIndex on every call and is
+        therefore unsuitable for large source timelines.
+        """
+        self.validate_index(index)
+        sequence = _strict_nonnegative_int(
+            deterministic_sequence, "deterministic_sequence"
+        )
+        return tuple(
+            InformationKey(
+                information_key_version=INFORMATION_KEY_VERSION,
+                timeline_id=self.timeline_id,
+                bar_position=position,
+                event_time_utc=pd.Timestamp(timestamp).tz_convert("UTC"),
+                information_phase=information_phase,
+                deterministic_sequence=sequence,
+            )
+            for position, timestamp in enumerate(index)
         )
 
     def validate_key(self, key: InformationKey, index: pd.Index) -> None:
