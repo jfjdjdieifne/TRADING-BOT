@@ -65,7 +65,7 @@ jobs:
           expected_dropped = {"5min": 0, "15min": 1, "30min": 1, "1h": 1, "4h": 1}
           results = []
           for symbol in symbols:
-              frame = load_asset_ohlcv(data_root / f"{symbol}_5m")
+              frame = load_asset_ohlcv(data_root / f"{symbol}_5m", strict_integrity=True)
               dropped = {}
               for timeframe, expected in expected_dropped.items():
                   legacy = resample_causal_tf(frame, timeframe)
