@@ -157,5 +157,27 @@ class SpotDataIntegrityTests(unittest.TestCase):
             self.assertEqual(result["trailing_missing_5m_slots"], 8924)
             self.assertEqual(result["status"], "FAIL")
 
+    def test_verified_event_aligned_internal_gap_is_classified_not_filled(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "BTCUSDT_5m" / "2023-01.csv.gz"
+            write_month_file(path, "2023-01", count=120, skip_indices={100})
+            event_start = datetime(2023, 1, 1, 8, 15, tzinfo=timezone.utc)
+            event_resume = datetime(2023, 1, 1, 8, 30, tzinfo=timezone.utc)
+            result = audit_month_file(
+                path, "BTCUSDT", "2023-01",
+                event_windows=[{
+                    "event_id": "TEST_VERIFIED_HALT",
+                    "start": event_start,
+                    "resume": event_resume,
+                }],
+            )
+            self.assertEqual(result["missing_expected_5m_slots"], 8928 - 119)
+            self.assertEqual(result["internal_missing_5m_slots"], 1)
+            self.assertEqual(result["event_aligned_internal_missing_5m_slots"], 1)
+            self.assertEqual(result["unclassified_internal_missing_5m_slots"], 0)
+            self.assertEqual(result["matched_event_ids"], ["TEST_VERIFIED_HALT"])
+            self.assertEqual(result["status"], "PARTIAL")
+            self.assertIn("internal_missing_expected_5m_slots", result["errors"])
+
 if __name__ == "__main__":
     unittest.main()
