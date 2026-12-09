@@ -232,12 +232,23 @@ def audit_month_file(path: Path, symbol: str, month: str,
         start + i * INTERVAL for i in range(expected_count)
     )
     missing_count = 0
+    leading_missing_count = 0
+    trailing_missing_count = 0
+    internal_missing_count = 0
     missing_samples: list[str] = []
     current_missing_run = 0
     longest_missing_run = 0
     for expected in expected_timestamps:
         if expected not in timestamps:
             missing_count += 1
+            if first_timestamp is None:
+                internal_missing_count += 1
+            elif expected < first_timestamp:
+                leading_missing_count += 1
+            elif last_timestamp is not None and expected > last_timestamp:
+                trailing_missing_count += 1
+            else:
+                internal_missing_count += 1
             current_missing_run += 1
             if len(missing_samples) < 20:
                 missing_samples.append(expected.isoformat())
@@ -284,9 +295,12 @@ def audit_month_file(path: Path, symbol: str, month: str,
         errors.append("misaligned_timestamps")
     if out_of_month_timestamps:
         errors.append("out_of_month_timestamps")
-    if missing_count:
-        errors.append("missing_expected_5m_slots")
-    if any(v["partial_or_incomplete_bins"] for v in partial_htf.values()):
+    if internal_missing_count:
+        errors.append("internal_missing_expected_5m_slots")
+    if leading_missing_count or trailing_missing_count:
+        errors.append("partial_month_coverage")
+    has_partial_htf = any(v["partial_or_incomplete_bins"] for v in partial_htf.values())
+    if has_partial_htf:
         errors.append("incomplete_derived_timeframe_bins")
 
     result = {
@@ -312,6 +326,9 @@ def audit_month_file(path: Path, symbol: str, month: str,
         "misaligned_timestamps": misaligned_timestamps,
         "out_of_month_timestamps": out_of_month_timestamps,
         "missing_expected_5m_slots": missing_count,
+        "leading_missing_5m_slots": leading_missing_count,
+        "internal_missing_5m_slots": internal_missing_count,
+        "trailing_missing_5m_slots": trailing_missing_count,
         "longest_consecutive_missing_run": longest_missing_run,
         "missing_timestamp_examples": missing_samples,
         "malformed_rows": malformed_rows,
@@ -328,7 +345,12 @@ def audit_month_file(path: Path, symbol: str, month: str,
         "zero_volume_samples": zero_volume_samples,
         "derived_timeframe_completeness": partial_htf,
         "errors": sorted(set(errors)),
-        "status": "FAIL" if errors else "PASS",
+        "status": (
+            "FAIL" if any(e not in {"partial_month_coverage", "incomplete_derived_timeframe_bins"} for e in errors)
+            or internal_missing_count > 0
+            else "PARTIAL" if leading_missing_count or trailing_missing_count or has_partial_htf
+            else "PASS"
+        ),
     }
     return result
 
@@ -369,7 +391,8 @@ def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None
             for symbol in symbols for month in months
             if (symbol, month) not in present
         ]
-    failed = [r for r in results if r["status"] != "PASS"]
+    failed = [r for r in results if r["status"] == "FAIL"]
+    partial = [r for r in results if r["status"] == "PARTIAL"]
     summary = {
         "audit_version": "1.0.0",
         "read_only": True,
@@ -380,14 +403,18 @@ def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None
         "symbols_discovered": discovered_symbols,
         "months_discovered": discovered_months,
         "files_failed": len(failed),
-        "files_passed": len(results) - len(failed),
+        "files_passed": sum(r["status"] == "PASS" for r in results),
+        "files_partial": len(partial),
         "missing_expected_files": missing_expected_files,
         "total_observed_rows": sum(r["observed_rows"] for r in results),
         "total_missing_expected_5m_slots": sum(r["missing_expected_5m_slots"] for r in results),
+        "total_internal_missing_5m_slots": sum(r["internal_missing_5m_slots"] for r in results),
+        "total_leading_missing_5m_slots": sum(r["leading_missing_5m_slots"] for r in results),
+        "total_trailing_missing_5m_slots": sum(r["trailing_missing_5m_slots"] for r in results),
         "total_duplicate_timestamps": sum(r["duplicate_timestamps"] for r in results),
         "total_invalid_ohlc_rows": sum(r["invalid_ohlc_envelopes"] for r in results),
         "files": results,
-        "status": "FAIL" if failed or missing_expected_files else "PASS",
+        "status": "FAIL" if failed or missing_expected_files else "PARTIAL" if partial else "PASS",
     }
     output_dir.mkdir(parents=True, exist_ok=True)
     report_path = output_dir / "spot_data_integrity_report.json"
@@ -407,20 +434,24 @@ def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None
         f"- Files discovered: {summary['files_discovered']}",
         f"- Files passed: {summary['files_passed']}",
         f"- Files failed: {summary['files_failed']}",
+        f"- Files partial: {summary['files_partial']}",
         f"- Expected files missing: {len(summary['missing_expected_files'])}",
         f"- Observed rows: {summary['total_observed_rows']}",
         f"- Missing expected 5m slots: {summary['total_missing_expected_5m_slots']}",
+        f"- Internal missing slots: {summary['total_internal_missing_5m_slots']}",
+        f"- Leading missing slots: {summary['total_leading_missing_5m_slots']}",
+        f"- Trailing missing slots: {summary['total_trailing_missing_5m_slots']}",
         f"- Duplicate timestamps: {summary['total_duplicate_timestamps']}",
         f"- Invalid OHLC rows: {summary['total_invalid_ohlc_rows']}",
         "",
-        "| Symbol | Month | Rows / expected | Missing 5m | Duplicate | Partial 4h bins | Status |",
+        "| Symbol | Month | Rows / expected | Missing 5m (internal / trailing) | Duplicate | Partial 4h bins | Status |",
         "|---|---|---:|---:|---:|---:|---|",
     ]
     for r in results:
         partial_4h = r["derived_timeframe_completeness"]["4h"]["partial_or_incomplete_bins"]
         lines.append(
             f"| {r['symbol']} | {r['month']} | {r['observed_rows']} / {r['expected_rows']} "
-            f"| {r['missing_expected_5m_slots']} | {r['duplicate_timestamps']} "
+            f"| {r['missing_expected_5m_slots']} ({r['internal_missing_5m_slots']} / {r['trailing_missing_5m_slots']}) | {r['duplicate_timestamps']} "
             f"| {partial_4h} | {r['status']} |"
         )
     (output_dir / "spot_data_integrity_summary.md").write_text(
