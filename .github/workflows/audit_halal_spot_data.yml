@@ -17,7 +17,14 @@ on:
       - "بوت الاستثمار/data/binance_5m/**"
       - "بوت الاستثمار/data/events/**"
       - "بوت الاستثمار/fetch_binance_5m.py"
-      - "بوت الاستثمار/build_5m_from_1m.py"
+      - "project/trading_project/src/trading_system/market_understanding/**"
+      - "project/trading_project/src/trading_system/research/information_time.py"
+      - "project/trading_project/tests/**"
+      - ".github/workflows/audit_halal_spot_data.yml"
+
+concurrency:
+  group: halal-spot-data-audit-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
