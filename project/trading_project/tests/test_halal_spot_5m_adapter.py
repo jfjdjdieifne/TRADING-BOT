@@ -118,8 +118,9 @@ def test_bar_open_maps_to_completed_bar_availability_and_full_declared_grid(tmp_
 def test_maintenance_gap_and_flat_zero_volume_rows_remain_explicit(tmp_path: Path) -> None:
     path = tmp_path / "BTCUSDT_5m" / "2023-03.csv.gz"
     event_path = tmp_path / "events.json"
-    zero_rows = set(range(138, 152))  # 11:30 through 12:35 UTC
-    absent_rows = set(range(152, 168))  # 12:40 through 13:55 UTC
+    march_24_offset = 23 * 288
+    zero_rows = set(range(march_24_offset + 138, march_24_offset + 152))  # 11:30 through 12:35 UTC
+    absent_rows = set(range(march_24_offset + 152, march_24_offset + 168))  # 12:40 through 13:55 UTC
     write_archive(
         path,
         "2023-03",
