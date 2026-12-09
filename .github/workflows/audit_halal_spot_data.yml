@@ -7,7 +7,9 @@ on:
       - "arena/32ffea77-trading-bot"
     paths:
       - "بوت الاستثمار/tools/audit_spot_data_integrity.py"
+      - "بوت الاستثمار/engine/causal_primitives.py"
       - "بوت الاستثمار/tests/test_spot_data_integrity.py"
+      - "بوت الاستثمار/tests/test_causal_resample_completeness.py"
       - "بوت الاستثمار/data/binance_5m/**"
       - "بوت الاستثمار/data/events/**"
       - "بوت الاستثمار/fetch_binance_5m.py"
@@ -39,6 +41,12 @@ jobs:
             -p "test_spot_data_integrity.py" \
             -v
 
+      - name: Run strict causal resampling contract tests
+        run: |
+          python -m unittest discover \
+            -s "بوت الاستثمار/tests" \
+            -p "test_causal_resample_completeness.py" \
+            -v
 
       - name: Install Trading Intelligence package for real archive validation
         working-directory: project/trading_project
