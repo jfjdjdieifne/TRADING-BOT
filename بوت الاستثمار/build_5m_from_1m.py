@@ -62,6 +62,13 @@ MONTHS = [f"{y}-{m:02d}" for y in (2023, 2024) for m in range(1, 13)
           if "2023-08" <= f"{y}-{m:02d}" <= "2024-10"]
 
 
+def resolve_output_dir(strict: bool, requested: Path | None = None) -> Path:
+    """Keep strict rebuilds separate from the legacy source archive by default."""
+    if requested is not None:
+        return requested
+    return OUT.parent / "binance_5m_strict" if strict else OUT
+
+
 def read_1m(
     src: Path, sym: str, month: str, strict: bool = False
 ) -> pd.DataFrame | None:
@@ -151,12 +158,15 @@ def main() -> int:
                     help="compare against official 5m archives (*.csv.gz.ref)")
     ap.add_argument("--strict", action="store_true",
                     help="reject unordered/duplicate 1m rows and write only complete 5m bins")
+    ap.add_argument("--out", type=Path, default=None,
+                    help="output directory; strict mode defaults to data/binance_5m_strict")
     args = ap.parse_args()
 
     src = Path(args.src)
+    out_dir = resolve_output_dir(args.strict, args.out)
     report, missing = [], []
     for sym in args.symbols:
-        d = OUT / f"{sym}_5m"
+        d = out_dir / f"{sym}_5m"
         for month in args.months:
             df1 = read_1m(src, sym, month, strict=args.strict)
             if df1 is None:
@@ -189,9 +199,9 @@ def main() -> int:
             print(f"  + {sym} {month}: {len(df1)} 1m -> {len(df5)} 5m written "
                   f"({len(short)} partial observed; strict={args.strict})")
 
-    (OUT / "BUILD_5M_REPORT.json").write_text(json.dumps(
+    (out_dir / "BUILD_5M_REPORT.json").write_text(json.dumps(
         {"months": args.months, "missing": missing, "rows": report}, indent=1))
-    print(f"\nwrote {len(report)} archives -> {OUT}")
+    print(f"\nwrote {len(report)} archives -> {out_dir}")
     if missing:
         print(f"MISSING {len(missing)}: {' '.join(missing)}")
 
