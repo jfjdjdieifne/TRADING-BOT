@@ -574,8 +574,9 @@ class DeclaredGrid:
         require_string(self.cadence_contract_identity, "cadence_contract_identity")
         if not self.expected_keys:
             raise SchemaViolation("declared grid requires expected keys")
-        if tuple(self.expected_keys) != canonical_origin_order(tuple(self.expected_keys)):
-            raise SchemaViolation("expected keys must be stored in canonical serialization order")
+        # A declared grid is an ordered causal timeline, not an unordered tie-set.
+        # canonical_origin_order is a non-semantic serialization order and must
+        # never be used to order grid positions (e.g. "10" sorts before "2").
         positions: Dict[InformationKey, int] = {}
         previous: Optional[InformationKey] = None
         for key in self.expected_keys:
