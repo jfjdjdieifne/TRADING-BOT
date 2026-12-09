@@ -90,6 +90,7 @@ def audit_month_file(path: Path, symbol: str, month: str,
     previous_values: tuple[float, ...] | None = None
     repeated_consecutive_rows = 0
     zero_volume_samples: list[dict[str, Any]] = []
+    zero_volume_flat_timestamps: list[datetime] = []
     identical_run_samples: list[dict[str, Any]] = []
     identical_run_start: datetime | None = None
     identical_run_length = 1
@@ -200,6 +201,8 @@ def audit_month_file(path: Path, symbol: str, month: str,
                     invalid_volume_rows += 1
                 if volume == 0:
                     zero_volume_rows += 1
+                    if open_ == high == low == close:
+                        zero_volume_flat_timestamps.append(timestamp)
                     if len(zero_volume_samples) < 20:
                         zero_volume_samples.append({
                             "timestamp_utc": timestamp.isoformat(),
@@ -275,6 +278,13 @@ def audit_month_file(path: Path, symbol: str, month: str,
         and first_timestamp <= timestamp <= last_timestamp
     )
     unclassified_internal_missing_count = internal_missing_count - event_aligned_internal_missing_count
+    event_aligned_zero_volume_flat_rows = sum(
+        any(event["start"] <= timestamp < event["resume"] for event in event_windows)
+        for timestamp in zero_volume_flat_timestamps
+    )
+    unclassified_zero_volume_flat_rows = (
+        len(zero_volume_flat_timestamps) - event_aligned_zero_volume_flat_rows
+    )
 
     partial_htf: dict[str, dict[str, Any]] = {}
     for name, seconds in HTF_SECONDS.items():
@@ -365,6 +375,9 @@ def audit_month_file(path: Path, symbol: str, month: str,
         "non_positive_price_rows": non_positive_price_rows,
         "negative_volume_rows": invalid_volume_rows,
         "zero_volume_rows": zero_volume_rows,
+        "zero_volume_flat_rows": len(zero_volume_flat_timestamps),
+        "event_aligned_zero_volume_flat_rows": event_aligned_zero_volume_flat_rows,
+        "unclassified_zero_volume_flat_rows": unclassified_zero_volume_flat_rows,
         "zero_volume_rows_with_price_movement": zero_volume_price_move_rows,
         "consecutive_identical_ohlcv_rows": repeated_consecutive_rows,
         "consecutive_identical_ohlcv_runs": identical_run_samples,
@@ -463,6 +476,8 @@ def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None
         "total_internal_missing_5m_slots": sum(r["internal_missing_5m_slots"] for r in results),
         "total_event_aligned_internal_missing_5m_slots": sum(r["event_aligned_internal_missing_5m_slots"] for r in results),
         "total_unclassified_internal_missing_5m_slots": sum(r["unclassified_internal_missing_5m_slots"] for r in results),
+        "total_event_aligned_zero_volume_flat_rows": sum(r["event_aligned_zero_volume_flat_rows"] for r in results),
+        "total_unclassified_zero_volume_flat_rows": sum(r["unclassified_zero_volume_flat_rows"] for r in results),
         "files_with_event_aligned_gaps": sum(bool(r["matched_event_ids"]) for r in results),
         "event_ledger_path": event_ledger_path.as_posix() if event_ledger_path else None,
         "total_leading_missing_5m_slots": sum(r["leading_missing_5m_slots"] for r in results),
@@ -497,6 +512,8 @@ def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None
         f"- Internal missing slots: {summary['total_internal_missing_5m_slots']}",
         f"- Event-aligned internal missing slots: {summary['total_event_aligned_internal_missing_5m_slots']}",
         f"- Unclassified internal missing slots: {summary['total_unclassified_internal_missing_5m_slots']}",
+        f"- Event-aligned zero-volume flat rows: {summary['total_event_aligned_zero_volume_flat_rows']}",
+        f"- Unclassified zero-volume flat rows: {summary['total_unclassified_zero_volume_flat_rows']}",
         f"- Files with event-aligned gaps: {summary['files_with_event_aligned_gaps']}",
         f"- Leading missing slots: {summary['total_leading_missing_5m_slots']}",
         f"- Trailing missing slots: {summary['total_trailing_missing_5m_slots']}",
