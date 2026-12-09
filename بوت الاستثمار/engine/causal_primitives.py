@@ -131,9 +131,15 @@ def resample_causal_tf_complete(
         source_index = df.index.tz_convert("UTC") if df.index.tz is not None else df.index
         if not (source_index == source_index.floor(source_delta)).all():
             raise ValueError("source timestamps are not aligned to source_interval")
+    else:
+        source_index = df.index
 
-    complete = resample_causal_tf(df, rule)
-    counts = pd.Series(1, index=df.index).resample(
+    # Resample on UTC boundaries, not local wall-clock boundaries. This matters
+    # for valid source offsets that are aligned to 5m but not to the target TF.
+    source_frame = df.copy(deep=False)
+    source_frame.index = source_index
+    complete = resample_causal_tf(source_frame, rule)
+    counts = pd.Series(1, index=source_index).resample(
         rule, label="left", closed="left"
     ).sum()
     complete_starts = counts[counts == expected_constituents].index
