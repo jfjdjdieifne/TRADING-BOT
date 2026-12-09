@@ -109,10 +109,26 @@ def resample_causal_tf(df_1m: pd.DataFrame, freq: str) -> pd.DataFrame:
     return agg
 
 
+def zero_volume_flat_bar_mask(df: pd.DataFrame) -> pd.Series:
+    """Identify exact zero-volume flat OHLC observations without changing source rows."""
+    required = {"Open", "High", "Low", "Close", "Volume"}
+    missing = required.difference(df.columns)
+    if missing:
+        raise ValueError(f"zero-volume flat classification requires columns: {sorted(missing)}")
+    return (
+        df["Volume"].eq(0)
+        & df["Open"].eq(df["High"])
+        & df["High"].eq(df["Low"])
+        & df["Low"].eq(df["Close"])
+    )
+
+
 def resample_causal_tf_complete(
     df: pd.DataFrame,
     freq: str,
     source_interval: str,
+    *,
+    exclude_zero_volume_flat: bool = False,
 ) -> pd.DataFrame:
     """Return only HTF bars containing every expected source bar.
 
@@ -153,13 +169,35 @@ def resample_causal_tf_complete(
     # for valid source offsets that are aligned to 5m but not to the target TF.
     source_frame = df.copy(deep=False)
     source_frame.index = source_index
+    source_positions = np.arange(len(df), dtype=np.int64)
+    excluded_zero_volume_flat_rows = 0
+    if exclude_zero_volume_flat:
+        zero_volume_flat = zero_volume_flat_bar_mask(df).to_numpy(dtype=bool)
+        excluded_zero_volume_flat_rows = int(zero_volume_flat.sum())
+        source_frame = source_frame.loc[~zero_volume_flat].copy(deep=False)
+        source_positions = source_positions[~zero_volume_flat]
+
+    eligible_index = source_frame.index
     complete = resample_causal_tf(source_frame, rule)
-    counts = pd.Series(1, index=source_index).resample(
+    counts = pd.Series(1, index=eligible_index).resample(
         rule, label="left", closed="left"
     ).sum()
     complete_starts = counts[counts == expected_constituents].index
     complete_ends = complete_starts + target_delta
-    return complete.loc[complete.index.isin(complete_ends)].copy()
+    complete = complete.loc[complete.index.isin(complete_ends)].copy()
+
+    if exclude_zero_volume_flat:
+        # Keep execution-position provenance pointing into the original source
+        # frame, even though the derived price-discovery stream omits flat rows.
+        positions = pd.Series(source_positions, index=eligible_index)
+        first_positions = positions.resample(rule, label="left", closed="left").first()
+        last_positions = positions.resample(rule, label="left", closed="left").last()
+        complete_starts = complete.index - target_delta
+        complete["first_1m_pos"] = first_positions.reindex(complete_starts).to_numpy(dtype=np.int64)
+        complete["last_1m_pos"] = last_positions.reindex(complete_starts).to_numpy(dtype=np.int64)
+
+    complete.attrs["excluded_zero_volume_flat_rows"] = excluded_zero_volume_flat_rows
+    return complete
 
 
 def detect_swings_causal(
