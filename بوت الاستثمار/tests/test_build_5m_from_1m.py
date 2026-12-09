@@ -11,7 +11,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from build_5m_from_1m import read_1m, to_5m  # noqa: E402
+from build_5m_from_1m import OUT, read_1m, resolve_output_dir, to_5m  # noqa: E402
 
 
 def write_1m_archive(root: Path, timestamps: list[str]) -> Path:
@@ -27,6 +27,12 @@ def write_1m_archive(root: Path, timestamps: list[str]) -> Path:
 
 
 class Build5mStrictModeTests(unittest.TestCase):
+    def test_strict_output_defaults_to_separate_archive_directory(self) -> None:
+        self.assertEqual(resolve_output_dir(False), OUT)
+        self.assertEqual(resolve_output_dir(True), OUT.parent / "binance_5m_strict")
+        requested = Path("custom-output")
+        self.assertEqual(resolve_output_dir(True, requested), requested)
+
     def test_strict_read_rejects_duplicate_minute_rows(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
