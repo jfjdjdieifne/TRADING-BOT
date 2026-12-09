@@ -459,7 +459,7 @@ def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None
     failed = [r for r in results if r["status"] == "FAIL"]
     partial = [r for r in results if r["status"] == "PARTIAL"]
     summary = {
-        "audit_version": "1.0.0",
+        "audit_version": "1.1.0",
         "read_only": True,
         "source_contract": "Binance Spot monthly 5m klines; UTC bar-open timestamps",
         "data_directory": data_dir.as_posix(),
@@ -484,6 +484,9 @@ def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None
         "total_trailing_missing_5m_slots": sum(r["trailing_missing_5m_slots"] for r in results),
         "total_duplicate_timestamps": sum(r["duplicate_timestamps"] for r in results),
         "total_invalid_ohlc_rows": sum(r["invalid_ohlc_envelopes"] for r in results),
+        "total_zero_volume_rows": sum(r["zero_volume_rows"] for r in results),
+        "total_zero_volume_flat_rows": sum(r["zero_volume_flat_rows"] for r in results),
+        "total_consecutive_identical_ohlcv_rows": sum(r["consecutive_identical_ohlcv_rows"] for r in results),
         "files": results,
         "status": "FAIL" if failed or missing_expected_files else "PARTIAL" if partial else "PASS",
     }
@@ -519,6 +522,10 @@ def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None
         f"- Trailing missing slots: {summary['total_trailing_missing_5m_slots']}",
         f"- Duplicate timestamps: {summary['total_duplicate_timestamps']}",
         f"- Invalid OHLC rows: {summary['total_invalid_ohlc_rows']}",
+        f"- Zero-volume rows: {summary['total_zero_volume_rows']}",
+        f"- Zero-volume flat rows: {summary['total_zero_volume_flat_rows']}",
+        f"- Event-aligned zero-volume flat rows: {summary['total_event_aligned_zero_volume_flat_rows']}",
+        f"- Consecutive identical OHLCV rows after first: {summary['total_consecutive_identical_ohlcv_rows']}",
         "",
         "| Symbol | Month | Rows / expected | Missing 5m (internal / trailing) | Duplicate | Partial 4h bins | Status |",
         "|---|---|---:|---:|---:|---:|---|",
