@@ -49,6 +49,46 @@ jobs:
           python -m pip install -e ".[dev]"
           python -m pytest tests/test_muf_s1_price_path.py tests/test_research_information_time.py tests/test_halal_spot_5m_adapter.py
 
+
+      - name: Validate MUF adapter against real BTCUSDT 5m history
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from trading_system.market_understanding.halal_spot_5m_adapter import (
+              MissingSlotClassification,
+              load_halal_spot_5m_archives,
+          )
+          root = Path("بوت الاستثمار/data/binance_5m/BTCUSDT_5m")
+          paths = sorted(root.glob("*.csv.gz"))
+          dataset = load_halal_spot_5m_archives(
+              paths,
+              symbol="BTCUSDT",
+              event_ledger_path=Path("بوت الاستثمار/data/events/binance_spot_maintenance_events.json"),
+          )
+          expected_missing = {
+              MissingSlotClassification.POST_HOC_EVENT_ALIGNMENT.value: 16,
+              MissingSlotClassification.DATASET_TAIL_NOT_PRESENT.value: 2592,
+          }
+          assert len(paths) == 47, len(paths)
+          assert len(dataset.expected_close_index) == 411840
+          assert len(dataset.observations) == 409232
+          assert dataset.no_trade_flat_count == 14
+          assert dataset.unresolved_zero_volume_count == 0
+          assert dataset.event_scope_conflict_count == 0
+          assert dataset.missing_by_classification == expected_missing
+          assert dataset.coverage_status == "EVENT_ALIGNED_GAPS_AND_PARTIAL_COVERAGE"
+          print({
+              "symbol": dataset.symbol,
+              "source_files": len(dataset.source_files),
+              "observed_rows": len(dataset.observations),
+              "expected_grid": len(dataset.expected_close_index),
+              "no_trade_flat_rows": dataset.no_trade_flat_count,
+              "missing_slots": dataset.missing_by_classification,
+              "coverage_status": dataset.coverage_status,
+              "dataset_identity": dataset.dataset_identity,
+          })
+          PY
+
       - name: Audit all tracked Binance Spot 5m monthly archives
         run: |
           set -euo pipefail
