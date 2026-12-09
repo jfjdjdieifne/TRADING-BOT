@@ -735,3 +735,88 @@ The audit is a source-integrity and availability check, not a trading-edge test.
 8. Only after that adapter contract is proven should the existing MUF S1 factual path and S2 witness layer consume these bars.
 
 **No strategy, V60 baseline, frozen report, or `main` branch was changed by this audit.**
+
+
+---
+
+## 15. MUF S1 integration blockers found and repaired
+
+### 15.1 DeclaredGrid numeric-position defect
+
+A regression test was added for a 12-position time grid. Before the fix, the S1 test file reported **20 passed, 1 failed**. The failure was reproducible in `DeclaredGrid.__post_init__`:
+
+- the grid required `canonical_origin_order(expected_keys)`;
+- `canonical_origin_order` serializes `bar_position` as text for deterministic ordering of unordered semantic sets;
+- lexical ordering places position `10` before `2`;
+- the grid separately requires strict causal `InformationKey` order, which uses numeric bar positions.
+
+A chronological grid is an ordered timeline, not an unordered tie-set. The incorrect canonical-serialization-order check was removed from `market_understanding/price_path.py`; strict monotonic InformationKey ordering and uniqueness remain enforced. The tie-set serializer itself was not changed.
+
+### 15.2 Bulk InformationKey construction
+
+The first adapter prototype called `TimeIndexedTimelineAdapter.key_for_position` once for every expected 5m slot. That method validates the full DatetimeIndex on each call, which would repeat a full-index validation hundreds of thousands of times.
+
+Added `TimeIndexedTimelineAdapter.keys_for_index`:
+
+- validates the time index once;
+- creates the complete ordered key tuple using the same canonical InformationKey fields and phase;
+- retains UTC normalization and the same timeline/position semantics;
+- avoids creating a second causal clock.
+
+A regression test constructs 12,000 keys and compares representative bulk-generated keys against the existing single-position API.
+
+### 15.3 Implemented HALAL Spot 5m → MUF S1 adapter
+
+New module:
+`project/trading_project/src/trading_system/market_understanding/halal_spot_5m_adapter.py`
+
+It reuses:
+
+- canonical `TimeIndexedTimelineAdapter` and `InformationKey`;
+- canonical `SchemaIdentity`;
+- existing `PublishedOhlcBarFact`;
+- existing `DeclaredGrid`;
+- existing `CausalObservationStream`.
+
+Adapter contract:
+
+- source row timestamp is UTC Binance 5m BAR-OPEN;
+- S1 availability key is BAR-OPEN + 5 minutes at `COMPLETED_ROW_AVAILABLE`;
+- a full expected 5m close-time grid is created for the requested continuous month range;
+- the timeline identity includes symbol, interval, and first-month origin;
+- dataset identity is content-addressed from the ordered monthly archive SHA-256 manifest;
+- each fact carries source schema identity, dataset identity, and file-hash/row/time provenance;
+- rows are never sorted, deduplicated, repaired, or forward-filled;
+- missing slots are explicit and classified as retrospective event alignment, dataset head/tail absence, or unexplained internal gaps;
+- volume is retained as sidecar metadata because S1's published OHLC fact is intentionally OHLC-only;
+- zero-volume flat rows remain factual source rows with `NO_TRADE_FLAT` activity state;
+- zero-volume rows with price movement remain `UNRESOLVED_ZERO_VOLUME_PRICE_MOVEMENT`;
+- event labels remain retrospective data-integrity annotations and are not inserted into InformationKey or S1 facts as if the event had been known at that time.
+
+The adapter accepts a continuous ordered list of monthly files for one symbol. It does not yet perform multi-symbol SMT joins, HTF aggregation, detector inference, strategy decisions, or execution.
+
+### 15.4 Test evidence
+
+Workflow `48273186131` completed:
+
+- **46 passed** across the existing S1 price-path tests, canonical information-time tests, and new HALAL Spot adapter tests;
+- the real-data audit then ran and retained its separate incomplete-source result.
+
+Test files:
+
+- `project/trading_project/tests/test_muf_s1_price_path.py`
+- `project/trading_project/tests/test_research_information_time.py`
+- `project/trading_project/tests/test_halal_spot_5m_adapter.py`
+
+The tests cover numeric grid positions beyond 10, bulk keys through position 11,999, bar-open-to-close availability, month-boundary positions, duplicate rejection, timezone-awareness, no-trade classification, retrospective maintenance alignment, unexplained gaps, and sparse S1 ingestion without synthetic bars.
+
+### 15.5 Exact inspected blobs at the integration checkpoint
+
+- `market_understanding/price_path.py`: `c8789e5fee7a54f885291c5c080e376b5b2ba7c8`
+- `research/information_time.py`: `04f4835fbb1842ede609e5afd557a3588b21199a`
+- `market_understanding/halal_spot_5m_adapter.py`: `d1c1e21b34e4ee4939424254f201401b652009c8`
+- `tests/test_muf_s1_price_path.py`: `e18da966956f2d3bc1ec3f98624a948cb09d7735`
+- `tests/test_research_information_time.py`: `179e8442e60bb30641062a3779369338fd34be10`
+- `tests/test_halal_spot_5m_adapter.py`: `ad807335c03a38f8c34a44c3141f02b1c103bd2d`
+
+**Scope boundary:** this is a source-to-S1 bridge and causal-contract repair. It is not a strategy, does not claim predictive quality, and does not change the HALAL backtest or any frozen baseline.
