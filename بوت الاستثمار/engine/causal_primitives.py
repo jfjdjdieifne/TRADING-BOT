@@ -32,8 +32,17 @@ def load_xauusd_1m(data_dir: Path, months: list[str] | None = None) -> pd.DataFr
     return load_asset_ohlcv(data_dir, include_stems=months)
 
 
-def load_asset_ohlcv(data_dir: Path, include_stems: list[str] | None = None) -> pd.DataFrame:
-    """Load sorted UTC OHLC CSV.GZ archives (1m or 5m, YYYY-MM or YYYY stems)."""
+def load_asset_ohlcv(
+    data_dir: Path,
+    include_stems: list[str] | None = None,
+    strict_integrity: bool = False,
+) -> pd.DataFrame:
+    """Load UTC OHLC CSV.GZ archives.
+
+    The legacy default sorts and keeps the first duplicate timestamp for
+    compatibility. With strict_integrity=True, original concatenated order is
+    preserved and duplicate or out-of-order timestamps raise instead.
+    """
     files = sorted(data_dir.glob("*.csv.gz"))
     if include_stems is not None:
         wanted = {f"{s}.csv.gz" for s in include_stems}
@@ -48,7 +57,13 @@ def load_asset_ohlcv(data_dir: Path, include_stems: list[str] | None = None) -> 
         parts.append(df)
 
     out = pd.concat(parts, ignore_index=True)
-    out = out.sort_values("Datetime").drop_duplicates(subset=["Datetime"], keep="first")
+    if strict_integrity:
+        if not out["Datetime"].is_monotonic_increasing:
+            raise ValueError(f"out-of-order source timestamps in {data_dir}")
+        if out["Datetime"].duplicated().any():
+            raise ValueError(f"duplicate source timestamps in {data_dir}")
+    else:
+        out = out.sort_values("Datetime").drop_duplicates(subset=["Datetime"], keep="first")
     out = out.set_index("Datetime")
     for col in ("Open", "High", "Low", "Close"):
         out[col] = out[col].astype(np.float64)
