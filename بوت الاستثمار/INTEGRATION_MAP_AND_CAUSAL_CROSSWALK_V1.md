@@ -475,3 +475,85 @@ The following blob IDs pin the exact files inspected on the audited branch:
 - ICT recommendation `causal_ict_lifecycle.py`: `976cbfa4da64159fa824881b47671c3e42b9f5c2`
 
 **Audit conclusion:** the repository already contains the building blocks for a sophisticated causal market-understanding system. The unproven part is the bridge between the HALAL Spot 5m dataset/engine and the canonical MUF/ICT contracts. That bridge—not another detector—is the next engineering target.
+
+
+---
+
+## 12. HALAL Spot dataset inventory — repository metadata audit
+
+This section was added after inspecting the actual GitHub directory listings and the strategy runner's data path. It is a metadata inventory, not a validation of compressed candle contents.
+
+### 12.1 Tracked data layout observed
+
+Under `بوت الاستثمار/data/` the repository exposes:
+
+- `BTCUSD_5m/`: eight yearly gzip files, `2019.csv.gz` through `2026.csv.gz`.
+- `binance_5m/`: eight symbol directories:
+  - `ADAUSDT_5m`
+  - `AVAXUSDT_5m`
+  - `BNBUSDT_5m`
+  - `BTCUSDT_5m`
+  - `ETHUSDT_5m`
+  - `LINKUSDT_5m`
+  - `SOLUSDT_5m`
+  - `XRPUSDT_5m`
+
+Each of the eight Binance symbol directories contains **47 monthly gzip files**, from `2023-01.csv.gz` through `2026-11.csv.gz`, for **376 tracked monthly files total**. This confirms the expected 8 × 47 directory/file inventory from GitHub metadata.
+
+The directory listing of `binance_5m/` contains the eight symbol directories but does **not** contain the fetcher's expected root-level `MANIFEST.sha256` or `GAPS.json`. The fetcher code says it writes these files locally. Their absence from the tracked directory means this repository snapshot does not provide the generated per-file hash/row-count and gap ledger alongside the 376 compressed files.
+
+**Not verified:** actual rows inside the gzip archives, per-month row counts, timestamp continuity, duplicate rows, OHLC validity, missing intervals, or the reported LINK anomaly. GitHub metadata inspection alone cannot prove these.
+
+### 12.2 Runner path and basket selection
+
+In `strategy_v36_ict_champion.py`:
+
+- `run_backtest(...)` begins at line 5170.
+- It imports `load_asset_ohlcv` and `resample_causal_tf` around lines 5197–5198.
+- It calls `discover_symbols(data_dir)`, then loads each selected symbol directory using `load_asset_ohlcv(data_dir / sym, ...)` around line 5219.
+- It constructs 5m, 15m, 30m, 1h, and configured structural-timeframe frames around lines 5222–5226.
+- `discover_symbols` is defined around line 4963 and scans immediate child directories matching the crypto prefix whitelist, then applies `MAX_COINS`.
+- `V32_DATA_DIR` is declared empty by default with a comment that empty means the legacy `DATA_DIR`; the same comment says the Binance basket requires pointing the lab at `data/binance_5m`.
+
+This means the presence of the eight-symbol basket in the repository does not by itself prove that a given backtest run used it. The effective `data_dir`, selected symbol list, and run configuration must be captured in each run artifact. A run using the legacy root and a run explicitly pointed at `data/binance_5m` are different experiments.
+
+### 12.3 Confirmed resampling contract mismatch
+
+The HALAL `resample_causal_tf` docstring says its input is 1-minute OHLC and its positional provenance columns are named `first_1m_pos` and `last_1m_pos`. However, the inspected v36 runner loads the HALAL 5-minute source files and passes that DataFrame directly to the same function for all requested frames, including `5min`, `15min`, `30min`, `1h`, and `STRUCT_TF`.
+
+Consequences:
+
+1. The positional columns named `first_1m_pos` / `last_1m_pos` actually index rows of the supplied 5-minute DataFrame in this runner path. Their names and documented meaning do not match their actual coordinate domain.
+2. The aggregation uses OHLC first/max/min/last and drops empty bins, but it does not verify that every expected 5-minute constituent exists before emitting a larger completed timeframe bar.
+3. Therefore a partially populated 15m/1h/4h bin can be emitted and labeled at its scheduled end time. This is not automatically a future-data leak, but it is a **bar-completeness / factual-state correctness risk**: a partial high-timeframe aggregate can be mistaken for a fully observed completed bar.
+4. A missing 5-minute candle can also change which observations are treated as consecutive source rows. That matters for swing windows, displacement geometry, and HTF structure.
+
+This is a code-level contract mismatch established by the inspected runner and primitive. It does not establish how often incomplete bins occur in the actual datasets; that requires a raw-data audit.
+
+**Do not hot-patch the existing primitive in place during this audit.** First create a separately versioned data-integrity check and adversarial tests against synthetic complete, partial, gapped, duplicated, and boundary-truncated bins. The check must report the exact missing constituents and must not invent or forward-fill candles.
+
+### 12.4 Next data audit required
+
+Before a HALAL-to-MUF adapter is approved, create a read-only audit output for all 376 Binance monthly files that records:
+
+- symbol, interval, month, Git blob identity, compressed byte size, and source URL/contract;
+- decompressed row count and exact column schema;
+- timestamp unit and whether each row timestamp is bar-open or bar-close;
+- first/last timestamps and expected calendar coverage;
+- duplicate timestamps, non-monotonic rows, missing 5-minute slots, and partial first/last months;
+- invalid OHLC envelopes, non-finite values, negative volume, zero-volume semantics, and exact repeated/filler rows;
+- expected constituent count for each derived 15m/30m/1h/4h bar;
+- anomaly records (including known extreme values) without silently deleting or repairing them;
+- reproducible source/file hashes and a manifest that is committed alongside the audit report, not substituted for the raw source files.
+
+The output must separate `OBSERVED`, `DERIVED`, `UNAVAILABLE`, and `NOT_CHECKED`. It must not convert “not checked” into “clean”.
+
+### 12.5 Data-audit gate
+
+Until this audit is complete:
+
+- the 376-file count is verified, but content integrity is not;
+- the 5m source-to-HTF completeness contract is not verified;
+- the current source data cannot yet be declared equivalent to the Trading Intelligence Binance 1m source adapter;
+- no cross-stack causal adapter should be promoted to production;
+- no strategy performance result should be invalidated solely by this finding, but its source-bar completeness assumptions need explicit qualification.
