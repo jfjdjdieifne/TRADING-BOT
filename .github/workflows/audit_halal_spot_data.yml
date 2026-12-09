@@ -11,6 +11,7 @@ on:
       - "project/trading_project/tests/test_muf_s1_price_path.py"
       - "project/trading_project/tests/test_research_information_time.py"
       - "project/trading_project/src/trading_system/market_understanding/price_path.py"
+      - "project/trading_project/src/trading_system/research/information_time.py"
       - "project/trading_project/src/trading_system/market_understanding/halal_spot_5m_adapter.py"
       - "project/trading_project/tests/test_halal_spot_5m_adapter.py"
       - ".github/workflows/audit_halal_spot_data.yml"
