@@ -60,11 +60,13 @@ def load_asset_ohlcv(data_dir: Path, include_stems: list[str] | None = None) -> 
 
 
 def resample_causal_tf(df_1m: pd.DataFrame, freq: str) -> pd.DataFrame:
-    """Resample 1m OHLC into completed `freq` bars indexed by exact bar `end_time`.
+    """Resample source OHLC bars into `freq` bins indexed by exact bar `end_time`.
 
-    Example: `freq='15min'`, 08:00..08:14 1m bars -> `start_time=08:00`, `index=08:15`.
-    Also records `first_1m_pos` and `last_1m_pos` (integer positions into `df_1m`)
-    for exact intra-bar 1m execution without scanning the entire dataframe.
+    Example: `freq='15min'`, source bars 08:00..08:10 at 5m -> `start_time=08:00`,
+    `index=08:15`. The legacy output columns `first_1m_pos` and `last_1m_pos`
+    are positional indexes into the supplied input, regardless of its interval.
+    This function does not enforce complete source coverage; use
+    `resample_causal_tf_complete` when every expected source bar is required.
     """
     norm_map = {"5m": "5min", "15m": "15min", "30m": "30min", "1h": "1h", "4h": "4h"}
     rule = norm_map.get(freq, freq)
