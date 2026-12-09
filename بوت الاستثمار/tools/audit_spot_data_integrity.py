@@ -47,11 +47,15 @@ def git_blob_sha(path: Path, repo_root: Path) -> str | None:
         return None
 
 
-def _parse_utc_open_time(raw: str) -> datetime:
-    # The repository fetcher serializes Binance open_time as UTC text without
-    # an offset. UTC is a source contract here, not a local-time assumption.
-    parsed = datetime.strptime(raw, "%Y-%m-%d %H:%M:%S")
-    return parsed.replace(tzinfo=timezone.utc)
+def _parse_utc_open_time(raw: str) -> tuple[datetime, str, str]:
+    # Current tracked archives contain ISO timestamps with an explicit +00:00
+    # suffix. Some legacy fetcher outputs are naive UTC text. Preserve the
+    # encoding as evidence, but compare all instants on the UTC time axis.
+    parsed = datetime.fromisoformat(raw.strip().replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=timezone.utc), "NAIVE_UTC", "NAIVE"
+    offset = parsed.strftime("%z") or "+0000"
+    return parsed.astimezone(timezone.utc), "OFFSET_AWARE", offset
 
 
 def audit_month_file(path: Path, symbol: str, month: str,
@@ -67,6 +71,8 @@ def audit_month_file(path: Path, symbol: str, month: str,
     malformed_rows = 0
     extra_field_rows = 0
     malformed_samples: list[dict[str, Any]] = []
+    timestamp_encoding_counts: dict[str, int] = defaultdict(int)
+    timestamp_offset_counts: dict[str, int] = defaultdict(int)
     invalid_ohlc_rows = 0
     invalid_volume_rows = 0
     non_finite_rows = 0
@@ -119,8 +125,10 @@ def audit_month_file(path: Path, symbol: str, month: str,
                         })
                     continue
                 try:
-                    timestamp = _parse_utc_open_time(record["Datetime"].strip())
+                    timestamp, timestamp_encoding, timestamp_offset = _parse_utc_open_time(record["Datetime"])
                     values = tuple(float(record[c]) for c in REQUIRED_COLUMNS[1:])
+                    timestamp_encoding_counts[timestamp_encoding] += 1
+                    timestamp_offset_counts[timestamp_offset] += 1
                 except (ValueError, TypeError, OverflowError) as exc:
                     malformed_rows += 1
                     if len(malformed_samples) < 5:
@@ -250,7 +258,9 @@ def audit_month_file(path: Path, symbol: str, month: str,
         "compressed_bytes": path.stat().st_size if path.exists() else None,
         "sha256_compressed": sha.hexdigest(),
         "git_blob_sha": git_blob_sha(path, repo_root) if repo_root else None,
-        "timestamp_contract": "UTC Binance Spot 5m BAR-OPEN; serialized without timezone suffix",
+        "timestamp_contract": "Binance Spot 5m BAR-OPEN; ISO timestamps normalized to UTC for comparison, original encoding counted",
+        "timestamp_encoding_counts": dict(timestamp_encoding_counts),
+        "timestamp_offset_counts": dict(timestamp_offset_counts),
         "interval_seconds": INTERVAL_SECONDS,
         "header": header,
         "expected_rows": expected_count,
