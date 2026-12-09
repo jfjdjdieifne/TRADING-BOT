@@ -820,3 +820,52 @@ The tests cover numeric grid positions beyond 10, bulk keys through position 11,
 - `tests/test_halal_spot_5m_adapter.py`: `ad807335c03a38f8c34a44c3141f02b1c103bd2d`
 
 **Scope boundary:** this is a source-to-S1 bridge and causal-contract repair. It is not a strategy, does not claim predictive quality, and does not change the HALAL backtest or any frozen baseline.
+
+
+---
+
+## 16. Real-data adapter validation and final audit run
+
+**Workflow:** [48273544418](https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48273544418)  
+**Exact tested commit:** `bc0406022cb1b968c9b2d5eff0bb15264f2af18a`  
+**Retained full-data artifact:** [halal-spot-data-integrity](https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48273544418/artifacts/16268398363)
+
+### 16.1 Software tests
+
+- Synthetic HALAL data-integrity tests: **9 passed**.
+- MUF S1, canonical InformationKey, and HALAL Spot adapter tests: **46 passed in 3.43s**.
+- The real BTCUSDT adapter validation step completed successfully.
+
+### 16.2 Real BTCUSDT adapter load
+
+The adapter loaded all 47 BTCUSDT monthly files, not a fixture:
+
+| Measure | Observed |
+|---|---:|
+| Expected 5m close-time grid | 411,840 |
+| Published source rows | 409,232 |
+| NO_TRADE_FLAT rows | 14 |
+| Unresolved zero-volume price-movement rows | 0 |
+| Post-hoc event-aligned absent slots | 16 |
+| Trailing unavailable slots | 2,592 |
+| Positive-volume bars inside the retrospective halt window | 0 |
+
+The adapter classified the March 24 event and November tail as designed. It did not create the 2,608 absent OHLCV rows.
+
+**Not yet done:** a full 409,232-fact BTC S1 stream replay has not been benchmarked. The real-data validation constructed the source observations and declared grid; the S1 stream ingestion test used a sparse synthetic dataset. Full multi-symbol S1 replay remains a separate memory/runtime gate.
+
+### 16.3 Full 376-file integrity run
+
+The same workflow then re-audited all 376 tracked archives and retained the evidence artifact.
+
+- 360 PASS files.
+- 8 March 2023 files with the same 16 internal event-aligned missing slots per symbol.
+- 8 November 2026 PARTIAL files ending on November 21.
+- 3,273,856 observed rows.
+- 20,864 missing expected slots: 128 internal event-aligned + 20,736 trailing.
+- 0 duplicate timestamps.
+- 0 invalid OHLC rows.
+
+The overall data-audit status is **FAIL** because the strict full-month coverage gate is not fully satisfied. This does not mean the 46 software tests failed: they passed. The failure is the intended real-data coverage gate, with the March gap explained by the official Spot maintenance event and the November tail explicitly partial.
+
+The audit output and file-hash manifest are retained in the workflow artifact; no raw archive was changed.
