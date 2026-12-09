@@ -88,6 +88,11 @@ def audit_month_file(path: Path, symbol: str, month: str,
     previous_timestamp: datetime | None = None
     previous_values: tuple[float, ...] | None = None
     repeated_consecutive_rows = 0
+    zero_volume_samples: list[dict[str, Any]] = []
+    identical_run_samples: list[dict[str, Any]] = []
+    identical_run_start: datetime | None = None
+    identical_run_length = 1
+    identical_run_values: tuple[float, ...] | None = None
     htf_members: dict[str, dict[datetime, set[datetime]]] = {
         name: defaultdict(set) for name in HTF_SECONDS
     }
@@ -152,8 +157,27 @@ def audit_month_file(path: Path, symbol: str, month: str,
                     timestamps.add(timestamp)
                 if previous_timestamp == timestamp and previous_values == values:
                     duplicate_full_rows += 1
-                if previous_values == values:
+                if (
+                    previous_timestamp is not None
+                    and timestamp == previous_timestamp + INTERVAL
+                    and previous_values == values
+                ):
                     repeated_consecutive_rows += 1
+                    if identical_run_length == 1:
+                        identical_run_start = previous_timestamp
+                        identical_run_values = values
+                    identical_run_length += 1
+                else:
+                    if identical_run_length > 1 and len(identical_run_samples) < 20:
+                        identical_run_samples.append({
+                            "start_utc": identical_run_start.isoformat() if identical_run_start else None,
+                            "end_utc": previous_timestamp.isoformat() if previous_timestamp else None,
+                            "row_count": identical_run_length,
+                            "ohlcv": list(identical_run_values or ()),
+                        })
+                    identical_run_start = timestamp
+                    identical_run_length = 1
+                    identical_run_values = values
                 previous_timestamp, previous_values = timestamp, values
 
                 if timestamp < start or timestamp >= end:
@@ -175,6 +199,12 @@ def audit_month_file(path: Path, symbol: str, month: str,
                     invalid_volume_rows += 1
                 if volume == 0:
                     zero_volume_rows += 1
+                    if len(zero_volume_samples) < 20:
+                        zero_volume_samples.append({
+                            "timestamp_utc": timestamp.isoformat(),
+                            "open": open_, "high": high, "low": low,
+                            "close": close, "volume": volume,
+                        })
                     if open_ != close or high != low:
                         zero_volume_price_move_rows += 1
 
@@ -189,6 +219,14 @@ def audit_month_file(path: Path, symbol: str, month: str,
 
     except (OSError, EOFError, gzip.BadGzipFile, UnicodeDecodeError, zlib.error) as exc:
         errors.append(f"file_read_error:{type(exc).__name__}:{exc}")
+
+    if identical_run_length > 1 and len(identical_run_samples) < 20:
+        identical_run_samples.append({
+            "start_utc": identical_run_start.isoformat() if identical_run_start else None,
+            "end_utc": previous_timestamp.isoformat() if previous_timestamp else None,
+            "row_count": identical_run_length,
+            "ohlcv": list(identical_run_values or ()),
+        })
 
     expected_timestamps = (
         start + i * INTERVAL for i in range(expected_count)
@@ -286,6 +324,8 @@ def audit_month_file(path: Path, symbol: str, month: str,
         "zero_volume_rows": zero_volume_rows,
         "zero_volume_rows_with_price_movement": zero_volume_price_move_rows,
         "consecutive_identical_ohlcv_rows": repeated_consecutive_rows,
+        "consecutive_identical_ohlcv_runs": identical_run_samples,
+        "zero_volume_samples": zero_volume_samples,
         "derived_timeframe_completeness": partial_htf,
         "errors": sorted(set(errors)),
         "status": "FAIL" if errors else "PASS",
