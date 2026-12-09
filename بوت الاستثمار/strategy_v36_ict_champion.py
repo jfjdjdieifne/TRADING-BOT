@@ -160,6 +160,13 @@ def _strict_spot_data_pipeline_enabled() -> bool:
         "1", "true", "yes", "on"
     }
 
+
+def _exclude_zero_volume_flat_enabled() -> bool:
+    """Exclude exact zero-volume flat observations only in strict research mode."""
+    return os.getenv("HALAL_SPOT_EXCLUDE_ZERO_VOLUME_FLAT", "0").strip().lower() in {
+        "1", "true", "yes", "on"
+    }
+
 # --- sanctioned / infrastructure constants (NOT signal numbers) ---
 _YEAR_KEYS = {
     "setup_drawn", "fill", "confirm_entry", "reject_pending_fill",
@@ -5183,8 +5190,13 @@ def run_backtest(data_dir: Path, start: str, end: str,
     # byte-identical to 0 bps). Recomputing here makes the knob live.
     global COST, MIN_RISK_PCT, MIN_R, LOCK_ARM_R, EXIT_SLIP
     strict_data_pipeline = _strict_spot_data_pipeline_enabled()
+    exclude_zero_volume_flat = _exclude_zero_volume_flat_enabled()
+    if exclude_zero_volume_flat and not strict_data_pipeline:
+        raise ValueError("HALAL_SPOT_EXCLUDE_ZERO_VOLUME_FLAT requires HALAL_SPOT_STRICT_DATA_PIPELINE=1")
     if strict_data_pipeline:
         print("[DATA_PIPELINE] STRICT: source order/uniqueness enforced; incomplete HTF bins excluded")
+    if exclude_zero_volume_flat:
+        print("[DATA_PIPELINE] zero-volume flat observations excluded from derived price-discovery bars")
     COST = FEE + SLIPPAGE_BPS / 10000.0
     EXIT_SLIP = EXIT_SLIPPAGE_BPS / 10000.0
     MIN_RISK_PCT = 2 * COST
@@ -5236,7 +5248,10 @@ def run_backtest(data_dir: Path, start: str, end: str,
             strict_integrity=strict_data_pipeline,
         )
         if strict_data_pipeline:
-            _resample = lambda _freq: resample_causal_tf_complete(df, _freq, "5min")
+            _resample = lambda _freq: resample_causal_tf_complete(
+                df, _freq, "5min",
+                exclude_zero_volume_flat=exclude_zero_volume_flat,
+            )
         else:
             _resample = lambda _freq: resample_causal_tf(df, _freq)
         tf_5 = _resample("5min")
