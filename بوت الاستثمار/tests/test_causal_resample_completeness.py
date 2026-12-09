@@ -92,6 +92,14 @@ class CompleteResamplingTests(unittest.TestCase):
         )
         strict = resample_causal_tf_complete(frame(index), "15min", "5min")
         self.assertEqual(len(strict), 2)
+        self.assertEqual(str(strict.index.tz), "UTC")
+
+    def test_resamples_on_utc_not_offset_local_boundaries(self) -> None:
+        index = pd.date_range(
+            "2023-01-01 00:00:00+00:05", periods=3, freq="5min"
+        )
+        strict = resample_causal_tf_complete(frame(index), "15min", "5min")
+        self.assertTrue(strict.empty)
 
     def test_completed_bins_are_prefix_invariant(self) -> None:
         index = pd.date_range(
