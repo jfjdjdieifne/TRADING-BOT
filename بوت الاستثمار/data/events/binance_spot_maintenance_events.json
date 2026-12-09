@@ -64,8 +64,15 @@
         "Preserve the 14 zero-volume flat rows as observed source records; do not treat them as price discovery, displacement, swing confirmation, or liquidity raids.",
         "Represent the exchange halt as a venue-scoped market-availability event, not as a universal crypto-market closure.",
         "Any 15m, 30m, 1h, or 4h bar overlapping the event must retain the maintenance-overlap annotation and observed constituent count.",
-        "Do not infer intrabar chronology or trade execution from OHLC."
-      ]
+        "Do not infer intrabar chronology or trade execution from OHLC.",
+        "The maintenance event label is retrospective provenance for data-gap classification; it is not a causal input to trading decisions before the event information became publicly available."
+      ],
+      "event_information_availability": {
+        "earliest_public_announcement_time": "NOT_ESTABLISHED_FROM_THE_RECORDED_SOURCES",
+        "official_maintenance_complete_notice_published_at_utc": "2023-03-24T13:38:00Z",
+        "decision_use": "RETROSPECTIVE_DATA_INTEGRITY_CLASSIFICATION_ONLY",
+        "warning": "Do not expose this retrospective event label to a historical trading decision before its independently verified publication/availability time."
+      }
     }
   ]
 }
