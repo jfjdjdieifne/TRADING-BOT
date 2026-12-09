@@ -17,7 +17,8 @@ from tools.audit_spot_data_integrity import audit_month_file, month_bounds, run_
 def write_month_file(path: Path, month: str, count: int | None = None,
                      overrides: dict[int, tuple[float, float, float, float, float]] | None = None,
                      duplicate_at: int | None = None,
-                     reverse_pair_at: int | None = None) -> None:
+                     reverse_pair_at: int | None = None,
+                     skip_indices: set[int] | None = None) -> None:
     start, end = month_bounds(month)
     expected = int((end - start).total_seconds() // 300)
     n = expected if count is None else count
@@ -28,6 +29,8 @@ def write_month_file(path: Path, month: str, count: int | None = None,
         writer.writerow(["Datetime", "Open", "High", "Low", "Close", "Volume"])
         previous = None
         for i in range(n):
+            if skip_indices and i in skip_indices:
+                continue
             ts = start + timedelta(minutes=5 * i)
             values = overrides.get(i, (100.0, 101.0, 99.0, 100.5, 1.0))
             row = [ts.strftime("%Y-%m-%d %H:%M:%S"), *values]
@@ -135,6 +138,24 @@ class SpotDataIntegrityTests(unittest.TestCase):
             self.assertEqual(run["row_count"], 3)
             self.assertEqual(run["start_utc"], "2023-01-01T00:00:00+00:00")
             self.assertEqual(run["end_utc"], "2023-01-01T00:10:00+00:00")
+
+    def test_trailing_month_tail_is_partial_not_an_internal_gap(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "BTCUSDT_5m" / "2023-01.csv.gz"
+            write_month_file(path, "2023-01", count=3)
+            result = audit_month_file(path, "BTCUSDT", "2023-01")
+            self.assertEqual(result["internal_missing_5m_slots"], 0)
+            self.assertEqual(result["trailing_missing_5m_slots"], 8925)
+            self.assertEqual(result["status"], "PARTIAL")
+
+    def test_internal_missing_bar_is_a_hard_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "BTCUSDT_5m" / "2023-01.csv.gz"
+            write_month_file(path, "2023-01", count=4, skip_indices={2})
+            result = audit_month_file(path, "BTCUSDT", "2023-01")
+            self.assertEqual(result["internal_missing_5m_slots"], 1)
+            self.assertEqual(result["trailing_missing_5m_slots"], 8924)
+            self.assertEqual(result["status"], "FAIL")
 
 if __name__ == "__main__":
     unittest.main()
