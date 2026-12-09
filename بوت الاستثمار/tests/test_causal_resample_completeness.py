@@ -34,6 +34,7 @@ class CompleteResamplingTests(unittest.TestCase):
             "2023-03-24 12:00:00", periods=36, freq="5min", tz="UTC"
         ).delete(2)
         source = frame(index)
+        original = source.copy(deep=True)
 
         legacy = resample_causal_tf(source, "15min")
         strict = resample_causal_tf_complete(source, "15min", "5min")
@@ -44,6 +45,7 @@ class CompleteResamplingTests(unittest.TestCase):
         self.assertNotIn(pd.Timestamp("2023-03-24 12:15:00", tz="UTC"), strict.index)
         self.assertIn(pd.Timestamp("2023-03-24 12:30:00", tz="UTC"), strict.index)
         self.assertEqual(len(strict), len(legacy) - 1)
+        pd.testing.assert_frame_equal(source, original)
 
     def test_drops_partial_tail_without_filling(self) -> None:
         index = pd.date_range(
