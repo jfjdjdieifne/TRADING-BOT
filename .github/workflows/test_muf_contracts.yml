@@ -6,6 +6,7 @@ on:
     branches:
       - "arena/32ffea77-trading-bot"
     paths:
+      - ".github/workflows/test_muf_contracts.yml"
       - "project/trading_project/pyproject.toml"
       - "project/trading_project/src/trading_system/market_understanding/**"
       - "project/trading_project/src/trading_system/research/information_time.py"
