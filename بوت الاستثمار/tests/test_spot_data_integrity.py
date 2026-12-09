@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import gzip
+import json
 import sys
 import tempfile
 import unittest
@@ -178,6 +179,33 @@ class SpotDataIntegrityTests(unittest.TestCase):
             self.assertEqual(result["matched_event_ids"], ["TEST_VERIFIED_HALT"])
             self.assertEqual(result["status"], "PARTIAL")
             self.assertIn("internal_missing_expected_5m_slots", result["errors"])
+
+    def test_run_audit_loads_event_ledger_and_keeps_gap_in_summary(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = root / "data"
+            output = root / "out"
+            path = data / "BTCUSDT_5m" / "2023-01.csv.gz"
+            write_month_file(path, "2023-01", count=120, skip_indices={100})
+            ledger = root / "events.json"
+            ledger.write_text(json.dumps({
+                "schema_version": "1.0.0",
+                "records": [{
+                    "event_id": "TEST_VERIFIED_HALT",
+                    "event_start_utc": "2023-01-01T08:15:00Z",
+                    "event_resume_utc": "2023-01-01T08:30:00Z",
+                }],
+            }), encoding="utf-8")
+            summary = run_audit(
+                data, output, symbols=["BTCUSDT_5m"], months=["2023-01"],
+                repo_root=root, event_ledger_path=ledger,
+            )
+            self.assertEqual(summary["status"], "PARTIAL")
+            self.assertEqual(summary["total_internal_missing_5m_slots"], 1)
+            self.assertEqual(summary["total_event_aligned_internal_missing_5m_slots"], 1)
+            self.assertEqual(summary["total_unclassified_internal_missing_5m_slots"], 0)
+            self.assertEqual(summary["files_with_event_aligned_gaps"], 1)
+            self.assertEqual(summary["files"][0]["missing_expected_5m_slots"], 8809)
 
 if __name__ == "__main__":
     unittest.main()
