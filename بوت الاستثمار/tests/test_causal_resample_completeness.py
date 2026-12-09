@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import csv
+import gzip
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from engine.causal_primitives import (  # noqa: E402
+    load_asset_ohlcv,
     resample_causal_tf,
     resample_causal_tf_complete,
 )
@@ -28,7 +32,43 @@ def frame(index: pd.DatetimeIndex) -> pd.DataFrame:
     )
 
 
+def write_source_archive(path: Path, timestamps: list[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["Datetime", "Open", "High", "Low", "Close", "Volume"])
+        for i, timestamp in enumerate(timestamps):
+            price = 100.0 + i
+            writer.writerow([timestamp, price, price + 1, price - 1, price + 0.5, 1.0])
+
+
 class CompleteResamplingTests(unittest.TestCase):
+    def test_strict_loader_rejects_duplicate_timestamps(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "BTCUSDT_5m"
+            archive = root / "2023-01.csv.gz"
+            write_source_archive(archive, [
+                "2023-01-01 00:00:00+00:00",
+                "2023-01-01 00:00:00+00:00",
+            ])
+            with self.assertRaisesRegex(ValueError, "duplicate source timestamps"):
+                load_asset_ohlcv(root, strict_integrity=True)
+            # Legacy mode remains backward-compatible and deduplicates.
+            self.assertEqual(len(load_asset_ohlcv(root)), 1)
+
+    def test_strict_loader_rejects_out_of_order_timestamps(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "BTCUSDT_5m"
+            archive = root / "2023-01.csv.gz"
+            write_source_archive(archive, [
+                "2023-01-01 00:05:00+00:00",
+                "2023-01-01 00:00:00+00:00",
+            ])
+            with self.assertRaisesRegex(ValueError, "out-of-order source timestamps"):
+                load_asset_ohlcv(root, strict_integrity=True)
+            # Legacy mode still sorts for existing callers.
+            self.assertTrue(load_asset_ohlcv(root).index.is_monotonic_increasing)
+
     def test_drops_only_bins_with_missing_constituents(self) -> None:
         index = pd.date_range(
             "2023-03-24 12:00:00", periods=36, freq="5min", tz="UTC"
