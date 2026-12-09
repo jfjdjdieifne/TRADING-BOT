@@ -123,8 +123,10 @@ def resample_causal_tf_complete(
     if expected_constituents < 1:
         raise ValueError("source_interval cannot exceed target timeframe")
     if len(df.index):
-        epoch_ns = df.index.asi8
-        if ((epoch_ns % source_delta.value) != 0).any():
+        # DatetimeIndex.asi8 uses the index's internal resolution (ns/us/ms),
+        # while Timedelta.value is always nanoseconds. Use floor equality so
+        # alignment remains correct across pandas datetime resolutions.
+        if not (df.index == df.index.floor(source_delta)).all():
             raise ValueError("source timestamps are not aligned to source_interval")
 
     complete = resample_causal_tf(df, rule)
