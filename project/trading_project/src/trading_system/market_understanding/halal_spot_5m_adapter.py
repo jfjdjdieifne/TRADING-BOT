@@ -293,7 +293,6 @@ def load_halal_spot_5m_archives(
         start=pd.Timestamp(first_close),
         end=pd.Timestamp(last_end),
         freq="5min",
-        tz="UTC",
     )
     if expected_close_index.has_duplicates or not expected_close_index.is_monotonic_increasing:
         raise HalalSpot5mCoverageError("EXPECTED_CLOSE_GRID_INVALID")
