@@ -390,3 +390,27 @@ def test_muf_s1_price_path_20_future_append_invariance():
         assert left.running_snapshot_record.content == right.running_snapshot_record.content
     assert len(prefix) == 3
     assert st2.accepted_count == 5
+
+
+def test_muf_s1_declared_grid_accepts_more_than_ten_time_positions():
+    """A declared 5m grid must not break when decimal positions reach 10+."""
+    index = pd.date_range("2026-01-01T00:05:00Z", periods=12, freq="5min")
+    timeline = "HALAL_SPOT_BTCUSDT_5M"
+    keys = tuple(
+        InformationKey(
+            information_key_version=INFORMATION_KEY_VERSION,
+            timeline_id=timeline,
+            bar_position=position,
+            event_time_utc=pd.Timestamp(index[position]),
+            information_phase=InformationPhase.COMPLETED_ROW_AVAILABLE,
+            deterministic_sequence=0,
+        )
+        for position in range(len(index))
+    )
+    grid = DeclaredGrid(
+        cadence_contract_identity="BINANCE_SPOT_5M_UTC_CLOSE_V1",
+        expected_keys=keys,
+    )
+    assert len(grid.expected_keys) == 12
+    assert grid.is_member(keys[10])
+    assert grid.are_consecutive(keys[9], keys[10])
