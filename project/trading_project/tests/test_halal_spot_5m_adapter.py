@@ -47,6 +47,7 @@ def write_archive(
     unresolved_zero_volume_indices: set[int] | None = None,
     duplicate_index: int | None = None,
     naive_timestamp: bool = False,
+    include_indices: set[int] | None = None,
 ) -> None:
     missing_indices = missing_indices or set()
     zero_volume_indices = zero_volume_indices or set()
@@ -56,6 +57,8 @@ def write_archive(
         writer = csv.writer(stream)
         writer.writerow(["Datetime", "Open", "High", "Low", "Close", "Volume"])
         for index, bar_open in enumerate(month_grid(month)):
+            if include_indices is not None and index not in include_indices:
+                continue
             if index in missing_indices:
                 continue
             stamp = bar_open.strftime("%Y-%m-%d %H:%M:%S")
@@ -154,9 +157,16 @@ def test_maintenance_gap_and_flat_zero_volume_rows_remain_explicit(tmp_path: Pat
         "RETROSPECTIVE_DATA_INTEGRITY_CLASSIFICATION_ONLY"
     )
 
+
+def test_s1_stream_accepts_sparse_observed_facts_without_filling_grid(tmp_path: Path) -> None:
+    path = tmp_path / "BTCUSDT_5m" / "2023-01.csv.gz"
+    write_archive(path, "2023-01", include_indices={0, 1, 8927})
+    dataset = load_one(path)
+
     stream = dataset.build_s1_stream()
-    assert stream.accepted_count == len(dataset.observations)
-    assert stream.last_accepted_key == dataset.observations[-1].availability_key
+    assert stream.accepted_count == 3
+    assert [key.bar_position for key in stream.accepted_keys] == [0, 1, 8927]
+    assert len(dataset.missing_slots) == 8925
 
 
 def test_unexplained_internal_gap_is_not_promoted_to_maintenance(tmp_path: Path) -> None:
