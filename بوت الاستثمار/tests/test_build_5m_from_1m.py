@@ -57,6 +57,13 @@ class Build5mStrictModeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "outside requested month"):
                 read_1m(root, "BTCUSDT", "2023-01", strict=True)
 
+    def test_strict_read_rejects_non_minute_aligned_timestamps(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_1m_archive(root, ["2023-01-01 00:00:30"])
+            with self.assertRaisesRegex(ValueError, "not minute-aligned"):
+                read_1m(root, "BTCUSDT", "2023-01", strict=True)
+
     def test_strict_5m_aggregation_excludes_partial_bins_without_filling(self) -> None:
         timestamps = pd.date_range(
             "2023-01-01 00:00:00", periods=10, freq="1min"
