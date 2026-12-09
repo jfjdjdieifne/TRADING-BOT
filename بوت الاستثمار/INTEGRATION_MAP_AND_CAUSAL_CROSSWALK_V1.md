@@ -607,3 +607,131 @@ The data-quality gap is now more precise:
   - preserve current raw files and historical reports unchanged.
 
 The first code change, if later authorized by the audit evidence, should be an additive strict validation mode or a separate audit command that reuses the current parsing/aggregation functions. It must not alter the default historical pipeline until a before/after equivalence test proves the intended scope.
+
+
+---
+
+## 13. Executed Binance Spot 5m integrity audit — first full-data evidence
+
+**Workflow:** `audit-halal-spot-data`  
+**Run:** `48271073550`  
+**Audited code/test commit:** `64d8043d18cde6e87c8f9030ee6be5f3f0e48b20`  
+**Result artifact:** [halal-spot-data-integrity](https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48271073550/artifacts/16266742816)  
+**Workflow log:** https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48271073550
+
+### 13.1 Execution evidence
+
+- The dedicated synthetic test suite ran **9 tests; 9 passed**.
+- The read-only audit opened all **376/376** tracked monthly gzip archives: 8 symbols × 47 months.
+- It parsed **3,273,856** rows.
+- It emitted a JSON report, a per-file SHA-256/Git-blob manifest, and a Markdown summary as a retained GitHub Actions artifact.
+- The audit did not modify, sort, repair, deduplicate, fill, or rewrite any source data.
+- The full-data job is intentionally non-green because the source inventory contains incomplete coverage. A red audit is not a test-suite failure: the 9 synthetic tests passed, while the real-data gate correctly rejected incomplete source coverage.
+
+### 13.2 Aggregate result
+
+| Classification | Files | Meaning |
+|---|---:|---|
+| PASS | 360 | Full monthly expected timestamp grid; no detected structural errors |
+| FAIL | 8 | March 2023 contains 16 internal absent 5m slots per symbol, overlapping a verified Binance Spot halt |
+| PARTIAL | 8 | November 2026 file ends early at 2026-11-21 23:55 UTC |
+| Missing expected files | 0 | All 376 symbol-month paths exist |
+
+Aggregate counts:
+
+- Total expected 5m slots: 3,294,720.
+- Observed rows: 3,273,856.
+- Missing expected slots: 20,864.
+- Internal missing slots: 128 = 8 symbols × 16.
+- Trailing missing slots: 20,736 = 8 symbols × 2,592.
+- Leading missing slots: 0.
+- Duplicate timestamps: 0.
+- Out-of-order rows: 0.
+- Misaligned timestamps: 0.
+- Out-of-month timestamps: 0.
+- Invalid OHLC envelopes: 0.
+- Non-finite OHLCV rows: 0.
+- Non-positive OHLC rows: 0.
+- Negative-volume rows: 0.
+- Zero-volume rows: 112 = 8 symbols × 14; all had no OHLC price movement.
+- Consecutive identical OHLCV rows: 104 = 8 symbols × 13.
+
+### 13.3 March 24, 2023 — exchange halt, not an unexplained feed gap
+
+All eight tracked symbols show the same timestamp pattern:
+
+- 14 flat zero-volume 5m rows, from 11:30 through 12:35 UTC inclusive;
+- then 16 absent 5m bar-open timestamps, from 12:40 through 13:55 UTC inclusive;
+- the expected next bar opens at 14:00 UTC.
+
+For each flat row, `Open = High = Low = Close` and `Volume = 0`. These are not observed price movements.
+
+This aligns with Binance's own record: its official blog says Spot trading was temporarily disabled at 11:27 UTC due to a trailing-stop matching-engine issue and resumed at 14:00 UTC. The official maintenance-complete announcement also specifies the 14:00 UTC Spot resumption and clarifies that the maintenance applied to the Spot system.
+
+Sources:
+- https://www.binance.com/en/blog/from-our-ceo/6789340645608890113
+- https://www.binance.com/en/support/announcement/detail/813a31506e9f478ea8c1058b425df87a
+
+**Interpretation boundary:** the venue halt is SOURCE-VERIFIED and the alignment with the eight local OHLCV files is REAL-DATA-VERIFIED. OHLC does not reveal the matching-engine state or exact intrabar execution path. Do not infer those.
+
+The affected 4h bin beginning at 12:00 UTC has only 32 observed 5m constituents out of 48. The corresponding 15m, 30m, and 1h bins are also incomplete. The existing resampler can still emit these time-bucket aggregates; it does not attach a venue-maintenance status or constituent-completeness contract.
+
+**Decision:** preserve the raw flat rows and absent timestamps. Do not forward-fill or fabricate 16 bars. Represent the outage as a venue-scoped no-market event and annotate every derived timeframe that overlaps it. This is not a general crypto-market closure and must not be generalized to other venues.
+
+The source-backed event record is now stored at:
+`بوت الاستثمار/data/events/binance_spot_maintenance_events.json`.
+
+### 13.4 November 2026 — incomplete trailing month
+
+All eight November files contain 6,048 rows, exactly 21 days of 5m bars, with:
+
+- first bar: `2026-11-01T00:00:00Z`;
+- last bar: `2026-11-21T23:55:00Z`;
+- trailing coverage absent: 2,592 expected slots per symbol, covering November 22–30;
+- no internal missing slots within the observed span.
+
+This is classified PARTIAL, not an internal data-gap failure. The repository does not contain evidence explaining why the November archives stop on the 21st.
+
+**Backtest rule:** do not treat November 2026 as a complete month or include dates after 2026-11-21 23:55 UTC. Reacquire or independently attest the missing tail before extending any test window into it. Do not silently infer that the missing tail is zero activity.
+
+### 13.5 What the audit proves — and does not prove
+
+Proved for the inspected tracked files:
+
+- archive inventory and compressed-file SHA-256/Git-blob identities;
+- UTC-aware bar-open timestamp parsing;
+- uniqueness, ordering, interval alignment, monthly coverage;
+- OHLC envelope and numeric sanity;
+- zero-volume and repeated-flat-row evidence;
+- exact 15m/30m/1h/4h constituent counts.
+
+Not proved:
+
+- equivalence of every stored row to the official Binance source archive;
+- the source history or provenance of each compressed file beyond its tracked Git identity and repository documentation;
+- trade-level executions, order-book state, or intrabar price path;
+- whether every flat zero-volume bar is generated by the exchange or by an upstream archival process;
+- performance impact or strategy profitability.
+
+The audit is a source-integrity and availability check, not a trading-edge test.
+
+---
+
+## 14. Engineering decision after the full-data audit
+
+1. Keep all 376 source archives immutable.
+2. Keep the 2023-03-24 event ledger as separate source metadata; do not embed fabricated candles in OHLCV.
+3. Preserve 2026-11 as a partial month and constrain historical evaluations to the observed endpoint until a complete archive is verified.
+4. Add a narrow source/availability adapter that can distinguish:
+   - observed traded bars;
+   - observed zero-volume flat bars;
+   - absent intervals;
+   - verified venue maintenance;
+   - partial monthly coverage;
+   - unavailable or unknown provenance.
+5. Feed those typed states into the existing canonical InformationKey/MUF path. Do not create a second clock or a duplicate market-perception engine.
+6. Before promoting an HTF aggregate, carry its observed constituent count and any maintenance overlap. A completed wall-clock bucket is not automatically a fully traded or fully covered bucket.
+7. Add adversarial tests for a venue halt with flat zero-volume rows, absent rows, the first post-resumption bar, and an unrelated unexplained internal gap.
+8. Only after that adapter contract is proven should the existing MUF S1 factual path and S2 witness layer consume these bars.
+
+**No strategy, V60 baseline, frozen report, or `main` branch was changed by this audit.**
