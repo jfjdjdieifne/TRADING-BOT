@@ -121,8 +121,15 @@ def audit_month_file(path: Path, symbol: str, month: str,
                 try:
                     timestamp = _parse_utc_open_time(record["Datetime"].strip())
                     values = tuple(float(record[c]) for c in REQUIRED_COLUMNS[1:])
-                except (ValueError, TypeError, OverflowError):
+                except (ValueError, TypeError, OverflowError) as exc:
                     malformed_rows += 1
+                    if len(malformed_samples) < 5:
+                        malformed_samples.append({
+                            "reason": "parse_error",
+                            "exception": type(exc).__name__,
+                            "message": str(exc),
+                            "mapped_values": {k: record.get(k) for k in REQUIRED_COLUMNS},
+                        })
                     continue
 
                 if first_timestamp is None:
