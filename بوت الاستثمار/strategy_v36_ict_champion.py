@@ -5255,6 +5255,12 @@ def run_backtest(data_dir: Path, start: str, end: str,
         else:
             _resample = lambda _freq: resample_causal_tf(df, _freq)
         tf_5 = _resample("5min")
+        if exclude_zero_volume_flat:
+            print(
+                f"[DATA_PIPELINE] {sym}: excluded "
+                f"{tf_5.attrs.get('excluded_zero_volume_flat_rows', 0)} "
+                "zero-volume flat source rows"
+            )
         tf_15 = _resample("15min")
         tf_30 = _resample("30min")
         tf_60 = _resample("1h")
