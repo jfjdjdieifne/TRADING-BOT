@@ -124,5 +124,17 @@ class SpotDataIntegrityTests(unittest.TestCase):
             self.assertEqual(result["timestamp_offset_counts"], {"+0000": 1})
             self.assertEqual(result["malformed_rows"], 0)
 
+    def test_consecutive_identical_ohlcv_run_is_reported_with_bounds(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ETHUSDT_5m" / "2023-01.csv.gz"
+            write_month_file(path, "2023-01", count=3)
+            result = audit_month_file(path, "ETHUSDT", "2023-01")
+            self.assertEqual(result["consecutive_identical_ohlcv_rows"], 2)
+            self.assertEqual(len(result["consecutive_identical_ohlcv_runs"]), 1)
+            run = result["consecutive_identical_ohlcv_runs"][0]
+            self.assertEqual(run["row_count"], 3)
+            self.assertEqual(run["start_utc"], "2023-01-01T00:00:00+00:00")
+            self.assertEqual(run["end_utc"], "2023-01-01T00:10:00+00:00")
+
 if __name__ == "__main__":
     unittest.main()
