@@ -176,6 +176,8 @@ def main() -> int:
                    "expected_1m_rows": int(len(expected_1m)),
                    "missing_1m_slots": int(len(missing_1m)),
                    "missing_1m_examples": [ts.isoformat() for ts in missing_1m[:10]],
+                   "rows_5m": int(len(df5)),
+                   "partial_5m_bars": int(len(short)),
                    "rows_5m_written": int(len(df5)),
                    "partial_5m_bars_observed": int(len(short)),
                    "partial_5m_bars_excluded": int(len(short)) if args.strict else 0,
@@ -184,8 +186,8 @@ def main() -> int:
             if args.validate:
                 row.update(validate(sym, month, df5))
             report.append(row)
-            print(f"  + {sym} {month}: {len(df1)} 1m -> {len(df5)} 5m "
-                  f"({len(short)} partial)")
+            print(f"  + {sym} {month}: {len(df1)} 1m -> {len(df5)} 5m written "
+                  f"({len(short)} partial observed; strict={args.strict})")
 
     (OUT / "BUILD_5M_REPORT.json").write_text(json.dumps(
         {"months": args.months, "missing": missing, "rows": report}, indent=1))
