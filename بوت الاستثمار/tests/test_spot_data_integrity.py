@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.audit_spot_data_integrity import audit_month_file, month_bounds
+from tools.audit_spot_data_integrity import audit_month_file, month_bounds, run_audit
 
 
 def write_month_file(path: Path, month: str, count: int | None = None,
@@ -93,6 +93,22 @@ class SpotDataIntegrityTests(unittest.TestCase):
             self.assertEqual(result["zero_volume_rows_with_price_movement"], 1)
             self.assertIn("invalid_ohlc_envelopes", result["errors"])
 
+
+    def test_missing_expected_month_file_fails_inventory_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = root / "data"
+            output = root / "out"
+            (data / "BTCUSDT_5m").mkdir(parents=True)
+            result = run_audit(
+                data, output,
+                symbols=["BTCUSDT_5m"],
+                months=["2023-01"],
+                repo_root=root,
+            )
+            self.assertEqual(result["files_discovered"], 0)
+            self.assertEqual(result["missing_expected_files"], ["BTCUSDT_5m/2023-01.csv.gz"])
+            self.assertEqual(result["status"], "FAIL")
 
 if __name__ == "__main__":
     unittest.main()
