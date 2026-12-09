@@ -61,6 +61,7 @@ def main() -> int:
     legacy = run("legacy")
     strict = run("strict")
     os.environ.pop(FLAG, None)
+    assert FLAG not in os.environ, "strict mode leaked into subsequent research runs"
 
     legacy_eq = legacy["equity"]["equity"].astype(float)
     strict_eq = strict["equity"]["equity"].astype(float)
