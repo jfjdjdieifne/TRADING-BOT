@@ -154,11 +154,11 @@ import pandas as pd
 DATA_DIR = Path(__file__).resolve().parent / "data"
 RESULTS = Path(__file__).resolve().parent / "results"
 
-# Research-only strict data mode. OFF preserves every historical baseline by default.
-# Enable only for a separately recorded comparison run; never rewrite legacy results.
-STRICT_SPOT_DATA_PIPELINE = os.getenv(
-    "HALAL_SPOT_STRICT_DATA_PIPELINE", "0"
-).strip().lower() in {"1", "true", "yes", "on"}
+def _strict_spot_data_pipeline_enabled() -> bool:
+    """Read the opt-in flag per backtest call so labs can isolate comparison runs."""
+    return os.getenv("HALAL_SPOT_STRICT_DATA_PIPELINE", "0").strip().lower() in {
+        "1", "true", "yes", "on"
+    }
 
 # --- sanctioned / infrastructure constants (NOT signal numbers) ---
 _YEAR_KEYS = {
@@ -5182,6 +5182,9 @@ def run_backtest(data_dir: Path, start: str, end: str,
     # silently ignored (measured: the 5/10 bps stress arms came back
     # byte-identical to 0 bps). Recomputing here makes the knob live.
     global COST, MIN_RISK_PCT, MIN_R, LOCK_ARM_R, EXIT_SLIP
+    strict_data_pipeline = _strict_spot_data_pipeline_enabled()
+    if strict_data_pipeline:
+        print("[DATA_PIPELINE] STRICT: source order/uniqueness enforced; incomplete HTF bins excluded")
     COST = FEE + SLIPPAGE_BPS / 10000.0
     EXIT_SLIP = EXIT_SLIPPAGE_BPS / 10000.0
     MIN_RISK_PCT = 2 * COST
@@ -5230,9 +5233,9 @@ def run_backtest(data_dir: Path, start: str, end: str,
         df = load_asset_ohlcv(
             data_dir / sym,
             include_stems=_stems_for(data_dir / sym, warm, s1),
-            strict_integrity=STRICT_SPOT_DATA_PIPELINE,
+            strict_integrity=strict_data_pipeline,
         )
-        if STRICT_SPOT_DATA_PIPELINE:
+        if strict_data_pipeline:
             _resample = lambda _freq: resample_causal_tf_complete(df, _freq, "5min")
         else:
             _resample = lambda _freq: resample_causal_tf(df, _freq)
