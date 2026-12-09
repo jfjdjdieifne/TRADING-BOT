@@ -144,6 +144,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -152,6 +153,11 @@ import pandas as pd
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 RESULTS = Path(__file__).resolve().parent / "results"
+
+# Research-only strict data mode. OFF preserves every historical baseline by default.
+STRICT_SPOT_DATA_PIPELINE = os.getenv(
+    "HALAL_SPOT_STRICT_DATA_PIPELINE", "0"
+).strip().lower() in {"1", "true", "yes", "on"}
 
 # --- sanctioned / infrastructure constants (NOT signal numbers) ---
 _YEAR_KEYS = {
@@ -5194,8 +5200,12 @@ def run_backtest(data_dir: Path, start: str, end: str,
     if FULL_100_DEPLOY and SIZING == "dollarR":
         raise SystemExit("FULL_100_DEPLOY and SIZING='dollarR' are "
                          "contradictory sizing laws; pick one")
-    from engine.causal_primitives import (load_asset_ohlcv, resample_causal_tf,
-                                          detect_swings_causal)
+    from engine.causal_primitives import (
+        load_asset_ohlcv,
+        resample_causal_tf,
+        resample_causal_tf_complete,
+        detect_swings_causal,
+    )
     s0 = pd.Timestamp(start).tz_localize("UTC")
     s1 = pd.Timestamp(end).tz_localize("UTC")
     warm = s0 - pd.Timedelta(days=warmup_days)
@@ -5216,14 +5226,20 @@ def run_backtest(data_dir: Path, start: str, end: str,
     series_y = {}          # v45 speed: stamp -> row position per frame
     narratives = {}
     for sym in symbols:
-        df = load_asset_ohlcv(data_dir / sym,
-                              include_stems=_stems_for(data_dir / sym,
-                                                       warm, s1))
-        tf_5 = resample_causal_tf(df, "5min")
-        tf_15 = resample_causal_tf(df, "15min")
-        tf_30 = resample_causal_tf(df, "30min")
-        tf_60 = resample_causal_tf(df, "1h")
-        tf_4h = resample_causal_tf(df, STRUCT_TF)
+        df = load_asset_ohlcv(
+            data_dir / sym,
+            include_stems=_stems_for(data_dir / sym, warm, s1),
+            strict_integrity=STRICT_SPOT_DATA_PIPELINE,
+        )
+        if STRICT_SPOT_DATA_PIPELINE:
+            _resample = lambda _freq: resample_causal_tf_complete(df, _freq, "5min")
+        else:
+            _resample = lambda _freq: resample_causal_tf(df, _freq)
+        tf_5 = _resample("5min")
+        tf_15 = _resample("15min")
+        tf_30 = _resample("30min")
+        tf_60 = _resample("1h")
+        tf_4h = _resample(STRUCT_TF)
         for tf in (tf_5, tf_15, tf_30, tf_60, tf_4h):
             tf.drop(index=tf[tf.index > s1].index, inplace=True)
         tf_5 = tf_5[tf_5.index >= warm]
