@@ -7,6 +7,7 @@ on:
       - "arena/32ffea77-trading-bot"
     paths:
       - "بوت الاستثمار/tools/audit_spot_data_integrity.py"
+      - "بوت الاستثمار/tools/compare_strict_data_pipeline.py"
       - "بوت الاستثمار/engine/causal_primitives.py"
       - "بوت الاستثمار/strategy_v36_ict_champion.py"
       - "بوت الاستثمار/tests/test_spot_data_integrity.py"
@@ -81,6 +82,10 @@ jobs:
               results.append({"symbol": symbol, "incomplete_bins_excluded": dropped})
           print({"strict_htf_completeness_real_data": results})
           PY
+
+      - name: Compare legacy and strict strategy runs around maintenance gap
+        run: |
+          python "بوت الاستثمار/tools/compare_strict_data_pipeline.py"
 
       - name: Validate MUF adapter against all eight real Spot histories
         run: |
