@@ -1,0 +1,98 @@
+from __future__ import annotations
+
+import csv
+import gzip
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from tools.audit_spot_data_integrity import audit_month_file, month_bounds
+
+
+def write_month_file(path: Path, month: str, count: int | None = None,
+                     overrides: dict[int, tuple[float, float, float, float, float]] | None = None,
+                     duplicate_at: int | None = None,
+                     reverse_pair_at: int | None = None) -> None:
+    start, end = month_bounds(month)
+    expected = int((end - start).total_seconds() // 300)
+    n = expected if count is None else count
+    overrides = overrides or {}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["Datetime", "Open", "High", "Low", "Close", "Volume"])
+        previous = None
+        for i in range(n):
+            ts = start + timedelta(minutes=5 * i)
+            values = overrides.get(i, (100.0, 101.0, 99.0, 100.5, 1.0))
+            row = [ts.strftime("%Y-%m-%d %H:%M:%S"), *values]
+            if reverse_pair_at is not None and i == reverse_pair_at:
+                row[0] = (ts + timedelta(minutes=5)).strftime("%Y-%m-%d %H:%M:%S")
+            writer.writerow(row)
+            previous = row
+            if duplicate_at is not None and i == duplicate_at:
+                writer.writerow(row)
+
+
+class SpotDataIntegrityTests(unittest.TestCase):
+    def test_complete_month_has_full_expected_grid_and_htf_bins(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "BTCUSDT_5m" / "2023-02.csv.gz"
+            write_month_file(path, "2023-02")
+            result = audit_month_file(path, "BTCUSDT", "2023-02")
+            self.assertEqual(result["expected_rows"], 8064)
+            self.assertEqual(result["observed_rows"], 8064)
+            self.assertEqual(result["missing_expected_5m_slots"], 0)
+            self.assertEqual(result["duplicate_timestamps"], 0)
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual(
+                result["derived_timeframe_completeness"]["4h"]["partial_or_incomplete_bins"],
+                0,
+            )
+
+    def test_duplicate_timestamp_is_not_silently_deduplicated(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "BTCUSDT_5m" / "2023-01.csv.gz"
+            write_month_file(path, "2023-01", count=3, duplicate_at=1)
+            result = audit_month_file(path, "BTCUSDT", "2023-01")
+            self.assertEqual(result["observed_rows"], 4)
+            self.assertEqual(result["duplicate_timestamps"], 1)
+            self.assertIn("duplicate_timestamps", result["errors"])
+            self.assertEqual(result["missing_expected_5m_slots"], 8928 - 3)
+
+    def test_partial_htf_bar_is_reported_not_filled(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ETHUSDT_5m" / "2023-01.csv.gz"
+            write_month_file(path, "2023-01", count=11)
+            result = audit_month_file(path, "ETHUSDT", "2023-01")
+            self.assertEqual(
+                result["derived_timeframe_completeness"]["1h"]["partial_or_incomplete_bins"],
+                1,
+            )
+            self.assertEqual(
+                result["derived_timeframe_completeness"]["4h"]["partial_or_incomplete_bins"],
+                1,
+            )
+            self.assertIn("incomplete_derived_timeframe_bins", result["errors"])
+
+    def test_invalid_ohlc_and_zero_volume_are_separate_findings(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "SOLUSDT_5m" / "2023-01.csv.gz"
+            write_month_file(
+                path, "2023-01", count=1,
+                overrides={0: (100.0, 98.0, 99.0, 100.5, 0.0)},
+            )
+            result = audit_month_file(path, "SOLUSDT", "2023-01")
+            self.assertEqual(result["invalid_ohlc_envelopes"], 1)
+            self.assertEqual(result["zero_volume_rows"], 1)
+            self.assertEqual(result["zero_volume_rows_with_price_movement"], 1)
+            self.assertIn("invalid_ohlc_envelopes", result["errors"])
+
+
+if __name__ == "__main__":
+    unittest.main()
