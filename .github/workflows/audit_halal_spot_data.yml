@@ -8,6 +8,8 @@ on:
     paths:
       - "بوت الاستثمار/tools/audit_spot_data_integrity.py"
       - "بوت الاستثمار/tests/test_spot_data_integrity.py"
+      - "project/trading_project/tests/test_muf_s1_price_path.py"
+      - "project/trading_project/src/trading_system/market_understanding/price_path.py"
       - ".github/workflows/audit_halal_spot_data.yml"
 
 permissions:
@@ -35,6 +37,13 @@ jobs:
             -s "بوت الاستثمار/tests" \
             -p "test_spot_data_integrity.py" \
             -v
+
+
+      - name: Run MUF S1 price-path contract tests
+        working-directory: project/trading_project
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pytest tests/test_muf_s1_price_path.py
 
       - name: Audit all tracked Binance Spot 5m monthly archives
         run: |
