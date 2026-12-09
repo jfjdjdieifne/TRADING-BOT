@@ -155,6 +155,7 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 RESULTS = Path(__file__).resolve().parent / "results"
 
 # Research-only strict data mode. OFF preserves every historical baseline by default.
+# Enable only for a separately recorded comparison run; never rewrite legacy results.
 STRICT_SPOT_DATA_PIPELINE = os.getenv(
     "HALAL_SPOT_STRICT_DATA_PIPELINE", "0"
 ).strip().lower() in {"1", "true", "yes", "on"}
