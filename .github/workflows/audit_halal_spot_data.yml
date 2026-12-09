@@ -10,6 +10,8 @@ on:
       - "بوت الاستثمار/tests/test_spot_data_integrity.py"
       - "project/trading_project/tests/test_muf_s1_price_path.py"
       - "project/trading_project/src/trading_system/market_understanding/price_path.py"
+      - "project/trading_project/src/trading_system/market_understanding/halal_spot_5m_adapter.py"
+      - "project/trading_project/tests/test_halal_spot_5m_adapter.py"
       - ".github/workflows/audit_halal_spot_data.yml"
 
 permissions:
@@ -43,7 +45,7 @@ jobs:
         working-directory: project/trading_project
         run: |
           python -m pip install -e ".[dev]"
-          python -m pytest tests/test_muf_s1_price_path.py
+          python -m pytest tests/test_muf_s1_price_path.py tests/test_halal_spot_5m_adapter.py
 
       - name: Audit all tracked Binance Spot 5m monthly archives
         run: |
