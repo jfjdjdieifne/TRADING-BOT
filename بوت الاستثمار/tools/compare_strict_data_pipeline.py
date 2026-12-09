@@ -1,4 +1,4 @@
-"""Compare legacy and strict causal data pipelines on the same Spot window.
+"""Compare legacy, complete-HTF, and zero-volume-flat-filtered Spot pipelines.
 
 This is a data-representation differential, not a profitability evaluation.
 """
@@ -18,7 +18,8 @@ sys.path.insert(0, str(ROOT))
 import strategy_v36_ict_champion as strategy  # noqa: E402
 
 
-FLAG = "HALAL_SPOT_STRICT_DATA_PIPELINE"
+STRICT_FLAG = "HALAL_SPOT_STRICT_DATA_PIPELINE"
+FLAT_FLAG = "HALAL_SPOT_EXCLUDE_ZERO_VOLUME_FLAT"
 DATA_DIR = ROOT / "data" / "binance_5m"
 START = "2023-03-01"
 END = "2023-04-15"
@@ -48,10 +49,15 @@ def trade_summary(trade: dict[str, Any]) -> dict[str, Any]:
 
 
 def run(mode: str) -> dict[str, Any]:
-    if mode == "strict":
-        os.environ[FLAG] = "1"
-    else:
-        os.environ.pop(FLAG, None)
+    os.environ.pop(STRICT_FLAG, None)
+    os.environ.pop(FLAT_FLAG, None)
+    if mode in {"strict", "strict_zero_volume_flat"}:
+        os.environ[STRICT_FLAG] = "1"
+    if mode == "strict_zero_volume_flat":
+        os.environ[FLAT_FLAG] = "1"
+    elif mode not in {"legacy", "strict"}:
+        raise ValueError(f"unknown pipeline mode: {mode}")
+
     result = strategy.run_backtest(
         DATA_DIR,
         START,
@@ -75,77 +81,110 @@ def run(mode: str) -> dict[str, Any]:
     }
 
 
-def main() -> int:
-    legacy = run("legacy")
-    strict = run("strict")
-    os.environ.pop(FLAG, None)
-    assert FLAG not in os.environ, "strict mode leaked into subsequent research runs"
-
-    legacy_eq = legacy["equity"]["equity"].astype(float)
-    strict_eq = strict["equity"]["equity"].astype(float)
-    common = legacy_eq.index.intersection(strict_eq.index)
-    if len(common):
-        delta = (legacy_eq.loc[common] - strict_eq.loc[common]).abs()
-        changed_equity_rows = int((delta > 1e-9).sum())
-        max_abs_equity_delta = float(delta.max())
-    else:
-        changed_equity_rows = 0
-        max_abs_equity_delta = None
-
-    legacy_map = {trade_identity(t): t for t in legacy["trades"]}
-    strict_map = {trade_identity(t): t for t in strict["trades"]}
-    if len(legacy_map) != len(legacy["trades"]) or len(strict_map) != len(strict["trades"]):
+def compare_trade_books(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
+    left_map = {trade_identity(t): t for t in left["trades"]}
+    right_map = {trade_identity(t): t for t in right["trades"]}
+    if len(left_map) != len(left["trades"]) or len(right_map) != len(right["trades"]):
         raise ValueError("trade identity collision; refine trade_identity before interpreting results")
-    legacy_ids, strict_ids = set(legacy_map), set(strict_map)
-    common_ids = legacy_ids & strict_ids
-    changed_common = [
+    left_ids, right_ids = set(left_map), set(right_map)
+    common_ids = left_ids & right_ids
+    changed = [
         identity for identity in sorted(common_ids)
-        if trade_signature(legacy_map[identity]) != trade_signature(strict_map[identity])
+        if trade_signature(left_map[identity]) != trade_signature(right_map[identity])
     ]
-    unchanged_common = len(common_ids) - len(changed_common)
-    changed_summaries = []
-    for identity in changed_common:
-        changed_summaries.append({
+    summaries = []
+    for identity in changed:
+        summaries.append({
             "identity": {
                 "symbol": identity[0], "entry_time": identity[1],
                 "exec_tf": identity[2], "entry_price": identity[3],
             },
-            "legacy": trade_summary(legacy_map[identity]),
-            "strict": trade_summary(strict_map[identity]),
+            left["mode"]: trade_summary(left_map[identity]),
+            right["mode"]: trade_summary(right_map[identity]),
         })
+    return {
+        f"{left['mode']}_only_entry_identities": len(left_ids - right_ids),
+        f"{right['mode']}_only_entry_identities": len(right_ids - left_ids),
+        "common_entry_identities": len(common_ids),
+        "changed_common_trade_records": len(changed),
+        "unchanged_common_trade_records": len(common_ids) - len(changed),
+        "changed_common_trade_summaries": summaries,
+        f"{left['mode']}_only_identities": [
+            {"symbol": x[0], "entry_time": x[1], "exec_tf": x[2], "entry_price": x[3]}
+            for x in sorted(left_ids - right_ids)
+        ],
+        f"{right['mode']}_only_identities": [
+            {"symbol": x[0], "entry_time": x[1], "exec_tf": x[2], "entry_price": x[3]}
+            for x in sorted(right_ids - left_ids)
+        ],
+        "trade_books_identical": left["trade_signatures"] == right["trade_signatures"],
+    }
+
+
+def compare_equity(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
+    left_eq = left["equity"]["equity"].astype(float)
+    right_eq = right["equity"]["equity"].astype(float)
+    common = left_eq.index.intersection(right_eq.index)
+    if len(common):
+        delta = (left_eq.loc[common] - right_eq.loc[common]).abs()
+        changed = int((delta > 1e-9).sum())
+        maximum = float(delta.max())
+    else:
+        changed, maximum = 0, None
+    return {
+        "common_rows": len(common),
+        "rows_changed_over_1e-9": changed,
+        "max_absolute_equity_delta": maximum,
+        f"{left['mode']}_only_timestamps": len(left_eq.index.difference(right_eq.index)),
+        f"{right['mode']}_only_timestamps": len(right_eq.index.difference(left_eq.index)),
+        "final_equity_delta_right_minus_left": (
+            right["final_equity"] - left["final_equity"]
+            if left["final_equity"] is not None and right["final_equity"] is not None else None
+        ),
+    }
+
+
+def compact_result(result: dict[str, Any]) -> dict[str, Any]:
+    return {
+        key: value for key, value in result.items()
+        if key not in {"trades", "trade_signatures", "equity"}
+    }
+
+
+def main() -> int:
+    legacy = run("legacy")
+    strict = run("strict")
+    strict_flat = run("strict_zero_volume_flat")
+    os.environ.pop(STRICT_FLAG, None)
+    os.environ.pop(FLAT_FLAG, None)
+    assert STRICT_FLAG not in os.environ and FLAT_FLAG not in os.environ, (
+        "experimental pipeline flags leaked into subsequent research runs"
+    )
+
+    results = [legacy, strict, strict_flat]
+    for result in results:
+        if not np.isfinite(result["fees"]):
+            raise ValueError(f"non-finite fees in {result['mode']} result")
 
     payload = {
-        "comparison_type": "LEGACY_VS_STRICT_DATA_PIPELINE",
+        "comparison_type": "LEGACY_VS_STRICT_VS_ZERO_VOLUME_FLAT_FILTER",
         "profitability_claim": False,
         "period": {"start": START, "end_exclusive": END, "warmup_days": WARMUP_DAYS},
         "data_directory": DATA_DIR.as_posix(),
-        "legacy": {k: v for k, v in legacy.items() if k not in {"trades", "trade_signatures", "equity"}},
-        "strict": {k: v for k, v in strict.items() if k not in {"trades", "trade_signatures", "equity"}},
-        "trade_books_identical": legacy["trade_signatures"] == strict["trade_signatures"],
-        "trade_identity_comparison": {
-            "legacy_only_entry_identities": len(legacy_ids - strict_ids),
-            "strict_only_entry_identities": len(strict_ids - legacy_ids),
-            "common_entry_identities": len(common_ids),
-            "changed_common_trade_records": len(changed_common),
-            "unchanged_common_trade_records": unchanged_common,
-            "changed_common_trade_summaries": changed_summaries,
-            "legacy_only_identities": [
-                {"symbol": x[0], "entry_time": x[1], "exec_tf": x[2], "entry_price": x[3]}
-                for x in sorted(legacy_ids - strict_ids)
-            ],
-            "strict_only_identities": [
-                {"symbol": x[0], "entry_time": x[1], "exec_tf": x[2], "entry_price": x[3]}
-                for x in sorted(strict_ids - legacy_ids)
-            ],
+        "modes": {result["mode"]: compact_result(result) for result in results},
+        "legacy_vs_strict": {
+            "trade_identity": compare_trade_books(legacy, strict),
+            "equity": compare_equity(legacy, strict),
         },
-        "equity_common_rows": len(common),
-        "equity_rows_changed_over_1e-9": changed_equity_rows,
-        "max_absolute_equity_delta": max_abs_equity_delta,
-        "legacy_only_equity_timestamps": len(legacy_eq.index.difference(strict_eq.index)),
-        "strict_only_equity_timestamps": len(strict_eq.index.difference(legacy_eq.index)),
+        "strict_vs_strict_zero_volume_flat": {
+            "trade_identity": compare_trade_books(strict, strict_flat),
+            "equity": compare_equity(strict, strict_flat),
+        },
+        "legacy_vs_strict_zero_volume_flat": {
+            "trade_identity": compare_trade_books(legacy, strict_flat),
+            "equity": compare_equity(legacy, strict_flat),
+        },
     }
-    if not np.isfinite(payload["legacy"]["fees"]) or not np.isfinite(payload["strict"]["fees"]):
-        raise ValueError("non-finite fees in comparison result")
     output = Path("spot-data-audit-output")
     output.mkdir(parents=True, exist_ok=True)
     (output / "strict_pipeline_comparison.json").write_text(
