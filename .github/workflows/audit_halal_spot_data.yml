@@ -111,6 +111,7 @@ jobs:
           python "بوت الاستثمار/tools/audit_spot_data_integrity.py" \
             --symbols $symbols \
             --months $months \
+            --event-ledger "بوت الاستثمار/data/events/binance_spot_maintenance_events.json" \
             --output-dir "spot-data-audit-output"
 
       - name: Publish audit summary
