@@ -41,18 +41,17 @@ jobs:
             -p "test_spot_data_integrity.py" \
             -v
 
+      - name: Install Trading Intelligence package for real archive validation
+        working-directory: project/trading_project
+        run: |
+          python -m pip install -e ".[dev]"
+
       - name: Run strict causal resampling contract tests
         run: |
           python -m unittest discover \
             -s "بوت الاستثمار/tests" \
             -p "test_causal_resample_completeness.py" \
             -v
-
-      - name: Install Trading Intelligence package for real archive validation
-        working-directory: project/trading_project
-        run: |
-          python -m pip install -e ".[dev]"
-
 
       - name: Validate MUF adapter against all eight real Spot histories
         run: |
