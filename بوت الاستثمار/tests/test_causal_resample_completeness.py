@@ -69,6 +69,14 @@ class CompleteResamplingTests(unittest.TestCase):
             # Legacy mode still sorts for existing callers.
             self.assertTrue(load_asset_ohlcv(root).index.is_monotonic_increasing)
 
+    def test_strict_loader_checks_order_across_month_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "BTCUSDT_5m"
+            write_source_archive(root / "2023-01.csv.gz", ["2023-01-01 00:05:00+00:00"])
+            write_source_archive(root / "2023-02.csv.gz", ["2023-01-01 00:00:00+00:00"])
+            with self.assertRaisesRegex(ValueError, "out-of-order source timestamps"):
+                load_asset_ohlcv(root, strict_integrity=True)
+
     def test_drops_only_bins_with_missing_constituents(self) -> None:
         index = pd.date_range(
             "2023-03-24 12:00:00", periods=36, freq="5min", tz="UTC"
