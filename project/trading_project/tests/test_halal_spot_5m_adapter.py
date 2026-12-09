@@ -160,13 +160,15 @@ def test_maintenance_gap_and_flat_zero_volume_rows_remain_explicit(tmp_path: Pat
 
 def test_s1_stream_accepts_sparse_observed_facts_without_filling_grid(tmp_path: Path) -> None:
     path = tmp_path / "BTCUSDT_5m" / "2023-01.csv.gz"
-    write_archive(path, "2023-01", include_indices={0, 1, 8927})
+    write_archive(path, "2023-01", include_indices=set(range(100)) | {8927})
     dataset = load_one(path)
 
     stream = dataset.build_s1_stream()
-    assert stream.accepted_count == 3
-    assert [key.bar_position for key in stream.accepted_keys] == [0, 1, 8927]
-    assert len(dataset.missing_slots) == 8925
+    assert stream.accepted_count == 101
+    assert [key.bar_position for key in stream.accepted_keys[:3]] == [0, 1, 2]
+    assert stream.accepted_keys[99].bar_position == 99
+    assert stream.accepted_keys[-1].bar_position == 8927
+    assert len(dataset.missing_slots) == 8827
 
 
 def test_unexplained_internal_gap_is_not_promoted_to_maintenance(tmp_path: Path) -> None:
