@@ -15,6 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from trading_system.research.information_time import InformationPhase
+from trading_system.market_understanding.detector_witness import (
+    AUTHORITY_STATUS_WITNESS_ONLY,
+    WITNESS_MODE_EVIDENCE_ONLY,
+)
 from trading_system.market_understanding.halal_spot_5m_adapter import (
     HalalSpot5mCoverageError,
     HalalSpot5mSchemaError,
@@ -241,3 +245,34 @@ def test_positive_volume_inside_retrospective_halt_is_flagged_not_discarded(tmp_
     assert dataset.event_scope_conflict_count == 1
     assert dataset.observations[0].activity_state is MarketActivityState.TRADED
     assert dataset.observations[0].retrospective_event_id == "SYNTHETIC_SPOT_HALT"
+
+
+def test_s2_evidence_only_witnesses_never_bridge_missing_or_no_trade_slots(tmp_path: Path) -> None:
+    path = tmp_path / "BTCUSDT_5m" / "2023-01.csv.gz"
+    write_archive(
+        path,
+        "2023-01",
+        include_indices={0, 1, 2, 4, 5, 6, 8, 9},
+        zero_volume_indices={4},
+    )
+    dataset = load_one(path)
+
+    segments = dataset.contiguous_traded_segments()
+    positions = [
+        [item.availability_key.bar_position for item in segment]
+        for segment in segments
+    ]
+    assert positions == [[0, 1, 2], [5, 6], [8, 9]]
+
+    witnesses = dataset.build_s2_evidence_only_segments()
+    assert len(witnesses) == 3
+    for segment in witnesses:
+        bundle = segment.witness_bundle
+        assert bundle.witness_mode == WITNESS_MODE_EVIDENCE_ONLY
+        assert bundle.swing_event_witnesses == ()
+        assert len(bundle.candidate_witnesses) == segment.observation_count
+        assert all(
+            item.authority_status == AUTHORITY_STATUS_WITNESS_ONLY
+            and item.confirmed_event_on_bar is False
+            for item in bundle.candidate_witnesses
+        )
