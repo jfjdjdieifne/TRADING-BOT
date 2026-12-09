@@ -299,13 +299,9 @@ def load_halal_spot_5m_archives(
 
     timeline = timeline_id or f"BINANCE_SPOT_{symbol}_5M_UTC_CLOSE_FROM_{first_start:%Y%m%d}"
     adapter = TimeIndexedTimelineAdapter(timeline_id=timeline)
-    expected_keys = tuple(
-        adapter.key_for_position(
-            expected_close_index,
-            position,
-            InformationPhase.COMPLETED_ROW_AVAILABLE,
-        )
-        for position in range(len(expected_close_index))
+    expected_keys = adapter.keys_for_index(
+        expected_close_index,
+        InformationPhase.COMPLETED_ROW_AVAILABLE,
     )
     declared_grid = DeclaredGrid(
         cadence_contract_identity=f"BINANCE_SPOT_5M_UTC_CLOSE:{symbol}:V1",
@@ -405,12 +401,18 @@ def load_halal_spot_5m_archives(
 
                     close_time = bar_open + INTERVAL
                     close_timestamp = pd.Timestamp(close_time)
-                    position = expected_close_index.get_indexer([close_timestamp])[0]
-                    if position < 0:
+                    delta_seconds = int((close_time - first_close).total_seconds())
+                    position, remainder = divmod(delta_seconds, 300)
+                    if (
+                        remainder != 0
+                        or position < 0
+                        or position >= len(expected_close_index)
+                        or expected_close_index[position] != close_timestamp
+                    ):
                         raise HalalSpot5mCoverageError(
                             f"BAR_CLOSE_NOT_ON_EXPECTED_GRID:{path.name}:{row_number}"
                         )
-                    key = expected_keys[int(position)]
+                    key = expected_keys[position]
                     event = _event_for_bar_open(bar_open, events)
                     if volume > 0:
                         activity = MarketActivityState.TRADED
