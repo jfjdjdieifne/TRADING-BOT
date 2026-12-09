@@ -357,7 +357,7 @@ def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None
 def main(argv: list[str] | None = None) -> int:
     here = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", type=Path, default=here / "data" / "binance_5m")
+    parser.add_argument("--data-dir", type=Path, default=here.parent / "data" / "binance_5m")
     parser.add_argument("--output-dir", type=Path, default=Path("spot-data-audit-output"))
     parser.add_argument("--symbols", nargs="*")
     parser.add_argument("--months", nargs="*")
