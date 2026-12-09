@@ -557,3 +557,53 @@ Until this audit is complete:
 - the current source data cannot yet be declared equivalent to the Trading Intelligence Binance 1m source adapter;
 - no cross-stack causal adapter should be promoted to production;
 - no strategy performance result should be invalidated solely by this finding, but its source-bar completeness assumptions need explicit qualification.
+
+
+### 12.6 Existing 1m-to-5m builder — reuse boundary and additional findings
+
+A further inspection found an existing utility:
+
+- `بوت الاستثمار/build_5m_from_1m.py`
+- `read_1m(src, sym, month)`
+- `to_5m(df1)`
+- `validate(sym, month, built)`
+
+This means we should **not create another 1m-to-5m builder**.
+
+What it already does:
+
+- reads mirrored Binance Spot 1m monthly data;
+- aggregates OHLCV into 5m bars;
+- counts the number of 1m constituents in `_n`;
+- reports `partial_5m_bars` in `BUILD_5M_REPORT.json`;
+- can compare built 5m bars against held official `*.csv.gz.ref` archives when such references exist.
+
+However, the current behavior has important limits:
+
+1. `read_1m` sorts rows and silently drops duplicate timestamps before aggregation.
+2. `to_5m` computes `_n`, but drops only rows with missing OHLC. It does **not** reject or exclude `_n < 5`; partial 5m bars remain in the output.
+3. `main` counts and prints partial bars, but still writes them into the target monthly archive.
+4. The builder does not prove that every expected 1m timestamp exists inside each month before aggregation.
+5. `validate` returns `reference=None` when the official reference file is absent. In that case no bar-by-bar source equivalence has been established.
+6. The repository's currently listed `BTCUSDT_5m` monthly directory contains only the `.csv.gz` files; no `.csv.gz.ref` comparison artifacts were listed there.
+7. No `BUILD_5M_REPORT.json` was present in the listed `binance_5m/` root.
+
+The direct 5m fetcher also exists and is the correct reuse point for direct official 5m archive acquisition. Its `MIN_ROWS` test is a monthly row-count floor, not an internal timestamp-continuity test. Its final “no gaps” message means no coin-month file was missing or below its row-count floor; it does not prove that every 5m interval inside every month is present.
+
+### 12.7 Revised implementation decision
+
+The data-quality gap is now more precise:
+
+- Do not build a new downloader.
+- Do not build a second 1m-to-5m aggregator.
+- Do not duplicate the existing manifest/gap-report writers.
+- Extend the existing data audit path with strict, separately reported validation and tests:
+  - preserve and report duplicate rows before any sort/drop;
+  - verify the complete expected 1m grid before treating a 5m aggregate as complete;
+  - fail or mark partial aggregates explicitly rather than quietly using them as completed bars;
+  - make the chosen behavior for partial first/last bins explicit;
+  - distinguish “monthly file exists” from “all expected intramonth intervals exist”;
+  - require a real official reference artifact before claiming source-equivalence validation;
+  - preserve current raw files and historical reports unchanged.
+
+The first code change, if later authorized by the audit evidence, should be an additive strict validation mode or a separate audit command that reuses the current parsing/aggregation functions. It must not alter the default historical pipeline until a before/after equivalence test proves the intended scope.
