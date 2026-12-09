@@ -1,6 +1,6 @@
 # HALAL Spot 5m → MUF S1 Adapter V1
 
-**Status:** implemented; synthetic contract tests pass; real BTCUSDT 47-month archive load verified.  
+**Status:** implemented; synthetic contract tests pass; all eight real 47-month symbol archives verified.  
 **Scope:** source normalization and causal S1 fact construction only. Not a detector, trading strategy, or profitability claim.
 
 ## Purpose
@@ -50,7 +50,7 @@ Run from project/trading_project after installing the package:
     # No absent bar is synthesized. Volume/activity remain on dataset.observations.
     s1_stream = dataset.build_s1_stream()
 
-The S1 stream should be processed one symbol/timeline at a time. The complete real-data adapter load was exercised for BTCUSDT, but a full 409k-fact S1 stream replay has not yet been benchmarked for memory/runtime. Do not assume that a full eight-symbol replay is cheap.
+The S1 stream should be processed one symbol/timeline at a time. The complete real-data adapter load was exercised sequentially for all eight symbols. A full 409k-fact-per-symbol S1 stream replay has not yet been benchmarked for memory/runtime. Do not assume that a full eight-symbol S1 replay is cheap.
 
 ## Causal semantics
 
@@ -87,7 +87,7 @@ The Binance Spot maintenance event ledger is retrospective provenance. It is not
 
 ## Current real-data result
 
-The BTCUSDT adapter validation reads all 47 monthly archives (2023-01 through 2026-11):
+The real-data adapter validation reads all 47 monthly archives (2023-01 through 2026-11) for each of ADAUSDT, AVAXUSDT, BNBUSDT, BTCUSDT, ETHUSDT, LINKUSDT, SOLUSDT, and XRPUSDT. Each symbol produced the same coverage counts:
 
 - expected 5m slots: 411,840;
 - observed source rows: 409,232;
@@ -97,7 +97,7 @@ The BTCUSDT adapter validation reads all 47 monthly archives (2023-01 through 20
 - unresolved zero-volume price-movement rows: 0;
 - event-scope conflicts: 0.
 
-The 2026-11 tail ends at 2026-11-21 23:55 UTC. The 16 March 24 absent slots align with the source-verified Binance Spot maintenance event. Neither interval is forward-filled.
+The 2026-11 tail ends at 2026-11-21 23:55 UTC for every symbol. The 16 March 24 absent slots align with the source-verified Binance Spot maintenance event. Neither interval is forward-filled.
 
 ## Explicit non-goals
 
