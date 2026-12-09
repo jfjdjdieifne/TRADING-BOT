@@ -113,6 +113,17 @@ class HalalSpot5mBarObservation:
 
 
 @dataclass(frozen=True)
+class HalalSpot5mS2SegmentWitness:
+    segment_id: str
+    first_bar_position: int
+    last_bar_position: int
+    start_key: InformationKey
+    end_key: InformationKey
+    observation_count: int
+    witness_bundle: Any
+
+
+@dataclass(frozen=True)
 class MissingMarketSlot:
     bar_open_time_utc: pd.Timestamp
     availability_key: InformationKey
@@ -162,6 +173,76 @@ class HalalSpot5mDataset:
             if observation.availability_key == key:
                 return observation.activity_state
         raise KeyError("no observed source row for this InformationKey")
+
+    def contiguous_traded_segments(
+        self,
+    ) -> tuple[tuple[HalalSpot5mBarObservation, ...], ...]:
+        """Split at every missing expected slot and every non-traded source row.
+
+        Module 2.1A consumes sequential rows and has no knowledge of this
+        archive's volume/missing-slot sidecar. Passing across a gap or a
+        zero-volume flat row would make non-adjacent market observations appear
+        adjacent. This method creates only exact contiguous TRADED segments.
+        """
+        segments: list[tuple[HalalSpot5mBarObservation, ...]] = []
+        current: list[HalalSpot5mBarObservation] = []
+        previous_position: Optional[int] = None
+        for observation in self.observations:
+            if observation.activity_state is not MarketActivityState.TRADED:
+                if current:
+                    segments.append(tuple(current))
+                    current = []
+                previous_position = None
+                continue
+            position = observation.availability_key.bar_position
+            if current and previous_position is not None and position != previous_position + 1:
+                segments.append(tuple(current))
+                current = []
+            current.append(observation)
+            previous_position = position
+        if current:
+            segments.append(tuple(current))
+        return tuple(segments)
+
+    def build_s2_evidence_only_segments(self) -> tuple[HalalSpot5mS2SegmentWitness, ...]:
+        """Reuse Module 2.1A through S2 in evidence-only mode on safe segments.
+
+        No confirmation policy is supplied. The S2 bundle therefore contains
+        candidate witnesses only, zero binary swing events, and
+        WITNESS_ONLY_NOT_MUF_AUTHORITATIVE authority. No segment crosses a
+        missing 5m slot or a non-traded source row.
+        """
+        from trading_system.market_understanding.detector_witness import (
+            WITNESS_MODE_EVIDENCE_ONLY,
+            adapt_detector_witness_stream,
+        )
+
+        results: list[HalalSpot5mS2SegmentWitness] = []
+        for segment in self.contiguous_traded_segments():
+            facts = tuple(item.published_fact for item in segment)
+            bundle = adapt_detector_witness_stream(facts)
+            if bundle.witness_mode != WITNESS_MODE_EVIDENCE_ONLY:
+                raise HalalSpot5mSchemaError("S2_SEGMENT_NOT_EVIDENCE_ONLY")
+            if bundle.swing_event_witnesses:
+                raise HalalSpot5mSchemaError("S2_EVIDENCE_ONLY_EMITTED_SWING_EVENT")
+            first = segment[0]
+            last = segment[-1]
+            results.append(
+                HalalSpot5mS2SegmentWitness(
+                    segment_id=(
+                        f"{self.timeline_id}:"
+                        f"{first.availability_key.bar_position}-"
+                        f"{last.availability_key.bar_position}"
+                    ),
+                    first_bar_position=first.availability_key.bar_position,
+                    last_bar_position=last.availability_key.bar_position,
+                    start_key=first.availability_key,
+                    end_key=last.availability_key,
+                    observation_count=len(segment),
+                    witness_bundle=bundle,
+                )
+            )
+        return tuple(results)
 
     def build_s1_stream(self) -> CausalObservationStream:
         """Feed observed OHLC facts to existing S1; never synthesize absent bars.
