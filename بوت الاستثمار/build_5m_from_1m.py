@@ -164,6 +164,7 @@ def main() -> int:
 
     src = Path(args.src)
     out_dir = resolve_output_dir(args.strict, args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
     report, missing = [], []
     for sym in args.symbols:
         d = out_dir / f"{sym}_5m"
