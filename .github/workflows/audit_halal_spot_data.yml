@@ -1,0 +1,78 @@
+name: audit-halal-spot-data
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "arena/32ffea77-trading-bot"
+    paths:
+      - "بوت الاستثمار/tools/audit_spot_data_integrity.py"
+      - "بوت الاستثمار/tests/test_spot_data_integrity.py"
+      - ".github/workflows/audit_halal_spot_data.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact branch commit
+        uses: actions/checkout@v4
+        with:
+          ref: arena/32ffea77-trading-bot
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run synthetic adversarial tests
+        run: |
+          python -m unittest discover \
+            -s "بوت الاستثمار/tests" \
+            -p "test_spot_data_integrity.py" \
+            -v
+
+      - name: Audit all tracked Binance Spot 5m monthly archives
+        id: audit
+        run: |
+          set -euo pipefail
+          symbols=(
+            ADAUSDT_5m AVAXUSDT_5m BNBUSDT_5m BTCUSDT_5m
+            ETHUSDT_5m LINKUSDT_5m SOLUSDT_5m XRPUSDT_5m
+          )
+          months=()
+          for year in {2023..2026}; do
+            for month in {01..12}; do
+              value="\${year}-\${month}"
+              if [[ "$value" > "2023-00" && "$value" < "2026-12" ]]; then
+                months+=("$value")
+              fi
+            done
+          done
+          python "بوت الاستثمار/tools/audit_spot_data_integrity.py" \
+            --symbols "\${symbols[@]}" \
+            --months "\${months[@]}" \
+            --output-dir "$RUNNER_TEMP/spot-data-audit"
+
+      - name: Publish audit summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/spot-data-audit/spot_data_integrity_summary.md" ]; then
+            cat "$RUNNER_TEMP/spot-data-audit/spot_data_integrity_summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload immutable audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: halal-spot-data-integrity-\${{ github.sha }}
+          path: |
+            \${{ runner.temp }}/spot-data-audit/spot_data_integrity_report.json
+            \${{ runner.temp }}/spot-data-audit/spot_data_integrity_manifest.sha256
+            \${{ runner.temp }}/spot-data-audit/spot_data_integrity_summary.md
+          if-no-files-found: warn
+          retention-days: 90
