@@ -905,3 +905,79 @@ For each symbol, the real-data assertions passed:
 The targeted software suite reported **46 passed in 3.62s**. The full 376-file integrity audit again reported 360 PASS, 8 March event-gap files, and 8 partial November files; its overall status remains FAIL because complete monthly coverage is not established. The audit artifact retains the file-hash manifest and detailed per-file evidence.
 
 This proves the source adapter's parsing, identity, timestamp mapping, expected-grid construction, activity classification, and missing-slot classification across all eight real symbol histories. It does not yet prove a full 3.27-million-fact S1 stream replay or any strategy edge.
+
+
+---
+
+## 18. First real-data S2 witness integration — Module 2.1A evidence-only
+
+**Workflow:** [48275816326](https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48275816326)  
+**Exact tested commit:** `71207123dcee43a1cf4599ca51de3b06783c02f8`
+
+### 18.1 Why segmentation was required
+
+The existing S2 adapter validates strict InformationKey order, timeline, source, and dataset identity, but its detector receives a sequential DataFrame of highs/lows and does not itself know the source's expected-grid gaps or volume sidecar.
+
+Passing the whole observed row list directly would make rows on either side of a missing interval appear adjacent to Module 2.1A. Passing zero-volume flat rows would also allow non-traded placeholders to participate in the detector's sequential wick-extreme state.
+
+The HALAL adapter now exposes:
+
+- `contiguous_traded_segments()`: splits on every non-TRADED row and every non-consecutive expected-grid position;
+- `build_s2_evidence_only_segments()`: runs the existing S2 adapter on each segment with no confirmation policy.
+
+This reuses the existing Module 2.1A detector. No new swing detector, pivot threshold, ATR rule, candle-count threshold, or binary confirmation policy was added.
+
+### 18.2 Real BTCUSDT March 2023 result
+
+The real March archive contained 8,912 published source rows:
+
+- 14 NO_TRADE_FLAT zero-volume rows were preserved in the source/S1 dataset but excluded from S2 traded segments;
+- 16 absent 5m slots were retained as POST_HOC_EVENT_ALIGNMENT missing slots;
+- the 5m traded observations were split into exactly two contiguous segments:
+
+| Segment | Expected-grid positions | Traded observations |
+|---|---:|---:|
+| Pre-halt segment | 0–6,761 | 6,762 |
+| Post-resumption segment | 6,792–8,927 | 2,136 |
+| Total | — | 8,898 |
+
+No segment crosses the zero-volume rows or the missing maintenance interval.
+
+### 18.3 S2 witness result
+
+Both real segments were processed by the existing Causal Adaptive Swing Detector in `EVIDENCE_ONLY_NOT_CONFIGURED` mode:
+
+- candidate witnesses: **8,898**;
+- binary swing-event witnesses: **0**;
+- binary swing confirmations: **0**;
+- every candidate record retained `WITNESS_ONLY_NOT_MUF_AUTHORITATIVE` authority;
+- no confirmation policy or MUF authority policy was configured.
+
+Candidate-side observations were:
+
+| Segment | UNDECIDED | LOW candidate | HIGH candidate |
+|---|---:|---:|---:|
+| Pre-halt | 2 | 6,760 | 0 |
+| Post-resumption | 2 | 0 | 2,134 |
+
+**Interpretation limit:** these are the internal states of one alternating wick-extreme candidate tracker. They are not trend labels, HH/HL/LH/LL structure, confirmed swing points, institutional intent, bullish/bearish probabilities, or trade signals. The detector's own source contract explicitly says it does not classify market structure, BOS/CHoCH, liquidity, zones, or trading signals.
+
+### 18.4 Test evidence
+
+The focused MUF workflow completed successfully:
+
+- **48 passed in 2.82s** across S1, canonical time, source adapter, and S2 segmentation tests;
+- real BTC March source-to-S2 evidence-only integration passed;
+- the real integration asserted exact segment boundaries, no cross-gap continuity, zero binary confirmations, and witness-only authority.
+
+### 18.5 Next gate
+
+Before using S2 witnesses in S5 candidate-wave representation:
+
+1. run S2 prefix-invariance checks on bounded real-data segments;
+2. inspect Module 2.1A's source/engineering-hypothesis boundary and candidate-state behavior across regimes;
+3. define how no-trade, missing, and unresolved-volume states remain visible to downstream structural reasoning;
+4. inspect S5's exact representation-spec and policy-artifact prerequisites;
+5. do not create a binary swing hierarchy or authorize S5 with an invented policy.
+
+The S2 output is now a real-data witness stream, not an authoritative market-structure label and not a trading edge.
