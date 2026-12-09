@@ -130,11 +130,11 @@ def main() -> int:
             "unchanged_common_trade_records": unchanged_common,
             "changed_common_trade_summaries": changed_summaries,
             "legacy_only_identities": [
-                {"symbol": x[0], "entry_time": x[1], "exec_tf": x[2], "s1_anchor": x[3]}
+                {"symbol": x[0], "entry_time": x[1], "exec_tf": x[2], "entry_price": x[3]}
                 for x in sorted(legacy_ids - strict_ids)
             ],
             "strict_only_identities": [
-                {"symbol": x[0], "entry_time": x[1], "exec_tf": x[2], "s1_anchor": x[3]}
+                {"symbol": x[0], "entry_time": x[1], "exec_tf": x[2], "entry_price": x[3]}
                 for x in sorted(strict_ids - legacy_ids)
             ],
         },
