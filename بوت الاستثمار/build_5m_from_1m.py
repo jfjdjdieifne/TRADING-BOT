@@ -62,7 +62,9 @@ MONTHS = [f"{y}-{m:02d}" for y in (2023, 2024) for m in range(1, 13)
           if "2023-08" <= f"{y}-{m:02d}" <= "2024-10"]
 
 
-def read_1m(src: Path, sym: str, month: str) -> pd.DataFrame | None:
+def read_1m(
+    src: Path, sym: str, month: str, strict: bool = False
+) -> pd.DataFrame | None:
     y, m = month.split("-")
     f = src / sym / "1m" / y / m / f"{sym}_1m_{month}.csv"
     if not f.exists():
@@ -80,15 +82,29 @@ def read_1m(src: Path, sym: str, month: str) -> pd.DataFrame | None:
         if src_col not in df.columns:
             raise SystemExit(f"{f}: missing column {src_col}")
         out[dst] = df[src_col].astype(np.float64)
+    if strict:
+        if not out["Datetime"].is_monotonic_increasing:
+            raise ValueError(f"{f}: 1m timestamps are out of order")
+        if out["Datetime"].duplicated().any():
+            raise ValueError(f"{f}: duplicate 1m timestamps")
+        if not (out["Datetime"] == out["Datetime"].dt.floor("min")).all():
+            raise ValueError(f"{f}: 1m timestamps are not minute-aligned")
+        month_start = pd.Timestamp(f"{month}-01")
+        month_end = month_start + pd.offsets.MonthBegin(1)
+        if ((out["Datetime"] < month_start) | (out["Datetime"] >= month_end)).any():
+            raise ValueError(f"{f}: timestamps outside requested month {month}")
+        return out.reset_index(drop=True)
     return out.sort_values("Datetime").drop_duplicates("Datetime").reset_index(drop=True)
 
 
-def to_5m(df1: pd.DataFrame) -> pd.DataFrame:
-    """Exact 5m aggregation of 1m bars (label=left, closed=left -> bar OPEN time)."""
+def to_5m(df1: pd.DataFrame, require_complete: bool = False) -> pd.DataFrame:
+    """Aggregate 1m bars; optionally retain only bins with exactly five constituents."""
     g = df1.set_index("Datetime").resample("5min", label="left", closed="left")
     out = g.agg(Open=("Open", "first"), High=("High", "max"), Low=("Low", "min"),
                 Close=("Close", "last"), Volume=("Volume", "sum"),
                 _n=("Open", "size")).dropna(subset=["Open", "High", "Low", "Close"])
+    if require_complete:
+        out = out.loc[out["_n"] == 5].copy()
     return out
 
 
@@ -133,6 +149,8 @@ def main() -> int:
     ap.add_argument("--months", nargs="*", default=MONTHS)
     ap.add_argument("--validate", action="store_true",
                     help="compare against official 5m archives (*.csv.gz.ref)")
+    ap.add_argument("--strict", action="store_true",
+                    help="reject unordered/duplicate 1m rows and write only complete 5m bins")
     args = ap.parse_args()
 
     src = Path(args.src)
@@ -140,18 +158,29 @@ def main() -> int:
     for sym in args.symbols:
         d = OUT / f"{sym}_5m"
         for month in args.months:
-            df1 = read_1m(src, sym, month)
+            df1 = read_1m(src, sym, month, strict=args.strict)
             if df1 is None:
                 missing.append(f"{sym} {month}")
                 continue
-            df5 = to_5m(df1)
-            short = df5[df5["_n"] < 5]
+            df5_all = to_5m(df1)
+            short = df5_all[df5_all["_n"] < 5]
+            df5 = to_5m(df1, require_complete=True) if args.strict else df5_all
+            month_start = pd.Timestamp(f"{month}-01")
+            month_end = month_start + pd.offsets.MonthBegin(1)
+            expected_1m = pd.date_range(month_start, month_end, freq="1min", inclusive="left")
+            observed_1m = pd.DatetimeIndex(df1["Datetime"])
+            missing_1m = expected_1m.difference(observed_1m)
             dest = d / f"{month}.csv.gz"
             write_csv_gz(df5, dest)
             row = {"symbol": sym, "month": month, "rows_1m": int(len(df1)),
-                   "rows_5m": int(len(df5)),
-                   "partial_5m_bars": int(len(short)),
-                   "span": f"{df5.index[0]}..{df5.index[-1]}"}
+                   "expected_1m_rows": int(len(expected_1m)),
+                   "missing_1m_slots": int(len(missing_1m)),
+                   "missing_1m_examples": [ts.isoformat() for ts in missing_1m[:10]],
+                   "rows_5m_written": int(len(df5)),
+                   "partial_5m_bars_observed": int(len(short)),
+                   "partial_5m_bars_excluded": int(len(short)) if args.strict else 0,
+                   "strict_mode": bool(args.strict),
+                   "span": f"{df5.index[0]}..{df5.index[-1]}" if len(df5) else None}
             if args.validate:
                 row.update(validate(sym, month, df5))
             report.append(row)
