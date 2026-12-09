@@ -79,6 +79,13 @@ class CompleteResamplingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "aligned"):
             resample_causal_tf_complete(frame(index), "15min", "5min")
 
+    def test_checks_alignment_on_utc_not_local_wall_clock(self) -> None:
+        index = pd.date_range(
+            "2023-01-01 00:00:00+00:02", periods=6, freq="5min"
+        )
+        with self.assertRaisesRegex(ValueError, "aligned"):
+            resample_causal_tf_complete(frame(index), "15min", "5min")
+
     def test_completed_bins_are_prefix_invariant(self) -> None:
         index = pd.date_range(
             "2023-01-01 00:00:00", periods=36, freq="5min", tz="UTC"
