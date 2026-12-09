@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+"""Read-only integrity audit for the tracked Binance Spot 5m monthly archives.
+
+The source rows are UTC bar-open timestamps written by fetch_binance_5m.py.
+This tool never repairs, sorts, deduplicates, fills, or rewrites source data.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import hashlib
+import json
+import math
+import subprocess
+import sys
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+INTERVAL = timedelta(minutes=5)
+INTERVAL_SECONDS = 300
+REQUIRED_COLUMNS = ("Datetime", "Open", "High", "Low", "Close", "Volume")
+HTF_SECONDS = {"15m": 900, "30m": 1800, "1h": 3600, "4h": 14400}
+
+
+def month_bounds(month: str) -> tuple[datetime, datetime]:
+    start = datetime.strptime(month, "%Y-%m").replace(tzinfo=timezone.utc)
+    if start.month == 12:
+        end = start.replace(year=start.year + 1, month=1)
+    else:
+        end = start.replace(month=start.month + 1)
+    return start, end
+
+
+def git_blob_sha(path: Path, repo_root: Path) -> str | None:
+    try:
+        rel = path.resolve().relative_to(repo_root.resolve()).as_posix()
+        result = subprocess.run(
+            ["git", "rev-parse", f"HEAD:{rel}"],
+            cwd=repo_root, check=True, capture_output=True, text=True,
+        )
+        return result.stdout.strip()
+    except (ValueError, FileNotFoundError, subprocess.CalledProcessError):
+        return None
+
+
+def _parse_utc_open_time(raw: str) -> datetime:
+    # The repository fetcher serializes Binance open_time as UTC text without
+    # an offset. UTC is a source contract here, not a local-time assumption.
+    parsed = datetime.strptime(raw, "%Y-%m-%d %H:%M:%S")
+    return parsed.replace(tzinfo=timezone.utc)
+
+
+def audit_month_file(path: Path, symbol: str, month: str,
+                     repo_root: Path | None = None) -> dict[str, Any]:
+    start, end = month_bounds(month)
+    expected_count = int((end - start).total_seconds() // INTERVAL_SECONDS)
+    sha = hashlib.sha256()
+    with path.open("rb") as raw_file:
+        for chunk in iter(lambda: raw_file.read(1024 * 1024), b""):
+            sha.update(chunk)
+
+    rows = 0
+    malformed_rows = 0
+    invalid_ohlc_rows = 0
+    invalid_volume_rows = 0
+    non_finite_rows = 0
+    non_positive_price_rows = 0
+    zero_volume_rows = 0
+    zero_volume_price_move_rows = 0
+    duplicate_timestamps = 0
+    duplicate_full_rows = 0
+    out_of_order_rows = 0
+    misaligned_timestamps = 0
+    out_of_month_timestamps = 0
+    timestamps: set[datetime] = set()
+    previous_timestamp: datetime | None = None
+    previous_values: tuple[float, ...] | None = None
+    repeated_consecutive_rows = 0
+    htf_members: dict[str, dict[datetime, set[datetime]]] = {
+        name: defaultdict(set) for name in HTF_SECONDS
+    }
+    errors: list[str] = []
+    header: list[str] | None = None
+    first_timestamp: datetime | None = None
+    last_timestamp: datetime | None = None
+
+    try:
+        with gzip.open(path, "rt", encoding="utf-8", newline="") as stream:
+            reader = csv.DictReader(stream)
+            header = list(reader.fieldnames or [])
+            missing_columns = [c for c in REQUIRED_COLUMNS if c not in header]
+            if missing_columns:
+                errors.append("missing_columns:" + ",".join(missing_columns))
+            if len(header) != len(set(header)):
+                errors.append("duplicate_column_names")
+            for record in reader:
+                rows += 1
+                if any(record.get(c) is None for c in REQUIRED_COLUMNS):
+                    malformed_rows += 1
+                    continue
+                try:
+                    timestamp = _parse_utc_open_time(record["Datetime"].strip())
+                    values = tuple(float(record[c]) for c in REQUIRED_COLUMNS[1:])
+                except (ValueError, TypeError, OverflowError):
+                    malformed_rows += 1
+                    continue
+
+                if first_timestamp is None:
+                    first_timestamp = timestamp
+                last_timestamp = timestamp
+
+                if previous_timestamp is not None and timestamp < previous_timestamp:
+                    out_of_order_rows += 1
+                if timestamp in timestamps:
+                    duplicate_timestamps += 1
+                else:
+                    timestamps.add(timestamp)
+                if previous_timestamp == timestamp and previous_values == values:
+                    duplicate_full_rows += 1
+                if previous_values == values:
+                    repeated_consecutive_rows += 1
+                previous_timestamp, previous_values = timestamp, values
+
+                if timestamp < start or timestamp >= end:
+                    out_of_month_timestamps += 1
+                if timestamp.second != 0 or timestamp.microsecond != 0 or (
+                    timestamp.minute % 5 != 0
+                ):
+                    misaligned_timestamps += 1
+
+                if not all(math.isfinite(v) for v in values):
+                    non_finite_rows += 1
+                    continue
+                open_, high, low, close, volume = values
+                if min(open_, high, low, close) <= 0:
+                    non_positive_price_rows += 1
+                if high < max(open_, close, low) or low > min(open_, close, high) or high < low:
+                    invalid_ohlc_rows += 1
+                if volume < 0:
+                    invalid_volume_rows += 1
+                if volume == 0:
+                    zero_volume_rows += 1
+                    if open_ != close or high != low:
+                        zero_volume_price_move_rows += 1
+
+                if start <= timestamp < end and timestamp.second == 0 and (
+                    timestamp.minute % 5 == 0
+                ):
+                    epoch = int(timestamp.timestamp())
+                    for name, seconds in HTF_SECONDS.items():
+                        bucket_epoch = (epoch // seconds) * seconds
+                        bucket = datetime.fromtimestamp(bucket_epoch, tz=timezone.utc)
+                        htf_members[name][bucket].add(timestamp)
+
+    except (OSError, EOFError, gzip.BadGzipFile, UnicodeDecodeError) as exc:
+        errors.append(f"file_read_error:{type(exc).__name__}:{exc}")
+
+    expected_timestamps = (
+        start + i * INTERVAL for i in range(expected_count)
+    )
+    missing_count = 0
+    missing_samples: list[str] = []
+    current_missing_run = 0
+    longest_missing_run = 0
+    for expected in expected_timestamps:
+        if expected not in timestamps:
+            missing_count += 1
+            current_missing_run += 1
+            if len(missing_samples) < 20:
+                missing_samples.append(expected.isoformat())
+        else:
+            longest_missing_run = max(longest_missing_run, current_missing_run)
+            current_missing_run = 0
+    longest_missing_run = max(longest_missing_run, current_missing_run)
+
+    partial_htf: dict[str, dict[str, Any]] = {}
+    for name, seconds in HTF_SECONDS.items():
+        required = seconds // INTERVAL_SECONDS
+        groups = htf_members[name]
+        partial = [
+            (bucket, len(members)) for bucket, members in groups.items()
+            if len(members) != required
+        ]
+        partial_htf[name] = {
+            "expected_5m_constituents_per_bar": required,
+            "observed_htf_bins": len(groups),
+            "partial_or_incomplete_bins": len(partial),
+            "examples": [
+                {"bin_start_utc": bucket.isoformat(),
+                 "observed_5m_constituents": count,
+                 "missing_5m_constituents": required - count}
+                for bucket, count in partial[:20]
+            ],
+        }
+
+    if malformed_rows:
+        errors.append("malformed_rows")
+    if invalid_ohlc_rows:
+        errors.append("invalid_ohlc_envelopes")
+    if invalid_volume_rows:
+        errors.append("negative_volume")
+    if non_finite_rows:
+        errors.append("non_finite_ohlcv")
+    if non_positive_price_rows:
+        errors.append("non_positive_ohlc")
+    if duplicate_timestamps:
+        errors.append("duplicate_timestamps")
+    if out_of_order_rows:
+        errors.append("out_of_order_rows")
+    if misaligned_timestamps:
+        errors.append("misaligned_timestamps")
+    if out_of_month_timestamps:
+        errors.append("out_of_month_timestamps")
+    if missing_count:
+        errors.append("missing_expected_5m_slots")
+    if any(v["partial_or_incomplete_bins"] for v in partial_htf.values()):
+        errors.append("incomplete_derived_timeframe_bins")
+
+    result = {
+        "symbol": symbol,
+        "month": month,
+        "path": path.as_posix(),
+        "compressed_bytes": path.stat().st_size if path.exists() else None,
+        "sha256_compressed": sha.hexdigest(),
+        "git_blob_sha": git_blob_sha(path, repo_root) if repo_root else None,
+        "timestamp_contract": "UTC Binance Spot 5m BAR-OPEN; serialized without timezone suffix",
+        "interval_seconds": INTERVAL_SECONDS,
+        "header": header,
+        "expected_rows": expected_count,
+        "observed_rows": rows,
+        "unique_timestamps": len(timestamps),
+        "first_timestamp_utc": first_timestamp.isoformat() if first_timestamp else None,
+        "last_timestamp_utc": last_timestamp.isoformat() if last_timestamp else None,
+        "duplicate_timestamps": duplicate_timestamps,
+        "duplicate_full_rows": duplicate_full_rows,
+        "out_of_order_rows": out_of_order_rows,
+        "misaligned_timestamps": misaligned_timestamps,
+        "out_of_month_timestamps": out_of_month_timestamps,
+        "missing_expected_5m_slots": missing_count,
+        "longest_consecutive_missing_run": longest_missing_run,
+        "missing_timestamp_examples": missing_samples,
+        "malformed_rows": malformed_rows,
+        "invalid_ohlc_envelopes": invalid_ohlc_rows,
+        "non_finite_rows": non_finite_rows,
+        "non_positive_price_rows": non_positive_price_rows,
+        "negative_volume_rows": invalid_volume_rows,
+        "zero_volume_rows": zero_volume_rows,
+        "zero_volume_rows_with_price_movement": zero_volume_price_move_rows,
+        "consecutive_identical_ohlcv_rows": repeated_consecutive_rows,
+        "derived_timeframe_completeness": partial_htf,
+        "errors": sorted(set(errors)),
+        "status": "FAIL" if errors else "PASS",
+    }
+    return result
+
+
+def discover_month_files(data_dir: Path, symbols: list[str] | None,
+                         months: list[str] | None) -> list[tuple[str, str, Path]]:
+    selected_symbols = symbols or sorted(
+        p.name[:-4] for p in data_dir.glob("*_5m") if p.is_dir()
+    )
+    found: list[tuple[str, str, Path]] = []
+    for symbol_dir in selected_symbols:
+        directory = data_dir / symbol_dir
+        for path in sorted(directory.glob("*.csv.gz")):
+            month = path.name.removesuffix(".csv.gz")
+            if months is None or month in months:
+                found.append((symbol_dir.removesuffix("_5m"), month, path))
+    return found
+
+
+def run_audit(data_dir: Path, output_dir: Path, symbols: list[str] | None = None,
+              months: list[str] | None = None, repo_root: Path | None = None) -> dict[str, Any]:
+    files = discover_month_files(data_dir, symbols, months)
+    results = [
+        audit_month_file(path, symbol, month, repo_root=repo_root)
+        for symbol, month, path in files
+    ]
+    discovered_symbols = sorted({symbol for symbol, _, _ in files})
+    discovered_months = sorted({month for _, month, _ in files})
+    expected_pairs = (
+        len(symbols) * len(months) if symbols is not None and months is not None
+        else None
+    )
+    failed = [r for r in results if r["status"] != "PASS"]
+    summary = {
+        "audit_version": "1.0.0",
+        "read_only": True,
+        "source_contract": "Binance Spot monthly 5m klines; UTC bar-open timestamps",
+        "data_directory": data_dir.as_posix(),
+        "files_discovered": len(files),
+        "expected_symbol_month_pairs_when_explicit": expected_pairs,
+        "symbols_discovered": discovered_symbols,
+        "months_discovered": discovered_months,
+        "files_failed": len(failed),
+        "files_passed": len(results) - len(failed),
+        "total_observed_rows": sum(r["observed_rows"] for r in results),
+        "total_missing_expected_5m_slots": sum(r["missing_expected_5m_slots"] for r in results),
+        "total_duplicate_timestamps": sum(r["duplicate_timestamps"] for r in results),
+        "total_invalid_ohlc_rows": sum(r["invalid_ohlc_envelopes"] for r in results),
+        "files": results,
+        "status": "FAIL" if failed else "PASS",
+    }
+    output_dir.mkdir(parents=True, exist_ok=True)
+    report_path = output_dir / "spot_data_integrity_report.json"
+    report_path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    manifest_path = output_dir / "spot_data_integrity_manifest.sha256"
+    manifest_path.write_text(
+        "".join(
+            f"{r['sha256_compressed']}  {r['path']}  git_blob={r['git_blob_sha'] or 'UNAVAILABLE'}\n"
+            for r in results
+        ),
+        encoding="utf-8",
+    )
+    lines = [
+        "# HALAL Spot data integrity audit",
+        "",
+        f"- Status: **{summary['status']}**",
+        f"- Files discovered: {summary['files_discovered']}",
+        f"- Files passed: {summary['files_passed']}",
+        f"- Files failed: {summary['files_failed']}",
+        f"- Observed rows: {summary['total_observed_rows']}",
+        f"- Missing expected 5m slots: {summary['total_missing_expected_5m_slots']}",
+        f"- Duplicate timestamps: {summary['total_duplicate_timestamps']}",
+        f"- Invalid OHLC rows: {summary['total_invalid_ohlc_rows']}",
+        "",
+        "| Symbol | Month | Rows / expected | Missing 5m | Duplicate | Partial 4h bins | Status |",
+        "|---|---|---:|---:|---:|---:|---|",
+    ]
+    for r in results:
+        partial_4h = r["derived_timeframe_completeness"]["4h"]["partial_or_incomplete_bins"]
+        lines.append(
+            f"| {r['symbol']} | {r['month']} | {r['observed_rows']} / {r['expected_rows']} "
+            f"| {r['missing_expected_5m_slots']} | {r['duplicate_timestamps']} "
+            f"| {partial_4h} | {r['status']} |"
+        )
+    (output_dir / "spot_data_integrity_summary.md").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
+    )
+    return summary
+
+
+def main(argv: list[str] | None = None) -> int:
+    here = Path(__file__).resolve().parent
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-dir", type=Path, default=here / "data" / "binance_5m")
+    parser.add_argument("--output-dir", type=Path, default=Path("spot-data-audit-output"))
+    parser.add_argument("--symbols", nargs="*")
+    parser.add_argument("--months", nargs="*")
+    args = parser.parse_args(argv)
+    repo_root = Path.cwd()
+    result = run_audit(args.data_dir, args.output_dir, args.symbols, args.months, repo_root)
+    print(json.dumps({k: v for k, v in result.items() if k != "files"}, indent=2))
+    return 1 if result["status"] == "FAIL" else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
