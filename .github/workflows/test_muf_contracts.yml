@@ -1,0 +1,120 @@
+name: test-muf-contracts
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "arena/32ffea77-trading-bot"
+    paths:
+      - "project/trading_project/pyproject.toml"
+      - "project/trading_project/src/trading_system/market_understanding/**"
+      - "project/trading_project/src/trading_system/research/information_time.py"
+      - "project/trading_project/src/trading_system/structure/swing_detector.py"
+      - "project/trading_project/tests/test_muf_s1_price_path.py"
+      - "project/trading_project/tests/test_research_information_time.py"
+      - "project/trading_project/tests/test_halal_spot_5m_adapter.py"
+      - "بوت الاستثمار/data/binance_5m/BTCUSDT_5m/2023-03.csv.gz"
+      - "بوت الاستثمار/data/events/binance_spot_maintenance_events.json"
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact branch commit
+        uses: actions/checkout@v4
+        with:
+          ref: arena/32ffea77-trading-bot
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Trading Intelligence package
+        working-directory: project/trading_project
+        run: |
+          python -m pip install -e ".[dev]"
+
+      - name: Run MUF S1, canonical time, adapter, and S2 contract tests
+        working-directory: project/trading_project
+        run: |
+          python -m pytest \
+            tests/test_muf_s1_price_path.py \
+            tests/test_research_information_time.py \
+            tests/test_halal_spot_5m_adapter.py
+
+      - name: Run real BTC March source-to-S2 evidence-only integration
+        run: |
+          python - <<'PY'
+          from collections import Counter
+          from pathlib import Path
+
+          from trading_system.market_understanding.detector_witness import (
+              AUTHORITY_STATUS_WITNESS_ONLY,
+              WITNESS_MODE_EVIDENCE_ONLY,
+          )
+          from trading_system.market_understanding.halal_spot_5m_adapter import (
+              MissingSlotClassification,
+              load_halal_spot_5m_archives,
+          )
+
+          archive = Path("بوت الاستثمار/data/binance_5m/BTCUSDT_5m/2023-03.csv.gz")
+          event_ledger = Path("بوت الاستثمار/data/events/binance_spot_maintenance_events.json")
+          dataset = load_halal_spot_5m_archives(
+              [archive],
+              symbol="BTCUSDT",
+              event_ledger_path=event_ledger,
+          )
+          assert len(dataset.observations) == 8912
+          assert dataset.no_trade_flat_count == 14
+          assert dataset.missing_by_classification == {
+              MissingSlotClassification.POST_HOC_EVENT_ALIGNMENT.value: 16
+          }
+
+          segments = dataset.build_s2_evidence_only_segments()
+          assert len(segments) == 2
+          assert [
+              (segment.first_bar_position, segment.last_bar_position, segment.observation_count)
+              for segment in segments
+          ] == [(0, 6761, 6762), (6792, 8927, 2136)]
+          assert sum(segment.observation_count for segment in segments) == 8898
+
+          result = []
+          for segment in segments:
+              bundle = segment.witness_bundle
+              assert bundle.witness_mode == WITNESS_MODE_EVIDENCE_ONLY
+              assert bundle.swing_event_witnesses == ()
+              assert len(bundle.candidate_witnesses) == segment.observation_count
+              assert all(
+                  witness.authority_status == AUTHORITY_STATUS_WITNESS_ONLY
+                  and witness.confirmed_event_on_bar is False
+                  for witness in bundle.candidate_witnesses
+              )
+              result.append({
+                  "segment_id": segment.segment_id,
+                  "first_bar_position": segment.first_bar_position,
+                  "last_bar_position": segment.last_bar_position,
+                  "observations": segment.observation_count,
+                  "candidate_side_counts": dict(Counter(
+                      witness.candidate_side for witness in bundle.candidate_witnesses
+                  )),
+                  "swing_event_witnesses": len(bundle.swing_event_witnesses),
+                  "witness_mode": bundle.witness_mode,
+              })
+
+          print({
+              "symbol": dataset.symbol,
+              "source_observations": len(dataset.observations),
+              "no_trade_flat_rows_excluded_from_s2": dataset.no_trade_flat_count,
+              "event_aligned_missing_slots": dataset.missing_by_classification,
+              "s2_segments": result,
+              "total_s2_candidate_witnesses": sum(x["observations"] for x in result),
+              "binary_swing_confirmations": 0,
+              "authority": AUTHORITY_STATUS_WITNESS_ONLY,
+          })
+          PY
