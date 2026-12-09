@@ -168,6 +168,14 @@ class CompleteResamplingTests(unittest.TestCase):
         self.assertEqual(mask.tolist(), [True, False, False])
         pd.testing.assert_frame_equal(source, original)
 
+    def test_zero_volume_flat_mask_requires_volume_column(self) -> None:
+        index = pd.date_range(
+            "2023-01-01 00:00:00", periods=1, freq="5min", tz="UTC"
+        )
+        source = frame(index)
+        with self.assertRaisesRegex(ValueError, "requires columns"):
+            zero_volume_flat_bar_mask(source)
+
     def test_excluding_zero_volume_flat_rows_preserves_original_positions(self) -> None:
         index = pd.date_range(
             "2023-01-01 00:00:00", periods=6, freq="5min", tz="UTC"
