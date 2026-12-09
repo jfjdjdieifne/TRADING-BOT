@@ -92,6 +92,50 @@ def resample_causal_tf(df_1m: pd.DataFrame, freq: str) -> pd.DataFrame:
     return agg
 
 
+def resample_causal_tf_complete(
+    df: pd.DataFrame,
+    freq: str,
+    source_interval: str,
+) -> pd.DataFrame:
+    """Return only HTF bars containing every expected source bar.
+
+    This is an opt-in completeness guard; the legacy resampler remains unchanged.
+    Input timestamps are source-bar OPEN times. A bin is retained only when its
+    source timestamps form the full, unique, aligned source grid.
+    """
+    if not isinstance(df.index, pd.DatetimeIndex):
+        raise TypeError("df must use a DatetimeIndex")
+    if not df.index.is_monotonic_increasing:
+        raise ValueError("source timestamps must be monotonic increasing")
+    if df.index.has_duplicates:
+        raise ValueError("source timestamps must be unique")
+
+    norm_map = {"5m": "5min", "15m": "15min", "30m": "30min", "1h": "1h", "4h": "4h"}
+    rule = norm_map.get(freq, freq)
+    target_delta = pd.Timedelta(rule)
+    source_delta = pd.Timedelta(source_interval)
+    if source_delta <= pd.Timedelta(0) or target_delta <= pd.Timedelta(0):
+        raise ValueError("time intervals must be positive")
+    ratio = target_delta / source_delta
+    if not float(ratio).is_integer():
+        raise ValueError("target timeframe must be an integer multiple of source_interval")
+    expected_constituents = int(ratio)
+    if expected_constituents < 1:
+        raise ValueError("source_interval cannot exceed target timeframe")
+    if len(df.index):
+        epoch_ns = df.index.asi8
+        if ((epoch_ns % source_delta.value) != 0).any():
+            raise ValueError("source timestamps are not aligned to source_interval")
+
+    complete = resample_causal_tf(df, rule)
+    counts = pd.Series(1, index=df.index).resample(
+        rule, label="left", closed="left"
+    ).sum()
+    complete_starts = counts[counts == expected_constituents].index
+    complete_ends = complete_starts + target_delta
+    return complete.loc[complete.index.isin(complete_ends)].copy()
+
+
 def detect_swings_causal(
     highs: np.ndarray,
     lows: np.ndarray,
