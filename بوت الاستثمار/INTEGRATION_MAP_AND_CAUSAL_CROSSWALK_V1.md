@@ -869,3 +869,39 @@ The same workflow then re-audited all 376 tracked archives and retained the evid
 The overall data-audit status is **FAIL** because the strict full-month coverage gate is not fully satisfied. This does not mean the 46 software tests failed: they passed. The failure is the intended real-data coverage gate, with the March gap explained by the official Spot maintenance event and the November tail explicitly partial.
 
 The audit output and file-hash manifest are retained in the workflow artifact; no raw archive was changed.
+
+
+---
+
+## 17. Eight-symbol real-data adapter validation
+
+**Workflow:** [48274092867](https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48274092867)  
+**Exact tested commit:** `591d400c33ecde2794a7df62bdfa26866c782c1b`  
+**Retained artifact:** [halal-spot-data-integrity](https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48274092867/artifacts/16268329771)
+
+The MUF adapter successfully loaded and validated every tracked monthly archive for all eight symbols, sequentially (one symbol timeline at a time):
+
+- ADAUSDT
+- AVAXUSDT
+- BNBUSDT
+- BTCUSDT
+- ETHUSDT
+- LINKUSDT
+- SOLUSDT
+- XRPUSDT
+
+For each symbol, the real-data assertions passed:
+
+- 47 monthly files;
+- 411,840 expected 5m close-time positions;
+- 409,232 observed rows;
+- 14 flat zero-volume rows;
+- 16 post-hoc event-aligned absent slots;
+- 2,592 trailing unavailable slots;
+- zero unresolved zero-volume price-movement rows;
+- zero positive-volume rows conflicting with the retrospective maintenance window;
+- coverage classified as event-aligned gaps plus partial month coverage.
+
+The targeted software suite reported **46 passed in 3.62s**. The full 376-file integrity audit again reported 360 PASS, 8 March event-gap files, and 8 partial November files; its overall status remains FAIL because complete monthly coverage is not established. The audit artifact retains the file-hash manifest and detailed per-file evidence.
+
+This proves the source adapter's parsing, identity, timestamp mapping, expected-grid construction, activity classification, and missing-slot classification across all eight real symbol histories. It does not yet prove a full 3.27-million-fact S1 stream replay or any strategy edge.
