@@ -314,3 +314,43 @@ The engine created exactly one `BULL_OB_CANDIDATE` green box at the same symbol,
 - 4H: 576 bullish FVG boxes and 576 green OB-candidate boxes; 576/576 share the same creation stamp.
 
 The price boundaries are not identical (the green box is the opposing-candle origin zone), but the one-to-one creation coupling is exact. This confirms the green zone is generated as part of the same FVG-creation event, not as an independently validated OB after a separately proven structural break. It may be a useful *candidate origin candle*; its name must not be treated as proof of a textbook ICT Order Block. Validation still requires showing that this candle is the last opposing candle of the specific displacement leg that caused a confirmed structure break, with correct event order and no intervening invalidation.
+
+
+## Exact setup-time join: all 13 blind trades linked to the engine's real narrative call
+
+The setup-context instrumentation now captures the actual `ICTBoxEngine._narrative(entry, stop, risk)` call made when a setup is drawn, rather than approximating it with the last generic per-bar snapshot. Run 48596553743 completed successfully.
+
+- Run: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48596553743
+- Artifact ID: `16429727874`
+- Artifact SHA256: `2fe652f0329fcf406704e0af34a60906d7090ef2ab1104182522ea189923745d`
+- 1,323 setup-time narrative snapshots captured.
+
+The 13 blind trade records were joined to these contexts using symbol, execution timeframe, exact setup entry price, exact stop price, and setup timestamp no later than the fill. All 13 produced exactly one matching setup context (13/13 unique matches). This is materially stronger than joining a generic hourly snapshot to a later fill timestamp.
+
+| Case | Setup UTC | Fill lag | Outcome | Engine flow 1H/4H | Engine 1H raid flag | Latest independent 5m candidate close-break before setup | Age at setup | Body / ATR |
+|---|---|---:|---|---|---:|---|---:|---:|
+| B01 ETH | Apr 03 21:25 | 5m | WIN | BEAR / BEAR | yes | Apr 03 18:50 | 155m | 0.72 |
+| B02 BTC | Mar 30 19:30 | 45m | LOSS | BEAR / BULL | yes | Mar 30 11:00 | 510m | 0.50 |
+| B03 BNB | Apr 06 04:00 | 120m | BE | BULL / BULL | yes | Apr 06 03:30 | 30m | 4.11 |
+| B04 AVAX | Mar 07 13:00 | 5m | LOSS | BEAR / BEAR | yes | Mar 07 01:15 | 705m | 0.78 |
+| B05 SOL | Mar 13 13:30 | 15m | WIN | BEAR / BULL | yes | Mar 13 13:20 | 10m | 1.78 |
+| B06 ETH | Apr 25 13:00 | 15m | BE | BULL / BEAR | no | Apr 25 11:50 | 70m | 0.62 |
+| B07 LINK | Mar 09 01:20 | 10m | BE | BEAR / BEAR | yes | Mar 08 21:35 | 225m | 0.00 |
+| B08 ADA | Mar 15 01:45 | 5m | LOSS | BEAR / BULL | yes | Mar 15 01:25 | 20m | 0.63 |
+| B09 AVAX | Mar 16 08:00 | 300m | WIN | BULL / BEAR | no | Mar 16 07:30 | 30m | 0.41 |
+| B10 ETH | Apr 26 22:15 | 30m | WIN | BEAR / BEAR | yes | Apr 26 16:10 | 365m | 0.76 |
+| B11 BNB | Mar 30 01:30 | 15m | BE | BEAR / BEAR | yes | Mar 30 00:25 | 65m | 0.25 |
+| B12 AVAX | Apr 21 00:50 | 105m | LOSS | BEAR / BEAR | yes | Apr 21 00:45 | 5m | 0.15 |
+| B13 XRP | Apr 19 15:00 | 150m | SWIN | BULL / BEAR | no | Apr 19 04:50 | 610m | 0.74 |
+
+The independent 5m close-break shown is the latest candidate from the three pivot-sensitivity variants (K=2/3/5) before the actual setup timestamp. It is descriptive, not a chosen entry filter. The timestamp and ATR ratio can differ by pivot span; that sensitivity is material and is retained rather than selecting whichever variant best fits the outcome. The candidate close-break is not automatically a textbook MSS: it is a close through a previously confirmed opposing wick pivot after a candidate sweep/reclaim sequence.
+
+### Immediate case-level observations
+
+- The latest 5m candidate close-break was only 5–30 minutes old in B03, B05, B08, B09 and B12. Outcomes split across BE, WIN, LOSS, WIN and LOSS. Freshness alone is not enough.
+- B03 and B05 had the strongest fresh candidate displacement in this subset (4.11 ATR and 1.78 ATR body respectively); B08 had 0.63 ATR and lost. B12 had a very recent but small 0.15 ATR body and lost. These are observations, not a proposed ATR threshold.
+- B01's latest 5m candidate close-break was already 155 minutes old at setup; B02's 510 minutes; B04's 705 minutes. The engine still had an active 1H raid boolean in all three, although the candidate break was not a fresh execution event.
+- B09 and B13 had engine 1H raid flag false while the independent pivot ledger still contained earlier confirmed SSL sweep/reclaim episodes. The two methods refer to different objects and freshness states; neither should be silently substituted for the other.
+- A setup can be drawn well before its fill. B09's setup was drawn five hours before its fill; B03 two hours before; B12 105 minutes before. The engine's narrative is explicitly a setup-time snapshot, not necessarily a fill-time refresh. This distinction must be considered in execution and invalidation review.
+
+This table is the first defensible setup-time join between engine narrative and independent OHLCV events. It still does not establish the full ICT interpretation, external/internal liquidity hierarchy, or profitability. The next comparison is to recover the exact engine setup index and box UIDs at each of these 13 setup moments, then test whether the resting entry remained valid through the fill delay.
