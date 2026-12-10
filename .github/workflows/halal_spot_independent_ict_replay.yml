@@ -1,0 +1,60 @@
+name: halal-spot-independent-ict-replay
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "arena/32ffea77-trading-bot"
+    paths:
+      - ".github/workflows/halal_spot_independent_ict_replay.yml"
+      - "بوت الاستثمار/tools/reconstruct_independent_ict_events.py"
+permissions:
+  contents: read
+concurrency:
+  group: halal-spot-independent-ict-replay
+  cancel-in-progress: false
+jobs:
+  independent-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          sparse-checkout: |
+            بوت الاستثمار/tools/reconstruct_independent_ict_events.py
+            بوت الاستثمار/data/binance_5m/BTCUSDT_5m/2023-02.csv.gz
+            بوت الاستثمار/data/binance_5m/BTCUSDT_5m/2023-03.csv.gz
+            بوت الاستثمار/data/binance_5m/BNBUSDT_5m/2023-02.csv.gz
+            بوت الاستثمار/data/binance_5m/BNBUSDT_5m/2023-03.csv.gz
+            بوت الاستثمار/data/binance_5m/AVAXUSDT_5m/2023-02.csv.gz
+            بوت الاستثمار/data/binance_5m/AVAXUSDT_5m/2023-03.csv.gz
+            بوت الاستثمار/data/binance_5m/SOLUSDT_5m/2023-02.csv.gz
+            بوت الاستثمار/data/binance_5m/SOLUSDT_5m/2023-03.csv.gz
+            بوت الاستثمار/data/binance_5m/LINKUSDT_5m/2023-02.csv.gz
+            بوت الاستثمار/data/binance_5m/LINKUSDT_5m/2023-03.csv.gz
+            بوت الاستثمار/data/binance_5m/ADAUSDT_5m/2023-02.csv.gz
+            بوت الاستثمار/data/binance_5m/ADAUSDT_5m/2023-03.csv.gz
+            بوت الاستثمار/data/binance_5m/BNBUSDT_5m/2023-04.csv.gz
+            بوت الاستثمار/data/binance_5m/AVAXUSDT_5m/2023-04.csv.gz
+            بوت الاستثمار/data/binance_5m/ETHUSDT_5m/2023-03.csv.gz
+            بوت الاستثمار/data/binance_5m/ETHUSDT_5m/2023-04.csv.gz
+            بوت الاستثمار/data/binance_5m/ETHUSDT_5m/2023-05.csv.gz
+            بوت الاستثمار/data/binance_5m/XRPUSDT_5m/2023-04.csv.gz
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install replay dependencies
+        run: python -m pip install numpy pandas
+      - name: Validate and run independent OHLC replay
+        run: |
+          python -m py_compile "بوت الاستثمار/tools/reconstruct_independent_ict_events.py"
+          python "بوت الاستثمار/tools/reconstruct_independent_ict_events.py"
+      - name: Upload independent event ledger
+        uses: actions/upload-artifact@v4
+        with:
+          name: halal-spot-independent-ict-event-ledger
+          path: spot-independent-structure-ledger/
+          if-no-files-found: error
+          retention-days: 90
