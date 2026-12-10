@@ -108,3 +108,16 @@ It distinguishes:
 - price remaining inside: range rotation.
 
 These are candidates, not confirmed Wyckoff springs/upthrusts or auction acceptance. The module uses exact boundary relationships and requires later follow-through for promotion; it does not use fixed wick, volume or ATR cutoffs.
+
+
+## Separate school interpreters
+
+`بوت الاستثمار/market_perception/school_views.py` now turns shared observations into separate, traceable views:
+
+- **Price Action:** higher-high/higher-low, lower-high/lower-low, partial or mixed structure.
+- **Wyckoff:** spring-like and upthrust-like *candidates* only when a coherent range boundary was actually rejected; later hold/retest/follow-through is explicitly required before promotion.
+- **Auction:** range rotation, boundary rejection and close-outside candidates; one close outside is not called acceptance.
+- **Volume Spread:** reports effort/result measurements (same-slot volume, percentile, spread/ATR, body/range) without a single ratio threshold.
+- **SMT:** states which aligned market made or failed to make a new extreme and keeps the requirement for time-aligned confirmed pivots explicit.
+
+Each view becomes an `EvidenceClaim` with its own school name and event IDs. A school cannot overwrite another school's interpretation; disagreement remains visible in the graph.
