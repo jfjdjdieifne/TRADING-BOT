@@ -79,3 +79,19 @@ A weighted score can hide contradictions: a weak or stale sweep can be numerical
 - SMT candidates: compares aligned confirmed pivot pairs across two markets and records exactly which market made or failed to make a new extreme. The caller must provide time-aligned pivots; no correlation threshold is invented here.
 
 These observations can support separate Price Action, Wyckoff, Volume-Spread and SMT interpretations. The module does not issue a BUY/SELL decision and does not collapse measurements into a confluence score.
+
+
+## First raw-OHLC evidence-graph build — successful
+
+The first adapter pass generated 13 decision-time graphs from the independent structure/FVG ledger and the exact engine setup snapshots.
+
+- Workflow: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48601679622
+- Artifact ID: `16433295019`
+- SHA256: `ef307af0eff433c279bb551f68ee581e3490d90d4cb5f56f754232be07d567d7`
+- 13 graphs; 264,754 events; 167,774 relations; 167,518 evidence claims.
+- Each graph is cut at the exact setup timestamp; all included events are knowable by that cutoff.
+- Every graph explicitly returns `NO_TRADE`: this is an evidence archive, not an execution strategy.
+
+The graph uses `PRECEDES` to represent chronology and `CONTEXT_FOR` to link reference pivots, interactions and origin candidates. It does not claim `CAUSED` for a sweep-to-MSS or FVG-to-BOS relationship unless the source was knowable strictly before the effect occurred. This is intentional restraint: temporal sequence is not proof of causation.
+
+The artifact also includes the full raw independent ledger, live engine box tape, exact tradebook/setup contexts, case reconciliation CSV, 13 annotated charts, and the legacy perception future-mutation audit.
