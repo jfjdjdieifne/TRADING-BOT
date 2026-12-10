@@ -15,7 +15,11 @@ def range_context():
     return CoherentRange(
         range_id="ETH_1H_RANGE_01",symbol="ETHUSDT",timeframe="1H",
         low_pivot_id="LOW_42",high_pivot_id="HIGH_57",
-        range_low=90,range_high=110,formed_at=ts(1),known_at=ts(3),
+        low_pivot_known_at=ts(2),high_pivot_known_at=ts(3),
+        range_low=90,range_high=110,
+        pairing_method="EXPLICIT_SWING_RANGE_PAIR",
+        pairing_evidence_ids=("LOW_42","HIGH_57"),
+        formed_at=ts(3),known_at=ts(3),
     )
 
 
