@@ -61,7 +61,7 @@ def load_case(symbol, cutoff):
     if bad.any():
         raise ValueError(f"{symbol}: {int(bad.sum())} invalid OHLCV rows")
     raw = raw.loc[start:end].copy()
-    expected = pd.date_range(raw.index.min(), raw.index.max(), freq="5min", tz="UTC")
+    expected = pd.date_range(raw.index.min(), raw.index.max(), freq="5min")
     raw.attrs["missing_5m_timestamps"] = int(len(expected.difference(raw.index)))
     return raw
 
@@ -73,6 +73,7 @@ def make_tf(raw, rule, expected):
     d = d.loc[count[count == expected].index].dropna()
     d.index = d.index + pd.Timedelta(rule)
     d.index.name = "end_time"
+    d.attrs["missing_5m_timestamps"] = int(raw.attrs.get("missing_5m_timestamps",0))
     return d
 
 def atr_wilder(d, period=14):
