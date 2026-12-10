@@ -70,6 +70,23 @@ class EvidenceGraphTests(unittest.TestCase):
         g.validate_pool_interactions()
         self.assertEqual(len(g.snapshot(ts(11)).events),2)
 
+    def test_breach_and_reclaim_can_share_one_interaction_id(self):
+        g=EvidenceGraph("ETHUSDT")
+        g.add_event(event("breach","POOL_BREACH",ts(10),ts(10,5),
+                          pool_id="SSL_A",interaction_id="SSL_A:episode1"))
+        g.add_event(event("reclaim","POOL_RECLAIM",ts(10,5),ts(10,5),
+                          pool_id="SSL_A",interaction_id="SSL_A:episode1"))
+        g.validate_pool_interactions()
+
+    def test_one_interaction_id_cannot_belong_to_two_pools(self):
+        g=EvidenceGraph("ETHUSDT")
+        g.add_event(event("breach_a","POOL_BREACH",ts(10),ts(10,5),
+                          pool_id="SSL_A",interaction_id="episode1"))
+        g.add_event(event("breach_b","POOL_BREACH",ts(10,10),ts(10,15),
+                          pool_id="SSL_B",interaction_id="episode1"))
+        with self.assertRaises(ValueError):
+            g.validate_pool_interactions()
+
     def test_claim_cannot_use_future_evidence(self):
         g=EvidenceGraph("ETHUSDT")
         g.add_event(event("fvg","FVG_FORMED",ts(10),ts(10,5)))
