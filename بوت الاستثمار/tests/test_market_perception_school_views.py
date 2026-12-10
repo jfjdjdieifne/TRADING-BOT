@@ -28,7 +28,15 @@ class SchoolViewTests(unittest.TestCase):
         self.assertIn("both advanced",view.statement)
 
     def test_wyckoff_spring_like_candidate_requires_follow_through(self):
-        r=CoherentRange("R1","ETHUSDT","1H","L1","H1",90,110,ts(1),ts(2))
+        r=CoherentRange(
+            range_id="R1",symbol="ETHUSDT",timeframe="1H",
+            low_pivot_id="L1",high_pivot_id="H1",
+            low_pivot_known_at=ts(1),high_pivot_known_at=ts(2),
+            range_low=90,range_high=110,
+            pairing_method="EXPLICIT_SWING_RANGE_PAIR",
+            pairing_evidence_ids=("L1","H1"),
+            formed_at=ts(2),known_at=ts(2),
+        )
         x=observe_range_interaction(r,ts(3),ts(3),95,100,88,96)
         view=wyckoff_range_view(x,("sweep1","reclaim1"))
         self.assertEqual(view.school,"WYCKOFF")
