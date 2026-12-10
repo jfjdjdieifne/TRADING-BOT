@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/halal_spot_independent_chart_audit.yml"
       - "بوت الاستثمار/tools/build_independent_chart_audit.py"
+      - "بوت الاستثمار/tools/build_blind_validation_batch.py"
 permissions:
   contents: read
 concurrency:
@@ -41,6 +42,7 @@ jobs:
             بوت الاستثمار/data/binance_5m/ETHUSDT_5m/2023-03.csv.gz
             بوت الاستثمار/data/binance_5m/ETHUSDT_5m/2023-04.csv.gz
             بوت الاستثمار/data/binance_5m/ETHUSDT_5m/2023-05.csv.gz
+            بوت الاستثمار/data/binance_5m/XRPUSDT_5m/2023-04.csv.gz
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
