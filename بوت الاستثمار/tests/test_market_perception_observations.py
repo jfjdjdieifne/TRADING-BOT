@@ -18,7 +18,7 @@ class ObservationTests(unittest.TestCase):
     def test_candle_geometry_and_inside_bar_are_exact(self):
         m=measure_candle(
             open_=10,high=12,low=9,close=11,volume=150,atr=2,
-            prior_open=10.5,prior_high=12.5,prior_low=8.5,prior_close=10,
+            prior_open=10.5,prior_high=12.5,prior_low=8.5,prior_close=10.8,
             prior_volume_baseline=100,
         )
         self.assertEqual(m.body,1)
