@@ -10,6 +10,7 @@ on:
       - "بوت الاستثمار/tools/reconstruct_independent_ict_events.py"
       - "بوت الاستثمار/tools/compare_engine_independent_case_replay.py"
       - "بوت الاستثمار/tools/render_independent_ict_case_overlays.py"
+      - "بوت الاستثمار/tools/audit_existing_perception_engine_causality.py"
       - "بوت الاستثمار/tests/test_independent_ict_events.py"
 permissions:
   contents: read
@@ -40,9 +41,12 @@ jobs:
             "بوت الاستثمار/tools/reconstruct_independent_ict_events.py" \
             "بوت الاستثمار/tools/compare_engine_independent_case_replay.py" \
             "بوت الاستثمار/tools/render_independent_ict_case_overlays.py" \
+            "بوت الاستثمار/tools/audit_existing_perception_engine_causality.py" \
             "بوت الاستثمار/tests/test_independent_ict_events.py"
       - name: Test independent causal replay invariants
         run: python -m unittest discover -s "بوت الاستثمار/tests" -p "test_independent_ict_events.py" -v
+      - name: Audit legacy perception engine against future mutation
+        run: python "بوت الاستثمار/tools/audit_existing_perception_engine_causality.py"
       - name: Reconstruct independent OHLC events
         run: python "بوت الاستثمار/tools/reconstruct_independent_ict_events.py"
       - name: Capture exact engine setup contexts and tradebook
