@@ -55,7 +55,7 @@ jobs:
           print("# HALAL Spot — Full-history data-pipeline differential")
           print()
           print(f"- Period: {p['start']} to {p['end_exclusive']} (exclusive)")
-          print(f"- Initial cash: $${p['initial_cash']:.2f}")
+          print(f"- Initial cash: ${p['initial_cash']:.2f}")
           print()
           for mode in ("legacy", "strict"):
               m = p[mode]
