@@ -131,3 +131,43 @@ The first chart-pack generator included the 5m candle whose timestamp equalled t
 The generator was corrected to exclude every source 5m candle that was not fully closed by the entry timestamp, and to exclude any resampled 4H/1H/15m/5m candle whose full interval was not complete by that cutoff. The manifest records the exclusive cutoff and explicitly states that the entry-timestamp candle is not included. The corrected workflow rerun is the only chart pack to use for a decision-time visual audit.
 
 Source-level implementation findings are documented separately in `docs/HALAL_SPOT_ENGINE_SEMANTICS_AUDIT.md`. In particular, the current code marks a swing as structural on FVG creation, and its BOS qualification can accept a pre-existing FVG; these semantics must be resolved by independent OHLC replay before any engine tuning.
+
+
+## Strict-cutoff visual re-review — completed manually
+
+All 13 corrected `blind_pre/*_blind.png` charts in artifact 16422330275 were inspected individually at 4H, 1H, 15m and 5m. The notes below supersede the earlier provisional visual descriptions above. These are chart-context judgements only; they do **not** certify a specific ICT sweep, MSS, FVG, OB or Unicorn event. Those labels require the independent timestamped event ledger and exact reference levels.
+
+| Case | Strict-cutoff chart read | Entry-time interpretation |
+|---|---|---|
+| B01 ETH | 4H is a broad recovery/range, but 1H has just sold off sharply from the 1830 area toward 1780. 15m and 5m show a strong sell leg into the decision area with only a weak pause/rebound. | No demonstrated execution-TF bullish shift at the cutoff. The later WIN does not make this a valid decision-time confirmation. |
+| B02 BTC | 4H remains broadly constructive after a multi-week advance. 1H is pulling back from the 28.8–29k region; 15m and 5m show persistent lower delivery into the 27.8k area. | Higher-TF context is not enough; no clear local bullish reclaim before entry. |
+| B03 BNB | 4H is range-bound after a sharp repricing down. 1H contains an earlier deep lower-wick flush and recovery, but that response occurred well before entry; near the cutoff price is rotating around 313–315. 15m/5m are choppy, with no clean fresh expansion through a meaningful local high. | Earlier reversal response is visible, but the entry is late/unclear and lacks a fresh execution trigger. |
+| B04 AVAX | 4H is in a persistent decline from above 21 toward 16. 1H, 15m and 5m all show lower highs/lower lows or continued downside drift into the cutoff. | No bullish structure change; NO TRADE on the visible evidence. |
+| B05 SOL | 4H remains in a larger decline, but 1H has recovered strongly from the 16 area toward 20 and is retracing. 15m/5m are already fading from the rebound and have not shown a convincing fresh bullish break at the cutoff. | Plausible higher-TF reversal/pullback thesis, but entry timing is weak; a fresh local reclaim was still needed. |
+| B06 ETH | 4H and 1H are bearish, with successive lower repricing from the 2100 region toward 1820. 15m/5m show a small base/bounce near lows, not a confirmed change in delivery. | Countertrend bounce only; no confirmed bullish structure. |
+| B07 LINK | Downside structure dominates 4H, 1H, 15m and 5m. The 5m chart has a small reaction near the lows, but it does not reclaim a meaningful prior high. | NO TRADE; a low raid or small bounce alone is insufficient. |
+| B08 ADA | 4H has recovered from roughly 0.30 toward 0.365 and is retracing. 1H had a strong bullish repricing leg, then a pullback. 15m/5m show a substantial decline followed by a compact base and mild recovery around 0.343. | Better higher-TF context than the losing downtrend cases, but the execution signal is still only a base/reaction, not a clearly proven bullish MSS. |
+| B09 AVAX | 4H shows a major recovery from about 14 toward 17.8 followed by a pullback. 1H is also correcting; 15m is mostly sideways near 15.5 and 5m rolls over into the cutoff. | A valid larger reversal thesis is possible, but the entry is made during local weakness, not after a fresh confirmed execution shift. |
+| B10 ETH | 4H is still below its prior high and has been weak. 1H/15m show a violent sell-side repricing toward 1800 followed by a strong rebound toward 1860; 5m shows the flush and recovery, then consolidation. | The clearest short-term reversal-response narrative in this set, but it remains counter to weak 4H context; exact sweep/reclaim/MSS sequence must be verified from the event ledger. |
+| B11 BNB | 4H is mixed/ranging after a major rally and retracement. 1H shows an earlier abrupt breakdown and recovery, but 15m/5m are fading again toward the 312 area near entry. | No fresh bullish shift at the cutoff; the older recovery is not sufficient evidence for a new long. |
+| B12 AVAX | 4H has rolled over from above 21; 1H shows a strong breakdown and continued lower highs. 15m/5m show the breakdown followed by low-level sideways consolidation, not a bullish reclaim. | NO TRADE; consolidation at lows is not itself reversal confirmation. |
+| B13 XRP | 4H is a broad range. 1H/15m/5m show a sharp selloff toward 0.47 followed by a recovery toward 0.50 and sideways stabilization. | Credible short-term response from the lows; still need to prove which liquidity level was taken and whether the post-raid close actually broke a confirmed opposing swing before entry. |
+
+### Raw-data integrity finding from the first replay
+
+The first replay (Run 48581603397; artifact 16422397554) completed, but its event-count output is **superseded** by a methodological correction described below. It exposed a shared 80-minute 5m data gap in the 18-day lookback windows for B01 ETH, B02 BTC, B03 BNB and B11 BNB: 16 missing timestamps from 2023-03-24 12:40 through 13:55 UTC. The other nine cases had no missing 5m timestamps in their respective windows. The incomplete higher-timeframe bars are excluded rather than forward-filled. This gap predates all four affected entries, but it can alter swing and range context and must remain visible in any case-level verdict.
+
+The first event ledger emitted over one million sweep rows because it counted repeated crossings of the same pivot level as separate sweep/reclaim observations. Those counts are not accepted as independent market events and must not be used for conclusions.
+
+### Method correction and rerun
+
+The independent replay was corrected on the working branch to:
+- record the first liquidity-level breach separately from the first subsequent close back through the level;
+- preserve unreclaimed breaches as such instead of silently discarding them;
+- timestamp the reclaim and measure sweep-to-reclaim bars separately;
+- search for a candidate opposing-swing close break only after the reclaim;
+- retain only the first touch/reclaim episode for each confirmed pivot in this pass, avoiding repeated counting of one level as many events.
+
+Updated source: `بوت الاستثمار/tools/reconstruct_independent_ict_events.py`  
+Rerun workflow: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48583703412  
+The corrected run is pending at the time of this report update. No results from the corrected run are claimed here.
