@@ -49,8 +49,20 @@ def load_case(symbol, cutoff):
         parts.append(d.set_index("Datetime")[["Open","High","Low","Close","Volume"]])
     raw = pd.concat(parts).sort_index()
     if raw.index.has_duplicates:
-        raw = raw[~raw.index.duplicated(keep="first")]
-    raw = raw.loc[start:end]
+        raise ValueError(f"{symbol}: duplicate 5m source timestamps")
+    if not raw.index.is_monotonic_increasing:
+        raise ValueError(f"{symbol}: source timestamps are not monotonic")
+    if not (raw.index == raw.index.floor("5min")).all():
+        raise ValueError(f"{symbol}: source timestamps are not aligned to 5m opens")
+    bad = ((raw.High < raw[["Open","Close"]].max(axis=1)) |
+           (raw.Low > raw[["Open","Close"]].min(axis=1)) |
+           (raw.High < raw.Low) | (raw[["Open","High","Low","Close"]] <= 0).any(axis=1) |
+           (raw.Volume < 0))
+    if bad.any():
+        raise ValueError(f"{symbol}: {int(bad.sum())} invalid OHLCV rows")
+    raw = raw.loc[start:end].copy()
+    expected = pd.date_range(raw.index.min(), raw.index.max(), freq="5min", tz="UTC")
+    raw.attrs["missing_5m_timestamps"] = int(len(expected.difference(raw.index)))
     return raw
 
 def make_tf(raw, rule, expected):
@@ -197,7 +209,7 @@ def event_replay(case_id, symbol, frame, d, cutoff):
             "legacy_latest_high_pivot_time":None if legacy_high is None else str(end_times[legacy_high["pivot_i"]])})
     return events,gaps,{"case_id":case_id,"symbol":symbol,"frame":frame,"bars_before_cutoff":len(pre),
         "cutoff_exclusive":str(cutoff),"last_available_bar_end":str(pre.index[-1]),
-        "last_close":float(pre.Close.iloc[-1]),"range_sensitivity":summaries}
+        "last_close":float(pre.Close.iloc[-1]),"source_missing_5m_timestamps":int(d.attrs.get("missing_5m_timestamps",0)),"range_sensitivity":summaries}
 
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
