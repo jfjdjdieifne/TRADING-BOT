@@ -136,3 +136,21 @@ A replacement perception layer must pass:
 8. **No-trade output:** uncertainty or conflicting evidence is a valid result.
 
 **Bottom line:** reuse ideas, not the current scoring implementation. HALAL SPOT's new perception layer should be built as a causal evidence graph over raw OHLCV, with the legacy SMC package retained as a comparison model until it passes the same tests.
+
+
+## Adversarial future-mutation result — reproduced in CI
+
+The new audit script ran successfully in the forensic workflow. It kept the first 361 OHLC bars byte-identical and changed only the 239 bars strictly after the cutoff.
+
+- Workflow run: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48600939142
+- Artifact ID: `16431698141`
+- Artifact SHA256: `14e05036b108d7095107d5140ef0712b66ef936475bb12d37fc2b2275cac1e03`
+- Prefix-confirmed swings: 100
+- Same swings returned by the future-mutated full run after filtering to `confirm_idx <= cutoff`: 100
+- Swings with at least one changed field: **16/100**
+- Changed fields: `clean_air_bars` on 16, `mitigated` on 16, `structural_weight` on 5.
+- With the production default `max_swings=60`, the prefix returned 60 swings, while the full future-mutated run retained only 48 swings confirmed by the cutoff: **12 earlier confirmed swings disappeared** from the returned history.
+
+The prefix OHLC was verified unchanged. Therefore the differences are caused only by future information. `future_invariance_pass=false`.
+
+This is a reproducible causality failure, not a performance opinion. The legacy module must not be used as the new engine's authoritative swing/liquidity source until the full-state prefix-invariance defects and the output truncation are corrected.
