@@ -254,3 +254,29 @@ The tests cover: delayed pivot knowability, exclusion of incomplete higher-timef
 The first engine event-tape run (48584840284; artifact 16423988137) completed, but review of the artifact showed it did not yet carry the symbol identity on every box-state event, and its raid-to-box association could duplicate matches when multiple active boxes were hit on one candle. It is therefore **not accepted for case-level reconciliation**.
 
 The instrumentation was corrected to attach the symbol to each narrative canvas, capture structural-flag transitions, and pair each engine raid record one-to-one with the exact triggering active box UID (with an assertion that the counts match). The corrected run is queued at https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48585311395 and will be the first engine tape eligible for case-level joining if it completes successfully. No strategy code or trading rules were changed.
+
+
+## Engine event tape — first successful exact box-identity capture
+
+The read-only engine instrumentation completed successfully on Run 48585958378, using the unchanged strategy file and strict data pipeline.
+
+- Run: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48585958378
+- Artifact ID: `16425730593`
+- Artifact SHA256: `a44b08fb9f111da12a2beae859493f2648d7e904029f1535bbc88ad05a9eb527`
+- 103,345 event rows and 28,760 completed-bar state snapshots across eight symbols and the 1H/4H narrative canvases.
+
+### Findings from the actual engine internals
+
+1. **Structural promotion is not a BOS event.** The tape contains 2,274 `BOX_SEMANTIC_CHANGE` events, all on BLUE boxes. Each is a transition from `structural=False` at box creation to `structural=True` later. Median delay from box creation to promotion is one timeframe bar (1 hour for 1H boxes; one 4-hour bar for 4H boxes). This is consistent with the source path that promotes a Blue box when the associated bullish FVG/green-zone geometry is drawn; the promotion itself does not prove a Red-box resistance break. The earlier source-code semantic finding is therefore observable in the running engine, not merely a dead-code concern.
+
+2. **A single box can generate many raid records.** In the tape, 1H has 26,585 raid rows across 12,708 unique (symbol, box UID, direction) combinations; 6,581 combinations repeat, accounting for 20,458 rows, with one box/direction repeated up to 20 times. 4H has 7,233 raid rows across 3,407 combinations; 1,791 repeat, accounting for 5,617 rows, with a maximum of 13. These are repeated interactions with the same box boundary, not necessarily distinct liquidity pools or independent raids. The boolean narrative state is therefore a persistent latest-event state, not a count of fresh, independently validated swing-liquidity events.
+
+3. **The tape preserves exact box identity and geometry.** Every raid row is linked to the active box UID, its creation time, top/bottom and the bar's sweep extreme/reclaim close. This allows us to distinguish repeated taps of one internal box from a new box or a new raw swing pivot.
+
+### Critical matching caveat and next correction
+
+The per-bar state tape is not itself the trade's setup-time snapshot. The engine records `setup_narrative = self._narrative(entry, stop, risk)` when a setup is drawn, before the resting order necessarily fills. A later fill can therefore occur after the narrative canvas has changed. Joining a generic per-bar snapshot to the fill timestamp can produce apparent mismatches and is not an acceptable exact parity test.
+
+A follow-up instrumentation patch now hooks the engine's actual `ICTBoxEngine._narrative` call and writes the exact returned narrative fields, the engine's setup timestamp, execution timeframe, entry/stop geometry, and latest 1H/4H raid/break state to `engine_setup_contexts.csv`. This is still read-only and does not change the strategy. Run: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48595723217. It must complete and its rows must be joined to the actual fills by symbol, execution timeframe and setup/entry lineage before any case-level mismatch is declared.
+
+The original strategy and V60 remain unchanged. The current evidence supports a semantic audit of the engine's internal state; it does not yet justify a profitability claim or a strategy-rule change.
