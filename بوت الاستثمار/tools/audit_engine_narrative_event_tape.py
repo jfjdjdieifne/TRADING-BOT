@@ -88,28 +88,28 @@ def main():
                         "structural":bool(getattr(box,"structural",False)),
                     })
         # Record the precise box(es) whose active boundary generated each raid.
-        for ev in self.raids_dn[raid_dn_n:]:
-            matches = [b for b in self.blues if b.state=="ACTIVE" and l < b.y_bottom and c > b.y_bottom]
-            for box in matches:
-                events.append({
-                    "event":"ENGINE_SSL_BOX_RAID", "symbol":getattr(self,"audit_symbol","UNKNOWN"), "tf":self.tf,
-                    "event_time":str(ev.get("time",time)), "bar_index":ev.get("idx"),
-                    "box_type":"BLUE", "box_uid":box.uid, "box_start_idx":box.start_idx,
-                    "box_creation_time":str(box.time), "box_bottom":box.y_bottom,
-                    "box_top":box.y_top, "sweep_extreme":float(l),
-                    "reclaim_close":float(c), "bars_from_box_creation":idx-box.start_idx,
-                })
-        for ev in self.raids_up[raid_up_n:]:
-            matches = [b for b in self.reds if b.state=="ACTIVE" and h > b.y_top and c < b.y_top]
-            for box in matches:
-                events.append({
-                    "event":"ENGINE_BSL_BOX_RAID", "symbol":getattr(self,"audit_symbol","UNKNOWN"), "tf":self.tf,
-                    "event_time":str(ev.get("time",time)), "bar_index":ev.get("idx"),
-                    "box_type":"RED", "box_uid":box.uid, "box_start_idx":box.start_idx,
-                    "box_creation_time":str(box.time), "box_bottom":box.y_bottom,
-                    "box_top":box.y_top, "sweep_extreme":float(h),
-                    "reclaim_close":float(c), "bars_from_box_creation":idx-box.start_idx,
-                })
+        dn_new = self.raids_dn[raid_dn_n:]
+        dn_boxes = [b for b in self.blues if b.state=="ACTIVE" and l < b.y_bottom and c > b.y_bottom]
+        for ev, box in zip(dn_new, dn_boxes):
+            events.append({
+                "event":"ENGINE_SSL_BOX_RAID", "symbol":getattr(self,"audit_symbol","UNKNOWN"), "tf":self.tf,
+                "event_time":str(ev.get("time",time)), "bar_index":ev.get("idx"),
+                "box_type":"BLUE", "box_uid":box.uid, "box_start_idx":box.start_idx,
+                "box_creation_time":str(box.time), "box_bottom":box.y_bottom,
+                "box_top":box.y_top, "sweep_extreme":float(l),
+                "reclaim_close":float(c), "bars_from_box_creation":idx-box.start_idx,
+            })
+        up_new = self.raids_up[raid_up_n:]
+        up_boxes = [b for b in self.reds if b.state=="ACTIVE" and h > b.y_top and c < b.y_top]
+        for ev, box in zip(up_new, up_boxes):
+            events.append({
+                "event":"ENGINE_BSL_BOX_RAID", "symbol":getattr(self,"audit_symbol","UNKNOWN"), "tf":self.tf,
+                "event_time":str(ev.get("time",time)), "bar_index":ev.get("idx"),
+                "box_type":"RED", "box_uid":box.uid, "box_start_idx":box.start_idx,
+                "box_creation_time":str(box.time), "box_bottom":box.y_bottom,
+                "box_top":box.y_top, "sweep_extreme":float(h),
+                "reclaim_close":float(c), "bars_from_box_creation":idx-box.start_idx,
+            })
         # Narrative state is captured on every completed 1H/4H candle.
         snapshots.append({
             "symbol":getattr(self,"audit_symbol","UNKNOWN"), "tf":self.tf, "bar_index":idx, "bar_time":str(time),
