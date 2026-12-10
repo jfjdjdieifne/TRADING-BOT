@@ -75,7 +75,7 @@ def make_chart(case, frame, dest, phase, cutoff=None):
     ):
         d = candles(frame, rule)
         if phase == "blind" and cutoff is not None:
-            d = d.loc[(d.index + pd.Timedelta(rule)) <= cutoff]
+            d = d.loc[(d.index + pd.Timedelta(rule)) < cutoff]
         draw_panel(ax, d, f"{label} — {symbol}", n)
         ax.axhline(entry, linestyle="--", linewidth=0.9)
         ax.axhline(stop, linestyle=":", linewidth=0.8)
@@ -103,7 +103,7 @@ def main():
         window = df.loc[start:end].copy()
         # Conservative causal cutoff: exclude the bar stamped at entry and any
         # source 5m candle not fully closed by the decision timestamp.
-        pre = window.loc[(window.index + pd.Timedelta(minutes=5)) <= et].copy()
+        pre = window.loc[(window.index + pd.Timedelta(minutes=5)) < et].copy()
         window.to_csv(RAW / f"{cid}_{sym}_5m.csv")
         make_chart((cid,sym,entry_s,exit_s,entry,stop), pre, PRE / f"{cid}_blind.png", "blind", cutoff=et)
         make_chart((cid,sym,entry_s,exit_s,entry,stop), window, POST / f"{cid}_outcome.png", "outcome")
