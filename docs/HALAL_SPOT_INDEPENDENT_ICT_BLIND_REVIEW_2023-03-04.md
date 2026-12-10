@@ -386,3 +386,27 @@ The case-level output is `spot-forensic-reconciliation/case_reconciliation.csv`;
 The combined pass confirms that the geometric FVG calculation is sound in the sampled windows, while the higher-level semantic problems remain: a single box can produce repeated raid records; Blue structural promotion is not itself proof of a structure break; and green OB-candidate zones are coupled to bullish FVG creation rather than independently validated as the last opposing candle of a BOS-causing displacement leg.
 
 The follow-up combined workflow adds 13 setup-time chart overlays with independent candidate pivot, sweep/reclaim, MSS-like close-break and geometric FVG annotations. Those marks remain explicitly provisional and are not used to modify the strategy.
+
+
+## Raid-state semantics confirmed directly in the running source
+
+A focused re-read of `ChartCanvas._read_narrative` confirms the repeated-event mechanism:
+
+- On every completed bar, the engine loops over every still-ACTIVE Red box and appends a BSL raid record whenever `high > red.y_top` and `close < red.y_top`.
+- It similarly loops over every still-ACTIVE Blue box and appends an SSL raid record whenever `low < blue.y_bottom` and `close > blue.y_bottom`.
+- The stored production event is only `{idx, time}`; it does not preserve the triggering box UID, price boundary, or a distinct pool/episode identifier.
+- `raid_low_reclaimed()` returns true whenever the latest SSL raid index is later than `last_red_break_idx` (or no Red break exists). It has no elapsed-time freshness, no per-box lifecycle, and no requirement that a new structural event has formed after the prior raid.
+- `raid_high_failed()` uses the analogous comparison against the last Blue chop.
+
+This explains the live-tape repetition counts. Repeated touches of one active boundary are being appended as new raid observations, and the latest interaction can keep the narrative flag true. That is not equivalent to a newly identified, independent liquidity pool being swept and reclaimed.
+
+### Correct design direction — preserve observations, separate event identity
+
+Do not simply suppress repeated bars or impose an arbitrary N-bar timeout. Keep the raw interactions, but model distinct layers:
+
+1. **Pool identity:** stable box/pivot ID, price level, timeframe, creation and invalidation.
+2. **Interaction:** each wick-through and close-back event, with its own timestamp and extreme.
+3. **Episode state:** whether the pool is untouched, breached, reclaimed, retested, invalidated or consumed; repeated touches remain attached to the same pool/episode unless a causal re-arming event occurs.
+4. **Narrative freshness:** a prior raid must not be treated as fresh merely because the same active boundary was touched again. Freshness should be tied to a new confirmed structural sequence and the pool's lifecycle, not an arbitrary bar count.
+
+This preserves potentially useful repeated tests while preventing a stale internal box from masquerading as fresh external sell-side liquidity.
