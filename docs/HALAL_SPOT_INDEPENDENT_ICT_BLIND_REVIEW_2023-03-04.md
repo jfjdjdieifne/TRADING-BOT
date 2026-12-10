@@ -367,3 +367,22 @@ Run 48598048774 completed successfully:
 Cross-checking its 1,323 setup contexts against the 13 blind trade records using symbol, execution timeframe, exact entry/stop and `setup_completion_idx` produced **13/13 exact unique matches**. This resolves the three apparent index discrepancies from the earlier instrumentation: those were execution-canvas current-bar indices, not the Setup gate index. The setup timestamps and narrative fields were correct; the index field was the part that needed correction.
 
 A combined same-run workflow is now in progress so the raw-OHLC replay, engine tape, setup contexts and actual engine tradebook are generated from one identical checkout/run before the comparator emits the final reconciliation. This removes any remaining cross-run ambiguity.
+
+
+## Same-run reconciliation — first end-to-end pass succeeded
+
+The new combined workflow generated the independent raw-OHLC ledger, the live engine event tape, exact setup-time snapshots, and the engine's own tradebook from one checkout and one execution. The comparator completed with no unmatched blind cases.
+
+- Workflow: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48598445134
+- Artifact ID: `16429004033`
+- Artifact SHA256: `084006da8c716efad253db96447a069d16b7f196a4643fa7c42f4daada7a7503`
+- Same-run setup joins: 13 exact `Setup.gate_idx` matches; 0 fallback matches; 0 unmatched.
+- Geometric FVG parity: 1,040/1,040 independent 1H/4H bullish and bearish FVGs exactly match engine boxes by symbol, formation timestamp and both price boundaries.
+- Live engine semantics: 2,274 Blue structural promotions; all recorded as Blue-box semantic transitions to `structural=True`.
+- Repeated raid records: 1H 26,585 rows, with 6,581 box/direction groups repeated (up to 20 repeats); 4H 7,233 rows, with 1,791 groups repeated (up to 13 repeats).
+
+The case-level output is `spot-forensic-reconciliation/case_reconciliation.csv`; the aggregate is `spot-forensic-reconciliation/summary.json`. The engine and independent raw data are both retained in the same artifact for auditability.
+
+The combined pass confirms that the geometric FVG calculation is sound in the sampled windows, while the higher-level semantic problems remain: a single box can produce repeated raid records; Blue structural promotion is not itself proof of a structure break; and green OB-candidate zones are coupled to bullish FVG creation rather than independently validated as the last opposing candle of a BOS-causing displacement leg.
+
+The follow-up combined workflow adds 13 setup-time chart overlays with independent candidate pivot, sweep/reclaim, MSS-like close-break and geometric FVG annotations. Those marks remain explicitly provisional and are not used to modify the strategy.
