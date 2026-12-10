@@ -1,0 +1,39 @@
+name: halal-spot-independent-chart-audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "arena/32ffea77-trading-bot"
+    paths:
+      - ".github/workflows/halal_spot_independent_chart_audit.yml"
+      - "بوت الاستثمار/tools/build_independent_chart_audit.py"
+permissions:
+  contents: read
+concurrency:
+  group: halal-spot-independent-chart-audit
+  cancel-in-progress: false
+jobs:
+  chart-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install chart dependencies
+        run: python -m pip install pandas matplotlib
+      - name: Verify raw market data and build blinded charts
+        run: |
+          python -m py_compile "بوت الاستثمار/tools/build_independent_chart_audit.py"
+          python "بوت الاستثمار/tools/build_independent_chart_audit.py"
+      - name: Upload independent chart pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: halal-spot-independent-chart-audit
+          path: spot-independent-chart-audit/
+          if-no-files-found: error
+          retention-days: 90
