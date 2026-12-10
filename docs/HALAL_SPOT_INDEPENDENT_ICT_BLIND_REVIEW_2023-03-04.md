@@ -429,3 +429,22 @@ All marks are explicitly labeled as candidates; this is a forensic visualization
 - 13 annotated four-timeframe PNGs plus a per-case event CSV and manifest.
 
 The visual overlays make an important distinction visible: a nearby FVG or a candidate MSS line does not automatically mean the long thesis is intact. Setup-to-fill delay ranges from 5 minutes to 5 hours in this subset, so the market can materially change after the engine draws the setup. That resting-order interval must be audited separately from the setup-time narrative.
+
+
+### Engine flow and independent liquidity-level reconciliation
+
+The same-run tape now exports the exact Red-box and Blue-box state transitions that feed `ChartCanvas.flow()`:
+
+- `RED → BROKEN` updates the engine's custom bullish break index.
+- `BLUE → DEAD` updates the engine's custom bearish chop index.
+- The latest of those two transition indices determines the engine's `BULL/BEAR` flow label.
+
+The 13 setup snapshots are internally consistent with this custom state machine. This is a positive implementation finding: the flow label is not random or detached from its recorded box transitions. But these are **custom box-state transitions**, not independently validated classic BOS/CHoCH.
+
+The exact engine raid-box geometry also demonstrates why `raid_low_1h` must not be read as a classic SSL flag:
+
+- In 7/13 setups, the last engine SSL raid timestamp mapped to multiple active Blue box UIDs (between 2 and 13 boxes on the same timestamp).
+- Comparing every mapped box range with the latest independent 1H wick-pivot SSL levels from K=2/3/5, 6/13 cases had **no** independent pivot level inside any of the engine boxes; 7/13 had at least one overlap.
+- Examples of non-overlap include B01, B02, B03, B04, B06, B12 and B13. Examples with at least one overlap include B05, B07, B08, B09, B10 and B11.
+
+This is not automatically a defect: an internal imbalance box can be a legitimate reference object of its own. The defect is semantic ambiguity if the resulting boolean is interpreted as a fresh external swing-liquidity raid. The perception layer must preserve the reference-object type and box UID, rather than flattening all of these into a generic `raid_low` label.
