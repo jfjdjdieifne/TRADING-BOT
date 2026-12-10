@@ -247,3 +247,10 @@ The replay workflow now runs four unit tests before the full OHLC replay. Run `4
 - The artifact includes stable pivot IDs and opposing-swing lineage, with the same 109,350 structure rows and 18,642 FVG rows.
 
 The tests cover: delayed pivot knowability, exclusion of incomplete higher-timeframe bins, separate sweep/reclaim timestamps, and strict pre-entry cutoff. This validates those code invariants; it does not validate every candidate ICT interpretation or certify profitability.
+
+
+### Engine event-tape instrumentation correction
+
+The first engine event-tape run (48584840284; artifact 16423988137) completed, but review of the artifact showed it did not yet carry the symbol identity on every box-state event, and its raid-to-box association could duplicate matches when multiple active boxes were hit on one candle. It is therefore **not accepted for case-level reconciliation**.
+
+The instrumentation was corrected to attach the symbol to each narrative canvas, capture structural-flag transitions, and pair each engine raid record one-to-one with the exact triggering active box UID (with an assertion that the counts match). The corrected run is queued at https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48585311395 and will be the first engine tape eligible for case-level joining if it completes successfully. No strategy code or trading rules were changed.
