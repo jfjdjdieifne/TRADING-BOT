@@ -182,18 +182,22 @@ def main():
     Canvas.on_bar = instrumented
     Engine._narrative = instrumented_narrative
     Engine._seek_setup = instrumented_seek_setup
+    run = None
     try:
         os.environ["HALAL_SPOT_STRICT_DATA_PIPELINE"] = "1"
         os.environ.pop("HALAL_SPOT_EXCLUDE_ZERO_VOLUME_FLAT", None)
         end_inclusive=(pd.Timestamp(END)-pd.Timedelta(seconds=1)).strftime("%Y-%m-%d %H:%M:%S")
-        strategy.run_backtest(DATA_DIR, START, end_inclusive,
-                               warmup_days=WARMUP_DAYS, tag="narrative-event-tape")
+        run = strategy.run_backtest(DATA_DIR, START, end_inclusive,
+                                    warmup_days=WARMUP_DAYS, tag="narrative-event-tape")
     finally:
         Canvas.on_bar = original
         Canvas.__init__ = original_init
         Engine._narrative = original_narrative
         Engine._seek_setup = original_seek_setup
         os.environ.pop("HALAL_SPOT_STRICT_DATA_PIPELINE", None)
+    if run is None:
+        raise RuntimeError("run_backtest returned no run object")
+    pd.DataFrame(run.get("trades", [])).to_csv(OUT/"engine_trades.csv", index=False)
     for name, rows in (("engine_narrative_events.csv",events),
                        ("engine_narrative_state.csv",snapshots),
                        ("engine_setup_contexts.csv",entry_contexts)):
@@ -210,6 +214,7 @@ def main():
         "period_start":START,"period_end_exclusive":END,"warmup_days":WARMUP_DAYS,
         "event_rows":len(events),"state_rows":len(snapshots),
         "setup_context_rows":len(entry_contexts),
+        "trade_rows":len(run.get("trades", [])),
         "event_counts":{k:sum(1 for e in events if e["event"]==k)
                         for k in sorted({e["event"] for e in events})},
         "guardrails":[
