@@ -24,7 +24,7 @@ jobs:
       - name: Checkout exact working branch
         uses: actions/checkout@v4
         with:
-          ref: arena/32ffea77-trading-bot
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Set up Python
