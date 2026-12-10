@@ -214,14 +214,17 @@ class EvidenceGraph:
 
     def validate_pool_interactions(self) -> None:
         """Require each interaction ID to be unique within its stable pool."""
-        seen: set[tuple[str, str]] = set()
+        seen: dict[str, str] = {}
         for event in self._events.values():
             if event.interaction_id is None:
                 continue
-            key = (event.pool_id or "", event.interaction_id)
-            if key in seen:
-                raise ValueError(f"duplicate pool interaction: {key}")
-            seen.add(key)
+            pool_id = event.pool_id or ""
+            prior_pool = seen.get(event.interaction_id)
+            if prior_pool is not None and prior_pool != pool_id:
+                raise ValueError(
+                    f"interaction_id {event.interaction_id} is assigned to multiple pools"
+                )
+            seen[event.interaction_id] = pool_id
 
     def validate_no_future_relations(self) -> None:
         for relation in self._relations.values():
