@@ -154,7 +154,7 @@ def event_replay(case_id, symbol, frame, d, cutoff):
                     "candidate_mss_level":None if mss is None else mss["level"],
                     "bars_sweep_to_candidate_break":None if mss is None else mss["bars_after_sweep"],
                     "candidate_displacement_body_atr":None if mss is None or not np.isfinite(atr[mss["index"]]) or atr[mss["index"]] <= 0 else abs(float(pre.Close.iloc[mss["index"]])-float(pre.Open.iloc[mss["index"]]))/float(atr[mss["index"]]),
-                    "candidate_displacement_range_atr":None if mss is None or not np.isfinite(atr[mss["index"]]) or atr[mss["index"]] <= 0 else (float(pre.High.iloc[mss["index"]])-float(pre.Low"].iloc[mss["index"]))/float(atr[mss["index"]]),
+                    "candidate_displacement_range_atr":None if mss is None or not np.isfinite(atr[mss["index"]]) or atr[mss["index"]] <= 0 else (float(pre.High.iloc[mss["index"]])-float(pre.Low.iloc[mss["index"]))/float(atr[mss["index"]]),
                     "candidate_origin_candle_time":None if origin_time is None else str(origin_time),
                     "candidate_origin_zone_low":None if origin is None else float(origin.Low if direction=="BULLISH" else min(origin.Open,origin.Close)),
                     "candidate_origin_zone_high":None if origin is None else float(max(origin.Open,origin.Close) if direction=="BULLISH" else origin.High)})
