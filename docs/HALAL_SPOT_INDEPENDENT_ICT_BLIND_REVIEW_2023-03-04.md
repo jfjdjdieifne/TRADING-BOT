@@ -171,3 +171,41 @@ The independent replay was corrected on the working branch to:
 Updated source: `بوت الاستثمار/tools/reconstruct_independent_ict_events.py`  
 Rerun workflow: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48583703412  
 The corrected run is pending at the time of this report update. No results from the corrected run are claimed here.
+
+
+## First engine-vs-independent event comparison
+
+The corrected replay completed successfully on commit `e0fdbfa565b8cfafb36031196a52483f1cd13e54` (Run 48583266532; artifact 16422497559; SHA256 `a3999e65b5784cab686fa4ba58e37f11ef96e29dbb699bc8b9fd60382b8a761c`). It produced 109,350 structure-ledger rows, down from 1,027,480 in the superseded pass. The first-touch event counts are still candidate observations, not a count of tradable setups: each pivot span is intentionally kept as a sensitivity variant, and every candidate requires later semantic review.
+
+The table compares the engine's entry-time `nar_raid_low_1h` boolean with the latest independent 1H sell-side level breach in the pre-entry window. It also records whether the latest independent 5m sell-side event had a post-reclaim candidate close-break of the latest previously confirmed opposing swing before entry. This is a diagnostic comparison, not a claim that the candidate break is a fully validated ICT MSS.
+
+| Case | Engine 1H low-raid | Latest independent 1H SSL event before entry | Latest 1H reclaim? | 5m post-reclaim candidate opposing close-break before entry? |
+|---|---:|---|---:|---:|
+| B01 | yes | 21:00, 1788.64 | no | no |
+| B02 | yes | 17:00, 28090.06 | yes | no |
+| B03 | yes | Apr 5 15:00, 313.90 | yes, Apr 5 22:00 | no |
+| B04 | yes | 11:00, 16.28 | no | no |
+| B05 | yes | 13:00, 18.90 | yes | yes, 13:20 |
+| B06 | no | 09:00, 1806.00 | yes | no |
+| B07 | yes | 23:00, 6.563 | yes, 00:00 | no |
+| B08 | yes | Mar 14 22:00, 0.3374 | yes | yes, 01:25 |
+| B09 | no | 02:00, 15.33 | yes | no |
+| B10 | yes | 21:00, 1801.66 | yes | no |
+| B11 | yes | 01:00, 311.70 | yes | no |
+| B12 | yes | Apr 20 17:00, 18.55 | no | no |
+| B13 | no | 09:00, 0.5158 | no | no |
+
+Times are UTC; each timestamp is on the case's entry date unless a prior date is explicitly shown. The independent event is the last timestamped SSL breach for the chosen pivot sensitivity ledger in that timeframe; its reference level is included to make the comparison auditable.
+
+### What this comparison establishes — and what it does not
+
+- The engine's 1H low-raid flag is present in 10/13 cases, but its meaning is not equivalent to a fresh, reclaimed, execution-ready sell-side raid. B01 and B04 show the latest 1H SSL breach still unreclaimed at the cutoff; B12 is also unreclaimed. Several other cases have a reclaimed level but no subsequent candidate opposing-swing close-break on 1H.
+- The flag is not a standalone confirmation: it is also present in the four engine LOSS/BE cases B02, B04, B08 and B12. Conversely, B06 and B09 have no engine low-raid flag while the independent ledger records earlier SSL breaches/reclaims.
+- The 5m candidate close-break appears before entry in B05 and B08, despite different outcomes (WIN and LOSS). Thus even a plausible lower-timeframe shift is not sufficient by itself; location, higher-timeframe context, quality of the broken swing, stop placement and follow-through still matter.
+- B13 is particularly instructive: the 15m/5m ledger detects a late SSL breach and same-bar reclaim around 17:15, but no candidate close-break through the selected opposing swing before the 17:30 entry. The visual recovery is real as a price response, but the stronger claim “confirmed 1H/15m MSS” is not supported by this pass.
+- The event engine deliberately uses a simple latest-confirmed wick-pivot reference. It does not yet classify external versus internal liquidity, equal-high/low pools, dealing-range relevance, displacement quality, or a coherent multi-timeframe protected swing. The word “candidate” is therefore essential.
+
+Corrected event ledger artifact: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48583266532  
+Corrected source: `بوت الاستثمار/tools/reconstruct_independent_ict_events.py`
+
+The next validation layer must retain the exact reference pivot ID/time, test alternative pivot sensitivity without selecting the best-performing variant, and distinguish a first breach, reclaim, close-break, and subsequent displacement/mitigation as separate causal events. Only then should these records be reconciled with the engine's raw box/sweep/BOS/FVG/Unicorn timestamps.
