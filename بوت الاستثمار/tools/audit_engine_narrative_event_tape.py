@@ -81,7 +81,7 @@ def main():
                 elif old[1] != box.state or old[2] != bool(getattr(box,"structural",False)):
                     events.append({
                         "event":"BOX_STATE_CHANGE" if old[1] != box.state else "BOX_SEMANTIC_CHANGE",
-                        "tf":self.tf, "event_time":str(time),
+                        "symbol":getattr(self,"audit_symbol","UNKNOWN"), "tf":self.tf, "event_time":str(time),
                         "box_type":label, "box_uid":box.uid, "box_start_idx":box.start_idx,
                         "box_creation_time":str(box.time), "box_bottom":box.y_bottom,
                         "box_top":box.y_top, "prior_state":old[1], "box_state":box.state,
