@@ -50,6 +50,28 @@ class RangeInterpretationTests(unittest.TestCase):
         self.assertIsNone(x.wyckoff_like_candidate)
         self.assertFalse(x.requires_follow_through)
 
+    def test_range_requires_explicit_anchor_pairing_evidence(self):
+        with self.assertRaises(ValueError):
+            CoherentRange(
+                range_id="R2",symbol="ETHUSDT",timeframe="1H",
+                low_pivot_id="L2",high_pivot_id="H2",
+                low_pivot_known_at=ts(1),high_pivot_known_at=ts(2),
+                range_low=90,range_high=110,pairing_method="",
+                pairing_evidence_ids=(),formed_at=ts(2),known_at=ts(2),
+            )
+
+    def test_range_cannot_form_before_both_anchors_are_known(self):
+        with self.assertRaises(ValueError):
+            CoherentRange(
+                range_id="R3",symbol="ETHUSDT",timeframe="1H",
+                low_pivot_id="L3",high_pivot_id="H3",
+                low_pivot_known_at=ts(1),high_pivot_known_at=ts(3),
+                range_low=90,range_high=110,
+                pairing_method="EXPLICIT_SWING_RANGE_PAIR",
+                pairing_evidence_ids=("L3","H3"),
+                formed_at=ts(2),known_at=ts(3),
+            )
+
     def test_range_must_be_known_before_interaction(self):
         with self.assertRaises(ValueError):
             observe_range_interaction(range_context(),ts(2),ts(3),95,100,88,96)
