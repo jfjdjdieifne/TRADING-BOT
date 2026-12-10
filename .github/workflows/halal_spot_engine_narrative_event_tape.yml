@@ -1,0 +1,41 @@
+name: halal-spot-engine-narrative-event-tape
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "arena/32ffea77-trading-bot"
+    paths:
+      - ".github/workflows/halal_spot_engine_narrative_event_tape.yml"
+      - "بوت الاستثمار/tools/audit_engine_narrative_event_tape.py"
+permissions:
+  contents: read
+concurrency:
+  group: halal-spot-engine-narrative-event-tape
+  cancel-in-progress: false
+jobs:
+  capture-engine-events:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Trading Intelligence package
+        working-directory: project/trading_project
+        run: python -m pip install -e ".[dev]"
+      - name: Compile read-only instrumentation
+        run: |
+          python -m py_compile "بوت الاستثمار/strategy_v36_ict_champion.py" "بوت الاستثمار/tools/audit_engine_narrative_event_tape.py"
+      - name: Capture exact 1H and 4H engine narrative events
+        run: python "بوت الاستثمار/tools/audit_engine_narrative_event_tape.py"
+      - name: Upload engine event tape
+        uses: actions/upload-artifact@v4
+        with:
+          name: halal-spot-engine-narrative-event-tape
+          path: spot-engine-narrative-event-tape/
+          if-no-files-found: error
+          retention-days: 90
