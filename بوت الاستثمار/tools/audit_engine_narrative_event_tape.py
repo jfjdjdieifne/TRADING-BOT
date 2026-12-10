@@ -32,7 +32,6 @@ def main():
     original_init = Canvas.__init__
     Engine = strategy.ICTBoxEngine
     original_narrative = Engine._narrative
-    original_engine_on_bar = Engine.on_bar
     symbols = strategy.discover_symbols(DATA_DIR)
     if getattr(strategy, "V54_MODE", None) == "b6_seat":
         priority = ["AVAXUSDT", "ADAUSDT", "XRPUSDT", "ETHUSDT", "LINKUSDT",
@@ -63,13 +62,13 @@ def main():
             narrative_canvas_no += 1
 
     def instrumented(self, o, h, l, c, v, idx, time=None):
+        last_canvas_time[self] = time
         if not self.narrative:
             return original(self, o, h, l, c, v, idx, time)
 
         prev_states = seen.setdefault(self, {})
         raid_dn_n, raid_up_n = len(self.raids_dn), len(self.raids_up)
         result = original(self, o, h, l, c, v, idx, time)
-        last_canvas_time[self] = time
 
         current = {}
         for label, attr in BOX_LISTS.items():
@@ -141,7 +140,7 @@ def main():
         n1, n4 = getattr(self, "nar1", None), getattr(self, "nar4", None)
         t1 = last_canvas_time.get(n1) if n1 is not None else None
         t4 = last_canvas_time.get(n4) if n4 is not None else None
-        exec_time = getattr(self, "audit_current_time", None)
+        exec_time = last_canvas_time.get(getattr(self, "exec_canvas", None))
         entry_contexts.append({
             "symbol": self.symbol, "exec_tf": self.exec_tf,
             "setup_time": str(exec_time),
@@ -164,14 +163,8 @@ def main():
         })
         return result
 
-    def instrumented_engine_on_bar(self, *args, **kwargs):
-        event_time = kwargs.get("time", args[6] if len(args) > 6 else None)
-        self.audit_current_time = event_time
-        return original_engine_on_bar(self, *args, **kwargs)
-
     Canvas.__init__ = instrumented_init
     Canvas.on_bar = instrumented
-    Engine.on_bar = instrumented_engine_on_bar
     Engine._narrative = instrumented_narrative
     try:
         os.environ["HALAL_SPOT_STRICT_DATA_PIPELINE"] = "1"
@@ -183,7 +176,6 @@ def main():
         Canvas.on_bar = original
         Canvas.__init__ = original_init
         Engine._narrative = original_narrative
-        Engine.on_bar = original_engine_on_bar
         os.environ.pop("HALAL_SPOT_STRICT_DATA_PIPELINE", None)
     for name, rows in (("engine_narrative_events.csv",events),
                        ("engine_narrative_state.csv",snapshots),
