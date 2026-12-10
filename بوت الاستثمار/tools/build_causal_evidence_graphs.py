@@ -117,7 +117,8 @@ def main():
                     side=direction,pool_id=pivot_id,interaction_id=interaction_id,
                     price_low=min(level,extreme),price_high=max(level,extreme),
                     reference_price=level,
-                    attributes={"pivot_family":r.family,"reclaim_confirmed":bool(r.reclaim_confirmed),
+                    attributes={"pivot_family":r.family,
+                                "reclaim_confirmed":bool(r.reclaim_confirmed) if pd.notna(r.reclaim_confirmed) else False,
                                 "sweep_extreme":extreme},
                 )
                 g.add_event(e);event_ids.add(sweep_id)
@@ -137,7 +138,7 @@ def main():
 
             reclaim_time=None if pd.isna(r.reclaim_time) else dt(r.reclaim_time)
             reclaim_id=None
-            if bool(r.reclaim_confirmed) and reclaim_time is not None and reclaim_time<=cut:
+            if pd.notna(r.reclaim_confirmed) and bool(r.reclaim_confirmed) and reclaim_time is not None and reclaim_time<=cut:
                 reclaim_id=f"{cid}:{interaction_id}:RECLAIM"
                 if reclaim_id not in event_ids:
                     close=float(r.reclaim_close)
