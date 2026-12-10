@@ -2,6 +2,9 @@
 
 ## Purpose and method
 
+> **Interpretation status:** The visual descriptions in this document are provisional. They were drafted from the earlier chart pack before the entry-time candle leakage was discovered. The corrected strict-cutoff chart pack is now available, but every visual judgement below must be re-read against those corrected images before it is promoted to a verified independent label. The raw trade outcomes and copied engine fields are separate data records; they do not validate the prose chart interpretations.
+
+
 This review treats the strategy's ICT labels as hypotheses, not ground truth. The visual read was made from Binance Spot OHLCV charts (4H, 1H, 15m, 5m) generated without strategy annotations. Entry and initial stop are shown; post-entry outcome charts and engine labels are kept separate.
 
 The 12-case blind-validation batch was sampled in a stratified way (4 WIN, 4 LOSS, 4 BE in the underlying selection). B01 and B05 repeat two cases from the earlier pilot, so they are excluded from the strictly unseen subset. Ten cases remain unseen in the blind pass: B02-B04 and B06-B12. A thirteenth case (the remaining SWIN) was added, completing chart coverage of every positive trade in the short window (4 WIN in the pilot, 2 additional WIN, 1 SWIN).
@@ -13,7 +16,7 @@ Corrected strict-cutoff chart pack (13 cases, raw OHLCV, candle-only pre-entry c
 https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48579963463
 Artifact ID: 16422330275 (SHA256: d9b0f84a9126664d41cce9d819dbb6a6def3d6605905a7ef215fc73458c0d86a)
 
-## Independent visual notes — pre-entry only
+## Provisional visual notes — pending re-review on strict-cutoff charts
 
 These are qualitative chart reads, not automated signal rules.
 
@@ -54,7 +57,7 @@ These are qualitative chart reads, not automated signal rules.
 MFE is a post-entry outcome statistic, not information available at entry. Very large R values must also be interpreted against the small initial stop distance; they are not equivalent to similarly large percentage price moves.
 
 
-## Pilot visual cases reviewed before the blind batch
+## Provisional pilot visual notes — pending re-review on strict-cutoff charts
 
 The first nine-case pilot was used to validate the chart renderer and establish the review protocol. Its four positive cases overlap two cases in the blind batch, so they are not counted as fresh blind observations.
 
