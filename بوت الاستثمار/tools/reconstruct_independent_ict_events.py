@@ -125,31 +125,37 @@ def event_replay(case_id, symbol, frame, d, cutoff):
             if start_i >= len(pre):
                 continue
             if p["kind"] == "LOW":
-                direction, event = "BULLISH", "CANDIDATE_SSL_SWEEP_RECLAIM"
-                hit_idx = np.flatnonzero((lo_arr[start_i:] < p["price"]) &
-                                         (cl_arr[start_i:] > p["price"])) + start_i
+                direction, event = "BULLISH", "CANDIDATE_SSL_SWEEP"
+                sweep_idx = np.flatnonzero(lo_arr[start_i:] < p["price"]) + start_i
                 opposing_pool = highs
             else:
-                direction, event = "BEARISH", "CANDIDATE_BSL_SWEEP_RECLAIM"
-                hit_idx = np.flatnonzero((hi_arr[start_i:] > p["price"]) &
-                                         (cl_arr[start_i:] < p["price"])) + start_i
+                direction, event = "BEARISH", "CANDIDATE_BSL_SWEEP"
+                sweep_idx = np.flatnonzero(hi_arr[start_i:] > p["price"]) + start_i
                 opposing_pool = lows
-            for i in hit_idx:
-                row = pre.iloc[int(i)]
+            # One first-touch episode per confirmed pivot. Sweep and reclaim are
+            # separate facts: the reclaim may occur on the same candle or later.
+            if len(sweep_idx):
+                i = int(sweep_idx[0])
+                row = pre.iloc[i]
+                reclaim_mask = cl_arr[i:] > p["price"] if direction == "BULLISH" else cl_arr[i:] < p["price"]
+                reclaim_hits = np.flatnonzero(reclaim_mask)
+                ridx = int(i + reclaim_hits[0]) if len(reclaim_hits) else None
+                reclaim_row = None if ridx is None else pre.iloc[ridx]
                 opposing = [q for q in opposing_pool
                             if q["known_i"] < i and q["pivot_i"] < i]
                 ref = max(opposing, key=lambda q:q["known_i"]) if opposing else None
                 mss = None
-                if ref is not None and i + 1 < len(pre):
-                    after = cl_arr[i+1:]
+                if ref is not None and ridx is not None and ridx + 1 < len(pre):
+                    after = cl_arr[ridx+1:]
                     mask = after > ref["price"] if direction == "BULLISH" else after < ref["price"]
                     breaks = np.flatnonzero(mask)
                     if len(breaks):
-                        j = int(i + 1 + breaks[0])
-                        mss = {"time":str(end_times[j]),"index":j,"level":ref["price"],"bars_after_sweep":j-int(i)}
+                        j = int(ridx + 1 + breaks[0])
+                        mss = {"time":str(end_times[j]),"index":j,"level":ref["price"],
+                               "bars_after_sweep":j-i,"bars_after_reclaim":j-ridx}
                 origin = None
                 if mss is not None:
-                    leg = pre.iloc[int(i)+1:j+1]
+                    leg = pre.iloc[ridx+1:j+1]
                     candidates = leg[leg.Close < leg.Open] if direction == "BULLISH" else leg[leg.Close > leg.Open]
                     if not candidates.empty:
                         origin = candidates.iloc[-1]
@@ -161,11 +167,16 @@ def event_replay(case_id, symbol, frame, d, cutoff):
                 events.append({"case_id":case_id,"symbol":symbol,"frame":frame,"family":f"WICK_PIVOT_K{k}",
                     "event":event,"direction":direction,"pivot_time":str(end_times[p["pivot_i"]]),
                     "known_time":str(end_times[p["known_i"]]),"level":p["price"],
-                    "event_time":str(end_times[int(i)]),"sweep_extreme":float(row.Low if direction=="BULLISH" else row.High),
-                    "reclaim_close":float(row.Close),"opposing_swing_level":None if ref is None else ref["price"],
+                    "event_time":str(end_times[i]),"sweep_extreme":float(row.Low if direction=="BULLISH" else row.High),
+                    "reclaim_confirmed":ridx is not None,
+                    "reclaim_time":None if ridx is None else str(end_times[ridx]),
+                    "reclaim_close":None if reclaim_row is None else float(reclaim_row.Close),
+                    "bars_sweep_to_reclaim":None if ridx is None else ridx-i,
+                    "opposing_swing_level":None if ref is None else ref["price"],
                     "candidate_mss_close_break_time":None if mss is None else mss["time"],
                     "candidate_mss_level":None if mss is None else mss["level"],
                     "bars_sweep_to_candidate_break":None if mss is None else mss["bars_after_sweep"],
+                    "bars_reclaim_to_candidate_break":None if mss is None else mss["bars_after_reclaim"],
                     "candidate_displacement_body_atr":None if mss is None or not np.isfinite(atr[mss["index"]]) or atr[mss["index"]] <= 0 else abs(float(pre.Close.iloc[mss["index"]])-float(pre.Open.iloc[mss["index"]]))/float(atr[mss["index"]]),
                     "candidate_displacement_range_atr":None if mss is None or not np.isfinite(atr[mss["index"]]) or atr[mss["index"]] <= 0 else (float(pre.High.iloc[mss["index"]]) - float(pre.Low.iloc[mss["index"]])) / float(atr[mss["index"]]),
                     "candidate_origin_candle_time":None if origin_time is None else str(origin_time),
