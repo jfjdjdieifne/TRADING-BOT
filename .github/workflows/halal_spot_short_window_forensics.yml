@@ -1,0 +1,79 @@
+name: halal-spot-short-window-forensics
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "arena/32ffea77-trading-bot"
+    paths:
+      - ".github/workflows/halal_spot_short_window_forensics.yml"
+      - "بوت الاستثمار/tools/audit_short_window_tradebook.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: halal-spot-short-forensics
+  cancel-in-progress: false
+
+jobs:
+  short-window-forensics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout exact working branch
+        uses: actions/checkout@v4
+        with:
+          ref: arena/32ffea77-trading-bot
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Trading Intelligence package
+        working-directory: project/trading_project
+        run: python -m pip install -e ".[dev]"
+
+      - name: Compile strategy and forensic runner
+        run: python -m py_compile "بوت الاستثمار/strategy_v36_ict_champion.py" "بوت الاستثمار/tools/audit_short_window_tradebook.py"
+
+      - name: Run two-month trade-by-trade forensic audit
+        run: python "بوت الاستثمار/tools/audit_short_window_tradebook.py"
+
+      - name: Publish forensic summary
+        if: always()
+        run: |
+          if [ -f "spot-short-window-audit/short_window_forensic_summary.json" ]; then
+            python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          p = json.loads(Path("spot-short-window-audit/short_window_forensic_summary.json").read_text())
+          print("# HALAL Spot — short-window trade-by-trade forensic audit")
+          print()
+          print("No parameters were optimized and no full-history backtest was run.")
+          for mode, m in p["modes"].items():
+              print(f"## {mode}")
+              for k in ("trade_count", "wins_by_net_pnl", "losses_by_net_pnl",
+                        "flat_by_net_pnl", "win_rate_pct_excluding_flats",
+                        "profit_factor_by_net_pnl", "post_liquidation_pool_cash",
+                        "post_liquidation_return_pct",
+                        "terminal_liquidation_cash_minus_last_mark",
+                        "max_drawdown_pct_including_initial_cash",
+                        "profitable_months", "losing_months",
+                        "class_vs_net_pnl_inconsistencies"):
+                  print(f"- {k}: {m.get(k)}")
+              print()
+          print("Full trade CSV/JSON, monthly returns, and group diagnostics are in the artifact.")
+          PY
+          fi
+
+      - name: Upload immutable trade-level evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: halal-spot-short-window-forensics
+          path: spot-short-window-audit/
+          if-no-files-found: warn
+          retention-days: 90
