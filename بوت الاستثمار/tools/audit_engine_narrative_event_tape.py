@@ -146,7 +146,9 @@ def main():
             "setup_time": str(exec_time),
             "narrative_1h_time": str(t1), "narrative_4h_time": str(t4),
             "entry": float(entry), "stop": float(stop), "risk": float(risk),
-            "engine_i": getattr(self, "i", None),
+            "setup_completion_idx": (len(self.exec_canvas.bars)-1
+                                     if getattr(self, "exec_canvas", None) is not None
+                                     else None),
             **{k: result.get(k) for k in (
                 "nar_flow_1h", "nar_flow_4h", "nar_raid_low_1h",
                 "nar_raid_high_1h", "nar_raid_high_4h", "nar_range_pos_4h",
