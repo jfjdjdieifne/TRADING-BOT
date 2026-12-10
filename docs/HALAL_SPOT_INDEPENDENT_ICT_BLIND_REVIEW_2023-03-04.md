@@ -209,3 +209,14 @@ Corrected event ledger artifact: https://github.com/jfjdjdieifne/TRADING-BOT/act
 Corrected source: `بوت الاستثمار/tools/reconstruct_independent_ict_events.py`
 
 The next validation layer must retain the exact reference pivot ID/time, test alternative pivot sensitivity without selecting the best-performing variant, and distinguish a first breach, reclaim, close-break, and subsequent displacement/mitigation as separate causal events. Only then should these records be reconciled with the engine's raw box/sweep/BOS/FVG/Unicorn timestamps.
+
+
+### Important semantic distinction: engine raid flag is not a classic swing-low SSL label
+
+A source re-read of `ChartCanvas._read_narrative`, `raid_low_reclaimed` and `raid_high_failed` (in `strategy_v36_ict_champion.py`, around lines 1586–1648) shows that the engine's raid booleans are based on **active internal box boundaries**, not on independently confirmed wick-fractal swing highs/lows:
+
+- Engine low-raid event: while a Blue box remains ACTIVE, the bar's low trades below `b.y_bottom` and that same bar closes back above `b.y_bottom`.
+- Engine high-raid event: while a Red box remains ACTIVE, the bar's high trades above `r.y_top` and that same bar closes back below `r.y_top`.
+- The narrative flag then checks only whether the latest raid index is later than the latest Red-box break / Blue-box breakdown index. It does not expire the raid by elapsed bars or require a new independent swing structure to validate it.
+
+Therefore the comparison table above is intentionally **not** a direct parity test of two identical definitions. It tests whether the engine's box-boundary raid state coincides with a separate raw-wick swing-liquidity sequence. A mismatch may reflect different reference objects, stale state, or event timing—not automatically a coding error. The next audit must export the engine's exact box UID, boundary price, creation time, raid time, and invalidation/break time, then compare those with the independent pivot IDs and timestamps.
