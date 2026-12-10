@@ -48,7 +48,7 @@ jobs:
         run: python -m pip install pandas matplotlib
       - name: Verify raw market data and build blinded charts
         run: |
-          python -m py_compile "بوت الاستثمار/tools/build_independent_chart_audit.py"
+          python -m py_compile "بوت الاستثمار/tools/build_blind_validation_batch.py"
           python "بوت الاستثمار/tools/build_blind_validation_batch.py"
       - name: Upload independent chart pack
         uses: actions/upload-artifact@v4
