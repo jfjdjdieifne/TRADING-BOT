@@ -112,12 +112,12 @@ def event_replay(case_id, symbol, frame, d, cutoff):
             if start_i >= len(pre):
                 continue
             if p["kind"] == "LOW":
-                direction, event = "BULLISH", "SSL_SWEEP_RECLAIM"
+                direction, event = "BULLISH", "CANDIDATE_SSL_SWEEP_RECLAIM"
                 hit_idx = np.flatnonzero((lo_arr[start_i:] < p["price"]) &
                                          (cl_arr[start_i:] > p["price"])) + start_i
                 opposing_pool = highs
             else:
-                direction, event = "BEARISH", "BSL_SWEEP_RECLAIM"
+                direction, event = "BEARISH", "CANDIDATE_BSL_SWEEP_RECLAIM"
                 hit_idx = np.flatnonzero((hi_arr[start_i:] > p["price"]) &
                                          (cl_arr[start_i:] < p["price"])) + start_i
                 opposing_pool = lows
@@ -133,15 +133,31 @@ def event_replay(case_id, symbol, frame, d, cutoff):
                     breaks = np.flatnonzero(mask)
                     if len(breaks):
                         j = int(i + 1 + breaks[0])
-                        mss = {"time":str(end_times[j]),"level":ref["price"],"bars_after_sweep":j-int(i)}
+                        mss = {"time":str(end_times[j]),"index":j,"level":ref["price"],"bars_after_sweep":j-int(i)}
+                origin = None
+                if mss is not None:
+                    leg = pre.iloc[int(i)+1:j+1]
+                    candidates = leg[leg.Close < leg.Open] if direction == "BULLISH" else leg[leg.Close > leg.Open]
+                    if not candidates.empty:
+                        origin = candidates.iloc[-1]
+                        origin_time = candidates.index[-1]
+                    else:
+                        origin_time = None
+                else:
+                    origin_time = None
                 events.append({"case_id":case_id,"symbol":symbol,"frame":frame,"family":f"WICK_PIVOT_K{k}",
                     "event":event,"direction":direction,"pivot_time":str(end_times[p["pivot_i"]]),
                     "known_time":str(end_times[p["known_i"]]),"level":p["price"],
                     "event_time":str(end_times[int(i)]),"sweep_extreme":float(row.Low if direction=="BULLISH" else row.High),
                     "reclaim_close":float(row.Close),"opposing_swing_level":None if ref is None else ref["price"],
-                    "mss_close_break_time":None if mss is None else mss["time"],
-                    "mss_level":None if mss is None else mss["level"],
-                    "bars_sweep_to_mss":None if mss is None else mss["bars_after_sweep"]})
+                    "candidate_mss_close_break_time":None if mss is None else mss["time"],
+                    "candidate_mss_level":None if mss is None else mss["level"],
+                    "bars_sweep_to_candidate_break":None if mss is None else mss["bars_after_sweep"],
+                    "candidate_displacement_body_atr":None if mss is None or not np.isfinite(atr[mss["index"]]) or atr[mss["index"]] <= 0 else abs(float(pre.Close.iloc[mss["index"]])-float(pre.Open.iloc[mss["index"]]))/float(atr[mss["index"]]),
+                    "candidate_displacement_range_atr":None if mss is None or not np.isfinite(atr[mss["index"]]) or atr[mss["index"]] <= 0 else (float(pre.High.iloc[mss["index"]])-float(pre.Low"].iloc[mss["index"]))/float(atr[mss["index"]]),
+                    "candidate_origin_candle_time":None if origin_time is None else str(origin_time),
+                    "candidate_origin_zone_low":None if origin is None else float(origin.Low if direction=="BULLISH" else min(origin.Open,origin.Close)),
+                    "candidate_origin_zone_high":None if origin is None else float(max(origin.Open,origin.Close) if direction=="BULLISH" else origin.High)})
         # All geometric 3-candle FVGs; no arbitrary minimum size filter.
         for i in range(2,len(pre)):
             first,third=pre.iloc[i-2],pre.iloc[i]
