@@ -192,11 +192,17 @@ def main():
                                                       "The reclaim was knowable before the opposing-pivot close-break."))
                         rel_ids.add(rid)
                     claim_id=f"{mss_id}:claim"
+                    mss_evidence=[sweep_id,mss_id]
+                    if reclaim_id is not None:
+                        mss_evidence.append(reclaim_id)
+                    if pivot_id in pivot_map:
+                        mss_evidence.append(pivot_map[pivot_id])
                     g.add_claim(EvidenceClaim(
                         claim_id=claim_id,school="RAW_STRUCTURE",
                         statement="Close crossed a previously confirmed opposing pivot after the candidate interaction sequence",
                         state=SupportState.SUPPORTED,
-                        evidence_ids=(mss_id,),counter_evidence_ids=(),known_at=mss_time,
+                        evidence_ids=tuple(dict.fromkeys(mss_evidence)),
+                        counter_evidence_ids=(),known_at=mss_time,
                     ));claim_ids.add(claim_id)
 
                 # Origin zone is only a candidate; it is identified later than
