@@ -99,7 +99,7 @@ The artifact also includes the full raw independent ledger, live engine box tape
 
 ## Coherent-range, Wyckoff-like and auction observations
 
-`بوت الاستثمار/market_perception/range_interpretations.py` adds an explicit `CoherentRange` object anchored to a named low pivot and high pivot. It refuses to interpret an interaction if the range was not already knowable when the bar occurred.
+`بوت الاستثمار/market_perception/range_interpretations.py` adds an explicit `CoherentRange` object anchored to a named low pivot and high pivot, with both pivots' knowability timestamps plus a non-empty pairing method and pairing evidence IDs. It refuses to form the range before both anchors are knowable or interpret an interaction before the range itself was knowable. It does not auto-pair unrelated latest highs/lows.
 
 It distinguishes:
 - wick below range low followed by close back above: `SPRING_LIKE_CANDIDATE` / lower-boundary rejection candidate;
