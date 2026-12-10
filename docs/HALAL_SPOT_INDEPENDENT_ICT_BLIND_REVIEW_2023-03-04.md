@@ -9,8 +9,9 @@ The 12-case blind-validation batch was sampled in a stratified way (4 WIN, 4 LOS
 Source run for the original trade records:
 https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48572776542
 
-Previous chart pack (13 cases, but its pre-entry images included the entry-timestamp candle; do NOT use that pack as a blinded decision-time reference):
-https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48578229647 (superseded by the strict-cutoff rerun linked below)
+Corrected strict-cutoff chart pack (13 cases, raw OHLCV, candle-only pre-entry charts, and separate outcome charts):
+https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48579963463
+Artifact ID: 16422330275 (SHA256: d9b0f84a9126664d41cce9d819dbb6a6def3d6605905a7ef215fc73458c0d86a)
 
 ## Independent visual notes — pre-entry only
 
@@ -122,7 +123,7 @@ Only after that ledger is complete should the engine's own Sweep/BOS/FVG/Unicorn
 
 ## Audit correction — strict pre-entry cutoff
 
-The first chart-pack generator included the 5m candle whose timestamp equalled the engine entry timestamp in its so-called pre-entry image. Because the engine timestamp-to-candle execution convention had not yet been proven, that candle could contain information unavailable at the actual fill. The earlier chart images are therefore superseded and must not be treated as a valid blinded entry-time view.
+The first chart-pack generator included the 5m candle whose timestamp equalled the engine entry timestamp in its so-called pre-entry image. Because the engine timestamp-to-candle execution convention had not yet been proven, that candle could contain information unavailable at the actual fill. The earlier chart images are therefore superseded and must not be treated as a valid blinded entry-time view. The corrected chart-only run completed successfully (Run 48579963463).
 
 The generator was corrected to exclude every source 5m candle that was not fully closed by the entry timestamp, and to exclude any resampled 4H/1H/15m/5m candle whose full interval was not complete by that cutoff. The manifest records the exclusive cutoff and explicitly states that the entry-timestamp candle is not included. The corrected workflow rerun is the only chart pack to use for a decision-time visual audit.
 
