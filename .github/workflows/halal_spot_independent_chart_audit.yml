@@ -21,6 +21,10 @@ jobs:
         with:
           ref: \${{ github.sha }}
           fetch-depth: 1
+          sparse-checkout: |
+            بوت الاستثمار/tools
+            بوت الاستثمار/data/binance_5m
+          sparse-checkout-cone-mode: true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
