@@ -14,6 +14,7 @@ on:
       - "بوت الاستثمار/tools/audit_existing_perception_engine_causality.py"
       - "بوت الاستثمار/market_perception/**"
       - "بوت الاستثمار/tests/test_market_perception_observations.py"
+      - "بوت الاستثمار/tests/test_market_perception_range_interpretations.py"
       - "بوت الاستثمار/tests/test_market_perception_evidence_graph.py"
       - "بوت الاستثمار/tests/test_independent_ict_events.py"
 permissions:
@@ -49,8 +50,10 @@ jobs:
             "بوت الاستثمار/tools/audit_existing_perception_engine_causality.py" \
             "بوت الاستثمار/market_perception/evidence_graph.py" \
             "بوت الاستثمار/market_perception/observations.py" \
+            "بوت الاستثمار/market_perception/range_interpretations.py" \
             "بوت الاستثمار/tests/test_market_perception_evidence_graph.py" \
             "بوت الاستثمار/tests/test_market_perception_observations.py" \
+            "بوت الاستثمار/tests/test_market_perception_range_interpretations.py" \
             "بوت الاستثمار/tests/test_independent_ict_events.py"
       - name: Test independent causal replay invariants
         run: python -m unittest discover -s "بوت الاستثمار/tests" -p "test_independent_ict_events.py" -v
@@ -58,6 +61,8 @@ jobs:
         run: python -m unittest discover -s "بوت الاستثمار/tests" -p "test_market_perception_evidence_graph.py" -v
       - name: Test threshold-free market observations
         run: python -m unittest discover -s "بوت الاستثمار/tests" -p "test_market_perception_observations.py" -v
+      - name: Test range, Wyckoff-like and auction observations
+        run: python -m unittest discover -s "بوت الاستثمار/tests" -p "test_market_perception_range_interpretations.py" -v
       - name: Audit legacy perception engine against future mutation
         run: python "بوت الاستثمار/tools/audit_existing_perception_engine_causality.py"
       - name: Reconstruct independent OHLC events
