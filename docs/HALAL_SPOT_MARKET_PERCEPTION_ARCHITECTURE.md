@@ -133,3 +133,10 @@ Each view becomes an `EvidenceClaim` with its own school name and event IDs. A s
 - Range/Wyckoff interpretation is explicitly marked not evaluated until a defensible coherent range context is built; it is not inferred from an arbitrary latest high/low pair.
 
 No score, universal threshold or trading recommendation is produced. All case outputs remain `NO_TRADE` research snapshots.
+
+
+### Scope boundaries for these school views
+
+- The current Auction view is range-location/acceptance-rejection observation, **not** a full Market Profile or true volume-at-price calculation. OHLCV candle volume cannot reveal the exact traded volume distribution inside each candle.
+- SMT output is a candidate peer divergence. It does not assume every altcoin is stably correlated with BTC; the peer relationship and exact pivot-time separation are exported for review.
+- Wyckoff outputs are spring-like/upthrust-like candidates only. A confirmed campaign phase requires a larger trading-range narrative, effort/result and later follow-through.
