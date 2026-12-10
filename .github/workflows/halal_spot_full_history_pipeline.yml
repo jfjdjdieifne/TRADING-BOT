@@ -1,0 +1,85 @@
+name: halal-spot-full-history-pipeline-differential
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "arena/32ffea77-trading-bot"
+    paths:
+      - "بوت الاستثمار/tools/compare_full_history_data_pipeline.py"
+      - "بوت الاستثمار/strategy_v36_ict_champion.py"
+      - "بوت الاستثمار/engine/causal_primitives.py"
+      - "بوت الاستثمار/data/binance_5m/**"
+
+concurrency:
+  group: halal-spot-full-history-\${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  full-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout exact branch commit
+        uses: actions/checkout@v4
+        with:
+          ref: arena/32ffea77-trading-bot
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Trading Intelligence package
+        working-directory: project/trading_project
+        run: python -m pip install -e ".[dev]"
+
+      - name: Compile full-history research runner
+        run: python -m py_compile "بوت الاستثمار/strategy_v36_ict_champion.py" "بوت الاستثمار/tools/compare_full_history_data_pipeline.py"
+
+      - name: Run full-history legacy vs strict comparison
+        run: python "بوت الاستثمار/tools/compare_full_history_data_pipeline.py"
+
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ -f "spot-data-full-history-output/full_history_pipeline_comparison.json" ]; then
+            python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          p = json.loads(Path("spot-data-full-history-output/full_history_pipeline_comparison.json").read_text())
+          print("# HALAL Spot — Full-history data-pipeline differential")
+          print()
+          print(f"- Period: {p['start']} to {p['end_exclusive']} (exclusive)")
+          print(f"- Initial cash: \${p['initial_cash']:.2f}")
+          print()
+          for mode in ("legacy", "strict"):
+              m = p[mode]
+              print(f"## {mode}")
+              print(f"- Final equity: \${m['final_equity']:.2f}")
+              print(f"- Net PnL: \${m['net_pnl']:.2f} ({m['return_pct']:.2f}%)")
+              print(f"- Trades: {m['trade_count']}")
+              print(f"- Max drawdown: {m['max_drawdown_pct']:.2f}%")
+              print(f"- Profit factor: {m['profit_factor']}")
+              print(f"- Profitable months: {m['profitable_months']}/{m['calendar_months']}")
+              print()
+          print("## Difference")
+          print(f"- Strict minus legacy final equity: \${p['differential']['strict_minus_legacy_final_equity']:.2f}")
+          print(f"- Changed common trades: {p['differential']['changed_common_trade_records']}")
+          print()
+          print("This is a data-representation comparison, not a profitability certification.")
+          PY
+          fi
+
+      - name: Upload immutable full-history evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: halal-spot-full-history-pipeline
+          path: spot-data-full-history-output/
+          if-no-files-found: warn
+          retention-days: 90
