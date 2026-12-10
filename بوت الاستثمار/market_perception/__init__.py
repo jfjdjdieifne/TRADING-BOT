@@ -12,6 +12,16 @@ from .evidence_graph import (
     SupportState,
 )
 
+from .school_views import (
+    SchoolView,
+    auction_view,
+    price_action_view,
+    smt_view,
+    to_claim,
+    volume_spread_view,
+    wyckoff_range_view,
+)
+
 from .range_interpretations import (
     CoherentRange,
     RangeInteraction,
@@ -39,4 +49,6 @@ __all__ = [
     "VolumeEffort", "compare_smt_highs", "compare_smt_lows",
     "measure_candle", "measure_volume_effort", "read_swing_sequence",
     "CoherentRange", "RangeInteraction", "observe_range_interaction",
+    "SchoolView", "auction_view", "price_action_view", "smt_view",
+    "to_claim", "volume_spread_view", "wyckoff_range_view",
 ]
