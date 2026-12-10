@@ -25,6 +25,8 @@ START = "2023-03-01"
 END = "2026-11-22"  # exclusive; source archive currently ends 2026-11-21
 WARMUP_DAYS = 60
 INITIAL_CASH = float(strategy.CAPITAL)
+if not np.isfinite(INITIAL_CASH) or INITIAL_CASH <= 0:
+    raise ValueError(f"Invalid configured initial cash: {INITIAL_CASH!r}")
 
 
 def identity(t: dict[str, Any]) -> tuple[str, str, str, str]:
