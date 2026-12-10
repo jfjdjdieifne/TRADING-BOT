@@ -60,6 +60,13 @@ class EvidenceGraphTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             g.add_relation(CausalRelation("late_cause","source","effect",RelationKind.CAUSED))
 
+    def test_same_close_timestamp_is_not_enough_to_claim_causality(self):
+        g=EvidenceGraph("ETHUSDT")
+        g.add_event(event("source","SWEEP_CANDIDATE",ts(10),ts(10,10)))
+        g.add_event(event("effect","MSS_CANDIDATE",ts(10,10),ts(10,15)))
+        with self.assertRaises(ValueError):
+            g.add_relation(CausalRelation("same_close","source","effect",RelationKind.CAUSED))
+
     def test_repeated_interactions_share_pool_but_keep_unique_identity(self):
         g=EvidenceGraph("ETHUSDT")
         g.add_event(event("tap1","POOL_INTERACTION",ts(10),ts(10,5),
