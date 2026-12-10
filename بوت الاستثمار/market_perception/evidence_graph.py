@@ -171,8 +171,8 @@ class EvidenceGraph:
         source = self._events[relation.source_event_id]
         target = self._events[relation.target_event_id]
         if relation.kind == RelationKind.CAUSED:
-            if source.occurred_at > target.occurred_at or source.known_at > target.known_at:
-                raise ValueError("a cause must occur and become knowable no later than its effect")
+            if source.occurred_at > target.occurred_at or source.known_at > target.occurred_at:
+                raise ValueError("a cause must be knowable before the effect occurs")
         if relation.kind == RelationKind.SAME_POOL:
             if not source.pool_id or source.pool_id != target.pool_id:
                 raise ValueError("SAME_POOL relation requires the same non-empty pool_id")
@@ -225,8 +225,8 @@ class EvidenceGraph:
                 continue
             source = self._events[relation.source_event_id]
             target = self._events[relation.target_event_id]
-            if source.known_at > target.known_at:
-                raise ValueError(f"future cause relation: {relation.relation_id}")
+            if source.known_at > target.occurred_at:
+                raise ValueError(f"cause was not knowable when effect occurred: {relation.relation_id}")
 
 
 def decision_from_claims(claims: Iterable[EvidenceClaim]) -> DecisionState:
