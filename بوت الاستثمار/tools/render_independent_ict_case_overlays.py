@@ -59,6 +59,8 @@ def x_for(d,t):
     if d.empty or pd.isna(t):
         return None
     ts=pd.Timestamp(t)
+    if ts < d.index.min() or ts > d.index.max():
+        return None
     i=int(d.index.searchsorted(ts,side="left"))
     if i>=len(d):
         return None
