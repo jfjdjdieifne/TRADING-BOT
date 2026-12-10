@@ -15,7 +15,7 @@ concurrency:
 jobs:
   independent-replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The independent replay now separates sweep and reclaim timestamps.\n    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
