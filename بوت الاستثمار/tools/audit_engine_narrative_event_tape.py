@@ -90,6 +90,8 @@ def main():
         # Record the precise box(es) whose active boundary generated each raid.
         dn_new = self.raids_dn[raid_dn_n:]
         dn_boxes = [b for b in self.blues if b.state=="ACTIVE" and l < b.y_bottom and c > b.y_bottom]
+        if len(dn_new) != len(dn_boxes):
+            raise AssertionError("SSL raid-to-box UID mapping is not one-to-one")
         for ev, box in zip(dn_new, dn_boxes):
             events.append({
                 "event":"ENGINE_SSL_BOX_RAID", "symbol":getattr(self,"audit_symbol","UNKNOWN"), "tf":self.tf,
@@ -101,6 +103,8 @@ def main():
             })
         up_new = self.raids_up[raid_up_n:]
         up_boxes = [b for b in self.reds if b.state=="ACTIVE" and h > b.y_top and c < b.y_top]
+        if len(up_new) != len(up_boxes):
+            raise AssertionError("BSL raid-to-box UID mapping is not one-to-one")
         for ev, box in zip(up_new, up_boxes):
             events.append({
                 "event":"ENGINE_BSL_BOX_RAID", "symbol":getattr(self,"audit_symbol","UNKNOWN"), "tf":self.tf,
