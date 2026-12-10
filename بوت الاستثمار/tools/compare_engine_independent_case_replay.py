@@ -59,12 +59,13 @@ def latest_mss(events: pd.DataFrame, case_id: str, frame: str,
     }
 
 def latest_sweep(events: pd.DataFrame, case_id: str, frame: str,
-                  family: str, cutoff: pd.Timestamp):
+                  family: str, cutoff: pd.Timestamp,
+                  event_kind: str = "CANDIDATE_SSL_SWEEP"):
     x = events[
         (events.case_id == case_id) &
         (events.frame == frame) &
         (events.family == family) &
-        (events.event == "CANDIDATE_SSL_SWEEP")
+        (events.event == event_kind)
     ].copy()
     x["event_dt"] = pd.to_datetime(x.event_time, utc=True, errors="coerce")
     x = x[x.event_dt < cutoff].sort_values("event_dt")
@@ -157,6 +158,12 @@ def main():
                 row[f"ind_{fr}_K{k}_ssl_pivot_id"]=sw.get("pivot_id")
                 row[f"ind_{fr}_K{k}_ssl_level"]=sw.get("level")
                 row[f"ind_{fr}_K{k}_ssl_reclaim_time"]=sw.get("reclaim_time")
+                bw=latest_sweep(events,cid,fr,f"WICK_PIVOT_K{k}",setup,
+                                event_kind="CANDIDATE_BSL_SWEEP")
+                row[f"ind_{fr}_K{k}_bsl_sweep_time"]=bw.get("time")
+                row[f"ind_{fr}_K{k}_bsl_pivot_id"]=bw.get("pivot_id")
+                row[f"ind_{fr}_K{k}_bsl_level"]=bw.get("level")
+                row[f"ind_{fr}_K{k}_bsl_reclaim_time"]=bw.get("reclaim_time")
                 m=latest_mss(events,cid,fr,f"WICK_PIVOT_K{k}",setup)
                 row[f"ind_{fr}_K{k}_mss_time"]=m.get("time")
                 row[f"ind_{fr}_K{k}_mss_age_min"]=m.get("age_minutes")
