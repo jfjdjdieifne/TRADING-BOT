@@ -16,6 +16,7 @@ from typing import Any, Iterable, Mapping
 
 class RelationKind(str, Enum):
     CAUSED = "CAUSED"
+    PRECEDES = "PRECEDES"
     SUPPORTS = "SUPPORTS"
     CONTRADICTS = "CONTRADICTS"
     INVALIDATES = "INVALIDATES"
@@ -173,6 +174,9 @@ class EvidenceGraph:
         if relation.kind == RelationKind.CAUSED:
             if source.occurred_at > target.occurred_at or source.known_at > target.occurred_at:
                 raise ValueError("a cause must be knowable before the effect occurs")
+        if relation.kind == RelationKind.PRECEDES:
+            if source.occurred_at >= target.occurred_at or source.known_at > target.known_at:
+                raise ValueError("PRECEDES requires a strictly earlier event known by the target")
         if relation.kind == RelationKind.SAME_POOL:
             if not source.pool_id or source.pool_id != target.pool_id:
                 raise ValueError("SAME_POOL relation requires the same non-empty pool_id")
@@ -221,12 +225,14 @@ class EvidenceGraph:
 
     def validate_no_future_relations(self) -> None:
         for relation in self._relations.values():
-            if relation.kind != RelationKind.CAUSED:
-                continue
             source = self._events[relation.source_event_id]
             target = self._events[relation.target_event_id]
-            if source.known_at > target.occurred_at:
+            if relation.kind == RelationKind.CAUSED and source.known_at > target.occurred_at:
                 raise ValueError(f"cause was not knowable when effect occurred: {relation.relation_id}")
+            if relation.kind == RelationKind.PRECEDES and (
+                source.occurred_at >= target.occurred_at or source.known_at > target.known_at
+            ):
+                raise ValueError(f"invalid temporal precedence: {relation.relation_id}")
 
 
 def decision_from_claims(claims: Iterable[EvidenceClaim]) -> DecisionState:
