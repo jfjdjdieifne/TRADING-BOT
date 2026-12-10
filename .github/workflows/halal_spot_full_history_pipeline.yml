@@ -12,7 +12,7 @@ on:
       - "بوت الاستثمار/data/binance_5m/**"
 
 concurrency:
-  group: halal-spot-full-history-\${{ github.ref }}
+  group: halal-spot-full-history-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -55,20 +55,20 @@ jobs:
           print("# HALAL Spot — Full-history data-pipeline differential")
           print()
           print(f"- Period: {p['start']} to {p['end_exclusive']} (exclusive)")
-          print(f"- Initial cash: \${p['initial_cash']:.2f}")
+          print(f"- Initial cash: $${p['initial_cash']:.2f}")
           print()
           for mode in ("legacy", "strict"):
               m = p[mode]
               print(f"## {mode}")
-              print(f"- Final equity: \${m['final_equity']:.2f}")
-              print(f"- Net PnL: \${m['net_pnl']:.2f} ({m['return_pct']:.2f}%)")
+              print(f"- Final equity: $${m['final_equity']:.2f}")
+              print(f"- Net PnL: $${m['net_pnl']:.2f} ({m['return_pct']:.2f}%)")
               print(f"- Trades: {m['trade_count']}")
               print(f"- Max drawdown: {m['max_drawdown_pct']:.2f}%")
               print(f"- Profit factor: {m['profit_factor']}")
               print(f"- Profitable months: {m['profitable_months']}/{m['calendar_months']}")
               print()
           print("## Difference")
-          print(f"- Strict minus legacy final equity: \${p['differential']['strict_minus_legacy_final_equity']:.2f}")
+          print(f"- Strict minus legacy final equity: $${p['differential']['strict_minus_legacy_final_equity']:.2f}")
           print(f"- Changed common trades: {p['differential']['changed_common_trade_records']}")
           print()
           print("This is a data-representation comparison, not a profitability certification.")
