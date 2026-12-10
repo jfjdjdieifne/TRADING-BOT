@@ -7,7 +7,7 @@ binary score.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import Enum
 from typing import Iterable, Sequence
 
@@ -42,6 +42,14 @@ class ConfirmedPivot:
     price: float
     pivot_time: datetime
     known_at: datetime
+
+    def __post_init__(self) -> None:
+        for name in ("pivot_time","known_at"):
+            value=getattr(self,name)
+            if value.tzinfo is None or value.utcoffset() is None or value.utcoffset()!=timedelta(0):
+                raise ValueError(f"{name} must be timezone-aware UTC")
+        if self.known_at < self.pivot_time:
+            raise ValueError("a pivot cannot be known before it occurs")
 
 
 @dataclass(frozen=True)
@@ -168,6 +176,8 @@ def read_swing_sequence(
     decision_time: datetime,
 ) -> SwingSequence:
     """Describe the latest two confirmed highs and lows known at decision time."""
+    if decision_time.tzinfo is None or decision_time.utcoffset() is None or decision_time.utcoffset()!=timedelta(0):
+        raise ValueError("decision_time must be timezone-aware UTC")
     highs=[];lows=[]
     for p in pivots:
         if p.known_at>decision_time:
@@ -184,6 +194,8 @@ def read_swing_sequence(
         combined="DOWN_SEQUENCE"
     elif hseq=="INSUFFICIENT" and lseq=="INSUFFICIENT":
         combined="INSUFFICIENT"
+    elif hseq=="INSUFFICIENT" or lseq=="INSUFFICIENT":
+        combined="PARTIAL"
     else:
         combined="MIXED_OR_BALANCED"
     evidence=tuple(p.pivot_id for p in highs[-2:]+lows[-2:])
@@ -214,6 +226,7 @@ def compare_smt_lows(
         "primary_latest_low":float(primary_latest),
         "peer_previous_low":float(peer_previous),
         "peer_latest_low":float(peer_latest),
+        "requires_aligned_confirmed_pivots":True,
     }
 
 
@@ -234,4 +247,5 @@ def compare_smt_highs(
         "primary_latest_high":float(primary_latest),
         "peer_previous_high":float(peer_previous),
         "peer_latest_high":float(peer_latest),
+        "requires_aligned_confirmed_pivots":True,
     }
