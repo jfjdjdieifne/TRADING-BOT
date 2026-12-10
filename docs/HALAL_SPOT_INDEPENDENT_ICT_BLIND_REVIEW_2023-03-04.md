@@ -9,8 +9,8 @@ The 12-case blind-validation batch was sampled in a stratified way (4 WIN, 4 LOS
 Source run for the original trade records:
 https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48572776542
 
-Chart pack (12 cases, 4H/1H/15m/5m, raw OHLCV, pre-entry images and separate outcome images):
-https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48578229647
+Previous chart pack (13 cases, but its pre-entry images included the entry-timestamp candle; do NOT use that pack as a blinded decision-time reference):
+https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48578229647 (superseded by the strict-cutoff rerun linked below)
 
 ## Independent visual notes — pre-entry only
 
@@ -90,11 +90,11 @@ Fields below are copied from the engine trade records only for comparison; they 
 | B12 | BEAR | BEAR | yes | yes / yes | yes / no |
 | B13 | BULL | BEAR | no | yes / yes | no / no |
 
-All 12 records have confirm_idx = -1 and confirm_kind = "?". The engine's disp_bos and disp_mid fields are post-entry observations, not proof that confirmation existed at entry.
+All 13 records have confirm_idx = -1 and confirm_kind = "?" in the sampled export. This is an engine-export field, not proof that a human-readable confirmation concept never occurred. The engine's disp_bos and disp_mid fields are post-entry observations, not proof that confirmation existed at entry.
 
 ## Preliminary findings
 
-1. **The engine's 1H low-raid label is not discriminative in this sample.** It is true in 10/12 cases, including all four losses. A sweep label by itself does not establish reversal intent.
+1. **The engine's 1H low-raid label is not discriminative in this sample.** It is true in 10/13 cases, including all four losses. A sweep label by itself does not establish reversal intent.
 2. **Unicorn is also not a sufficient explanation.** It appears in winners, losses and BE trades. Its presence does not establish that the market changed direction.
 3. **The most useful visual distinction is the market's response after a liquidity event, not the event label alone.** The stronger positive cases show a substantial repricing/recovery away from a low followed by a retracement; several losses show continued downside delivery or a stale prior raid without a fresh local reclaim.
 4. **A higher-timeframe bullish label does not rescue a poor entry.** B02 and B08 had 4H flow labelled BULL but the execution frames were still falling or had not confirmed a fresh turn.
@@ -118,3 +118,12 @@ For each sampled trade, independently reconstruct the last meaningful external a
 - whether the return to the entry zone was a controlled mitigation or simply continued downside delivery.
 
 Only after that ledger is complete should the engine's own Sweep/BOS/FVG/Unicorn timestamps be compared with the independent ones.
+
+
+## Audit correction — strict pre-entry cutoff
+
+The first chart-pack generator included the 5m candle whose timestamp equalled the engine entry timestamp in its so-called pre-entry image. Because the engine timestamp-to-candle execution convention had not yet been proven, that candle could contain information unavailable at the actual fill. The earlier chart images are therefore superseded and must not be treated as a valid blinded entry-time view.
+
+The generator was corrected to exclude every source 5m candle that was not fully closed by the entry timestamp, and to exclude any resampled 4H/1H/15m/5m candle whose full interval was not complete by that cutoff. The manifest records the exclusive cutoff and explicitly states that the entry-timestamp candle is not included. The corrected workflow rerun is the only chart pack to use for a decision-time visual audit.
+
+Source-level implementation findings are documented separately in `docs/HALAL_SPOT_ENGINE_SEMANTICS_AUDIT.md`. In particular, the current code marks a swing as structural on FVG creation, and its BOS qualification can accept a pre-existing FVG; these semantics must be resolved by independent OHLC replay before any engine tuning.
