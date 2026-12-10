@@ -4,13 +4,13 @@
 
 This review treats the strategy's ICT labels as hypotheses, not ground truth. The visual read was made from Binance Spot OHLCV charts (4H, 1H, 15m, 5m) generated without strategy annotations. Entry and initial stop are shown; post-entry outcome charts and engine labels are kept separate.
 
-The 12-case blind-validation batch was sampled in a stratified way (4 WIN, 4 LOSS, 4 BE in the underlying selection). B01 and B05 repeat two cases from the earlier pilot, so they are excluded from the strictly unseen subset. Ten cases remain unseen in the blind pass: B02-B04 and B06-B12. A thirteenth case (the remaining SWIN) is being added to complete coverage of every positive trade in the short window.
+The 12-case blind-validation batch was sampled in a stratified way (4 WIN, 4 LOSS, 4 BE in the underlying selection). B01 and B05 repeat two cases from the earlier pilot, so they are excluded from the strictly unseen subset. Ten cases remain unseen in the blind pass: B02-B04 and B06-B12. A thirteenth case (the remaining SWIN) was added, completing chart coverage of every positive trade in the short window (4 WIN in the pilot, 2 additional WIN, 1 SWIN).
 
 Source run for the original trade records:
 https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48572776542
 
 Chart pack (12 cases, 4H/1H/15m/5m, raw OHLCV, pre-entry images and separate outcome images):
-https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48577378907
+https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48578229647
 
 ## Independent visual notes — pre-entry only
 
@@ -30,6 +30,7 @@ These are qualitative chart reads, not automated signal rules.
 | B10 ETH | 4H remained weak, but 1H/15m showed a violent sell-side flush from the 1950 area toward 1800 followed by a strong reclaim toward 1875; entry came on a retracement after that response. | Strongest reversal narrative in this batch. |
 | B11 BNB | 4H was mixed after a large rally and decline; 1H/15m/5m were fading, with no fresh bullish shift at entry. | NO TRADE. |
 | B12 AVAX | After the 4H peak, price was delivering lower on 1H/15m/5m; entry was into continuing downside pressure near 18.2 without a visible bullish reclaim. | NO TRADE; apparent low-taking alone is insufficient. |
+| B13 XRP | 4H was broad range; 1H/15m/5m showed a sharp sell-side flush toward 0.47 followed by a clear reclaim toward 0.50, then a controlled sideways retracement around entry. | Credible short-term reversal response; 4H remains range context. |
 
 ## Outcome reveal after the visual pass
 
@@ -47,6 +48,7 @@ These are qualitative chart reads, not automated signal rules.
 | B10 | WIN | +4.8236 | 10.01 |
 | B11 | BE | -0.00044 | 3.67 |
 | B12 | LOSS | -0.8150 | 7.00 |
+| B13 | SWIN | +0.6015 | 1.80 |
 
 MFE is a post-entry outcome statistic, not information available at entry. Very large R values must also be interpreted against the small initial stop distance; they are not equivalent to similarly large percentage price moves.
 
@@ -68,6 +70,7 @@ Fields below are copied from the engine trade records only for comparison; they 
 | B10 | BEAR | BEAR | yes | no / no | yes / yes |
 | B11 | BEAR | BEAR | yes | yes / no | yes / no |
 | B12 | BEAR | BEAR | yes | yes / yes | yes / no |
+| B13 | BULL | BEAR | no | yes / yes | no / no |
 
 All 12 records have confirm_idx = -1 and confirm_kind = "?". The engine's disp_bos and disp_mid fields are post-entry observations, not proof that confirmation existed at entry.
 
