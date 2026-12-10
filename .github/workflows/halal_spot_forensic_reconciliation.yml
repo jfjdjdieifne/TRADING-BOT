@@ -1,0 +1,57 @@
+name: halal-spot-forensic-reconciliation
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "arena/32ffea77-trading-bot"
+    paths:
+      - ".github/workflows/halal_spot_forensic_reconciliation.yml"
+      - "بوت الاستثمار/tools/audit_engine_narrative_event_tape.py"
+      - "بوت الاستثمار/tools/reconstruct_independent_ict_events.py"
+      - "بوت الاستثمار/tools/compare_engine_independent_case_replay.py"
+      - "بوت الاستثمار/tests/test_independent_ict_events.py"
+permissions:
+  contents: read
+concurrency:
+  group: halal-spot-forensic-reconciliation
+  cancel-in-progress: false
+jobs:
+  same-run-reconciliation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project and forensic dependencies
+        working-directory: project/trading_project
+        run: python -m pip install -e ".[dev]"
+      - name: Compile all forensic tools
+        run: |
+          python -m py_compile \
+            "بوت الاستثمار/tools/audit_engine_narrative_event_tape.py" \
+            "بوت الاستثمار/tools/reconstruct_independent_ict_events.py" \
+            "بوت الاستثمار/tools/compare_engine_independent_case_replay.py" \
+            "بوت الاستثمار/tests/test_independent_ict_events.py"
+      - name: Test independent causal replay invariants
+        run: python -m unittest discover -s "بوت الاستثمار/tests" -p "test_independent_ict_events.py" -v
+      - name: Reconstruct independent OHLC events
+        run: python "بوت الاستثمار/tools/reconstruct_independent_ict_events.py"
+      - name: Capture exact engine setup contexts and tradebook
+        run: python "بوت الاستثمار/tools/audit_engine_narrative_event_tape.py"
+      - name: Join same-run engine and independent evidence
+        run: python "بوت الاستثمار/tools/compare_engine_independent_case_replay.py"
+      - name: Upload complete forensic reconciliation
+        uses: actions/upload-artifact@v4
+        with:
+          name: halal-spot-forensic-reconciliation
+          path: |
+            spot-independent-structure-ledger/
+            spot-engine-narrative-event-tape/
+            spot-forensic-reconciliation/
+          if-no-files-found: error
+          retention-days: 90
