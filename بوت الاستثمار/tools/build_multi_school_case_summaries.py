@@ -114,8 +114,9 @@ def main():
         if fill.to_pydatetime() < cut:
             raise AssertionError(f"{cid}: fill precedes the exact setup timestamp")
         for sym in {symbol,peer_for(symbol)}:
-            if sym not in raw_cache:
-                raw_cache[sym]=independent.load_case(sym,fill)
+            cache_key=(sym,fill.isoformat())
+            if cache_key not in raw_cache:
+                raw_cache[cache_key]=independent.load_case(sym,fill)
         case_payload={
             "case_id":cid,"symbol":symbol,"peer_symbol":peer_for(symbol),
             "setup_time":cut.isoformat(),"fill_time":fill.isoformat(),
@@ -127,7 +128,7 @@ def main():
             "range_school_status":"NOT_EVALUATED_NO_VALIDATED_RANGE_CONTEXT",
         }
         for label,rule,expected in FRAMES:
-            d=independent.make_tf(raw_cache[symbol],rule,expected)
+            d=independent.make_tf(raw_cache[(symbol,fill.isoformat())],rule,expected)
             d=d.loc[d.index<=pd.Timestamp(cut)]
             frame_cache[(symbol,label)]=d
             if d.empty:
@@ -159,7 +160,7 @@ def main():
         peer=peer_for(symbol)
         for label,rule,expected in FRAMES[:2]:
             primary_d=frame_cache[(symbol,label)]
-            peer_d=independent.make_tf(raw_cache[peer],rule,expected)
+            peer_d=independent.make_tf(raw_cache[(peer,fill.isoformat())],rule,expected)
             peer_d=peer_d.loc[peer_d.index<=pd.Timestamp(cut)]
             if primary_d.empty or peer_d.empty:
                 continue
