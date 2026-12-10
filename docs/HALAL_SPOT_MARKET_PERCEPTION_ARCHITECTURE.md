@@ -121,3 +121,15 @@ These are candidates, not confirmed Wyckoff springs/upthrusts or auction accepta
 - **SMT:** states which aligned market made or failed to make a new extreme and keeps the requirement for time-aligned confirmed pivots explicit.
 
 Each view becomes an `EvidenceClaim` with its own school name and event IDs. A school cannot overwrite another school's interpretation; disagreement remains visible in the graph.
+
+
+## Multi-school case-summary builder
+
+`بوت الاستثمار/tools/build_multi_school_case_summaries.py` now applies the observation and school-view modules to the 13 setup-time cases using raw OHLCV:
+
+- Price Action swing sequences on 4H, 1H, 15M and 5M, with K=2/3/5 retained as sensitivity variants.
+- Last complete candle geometry and same-UTC-slot volume-spread descriptors, using only bars knowable by setup time.
+- SMT candidate comparisons on 4H and 1H between each market and its candidate peer (BTC/ETH or alt/BTC), with both markets' pivot timestamps exported so alignment can be judged rather than assumed.
+- Range/Wyckoff interpretation is explicitly marked not evaluated until a defensible coherent range context is built; it is not inferred from an arbitrary latest high/low pair.
+
+No score, universal threshold or trading recommendation is produced. All case outputs remain `NO_TRADE` research snapshots.
