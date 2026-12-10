@@ -61,14 +61,14 @@ def wyckoff_range_view(
         return SchoolView(
             "WYCKOFF",
             "A lower range-boundary wick excursion reclaimed the range; spring-like candidate only.",
-            SupportState.SUPPORTED,refs,
+            SupportState.SUPPORTED if refs else SupportState.UNSUPPORTED,refs,
             conditions_required=("Require subsequent hold/retest and follow-through before calling a confirmed spring.",),
         )
     if interaction.wyckoff_like_candidate=="UPTHRUST_LIKE_CANDIDATE":
         return SchoolView(
             "WYCKOFF",
             "An upper range-boundary wick excursion closed back inside; upthrust-like candidate only.",
-            SupportState.SUPPORTED,refs,
+            SupportState.SUPPORTED if refs else SupportState.UNSUPPORTED,refs,
             conditions_required=("Require subsequent rejection/follow-through before calling a confirmed upthrust.",),
         )
     return SchoolView(
@@ -85,7 +85,7 @@ def auction_view(
     return SchoolView(
         "AUCTION",
         interaction.auction_description.replace("_"," ").lower(),
-        SupportState.SUPPORTED,refs,
+        SupportState.SUPPORTED if refs else SupportState.UNSUPPORTED,refs,
         conditions_required=(
             ("Require later bars to establish acceptance outside the range."
              if interaction.auction_description=="CLOSE_OUTSIDE_RANGE_CANDIDATE"
@@ -113,10 +113,10 @@ def smt_view(comparison: dict[str, object], evidence_ids: Iterable[str]) -> Scho
     kind=str(comparison.get("kind",""))
     if kind=="BULLISH_SMT_CANDIDATE":
         statement="Primary market made a lower low while the aligned peer did not."
-        state=SupportState.SUPPORTED
+        state=SupportState.SUPPORTED if refs else SupportState.UNSUPPORTED
     elif kind=="BEARISH_SMT_CANDIDATE":
         statement="Primary market made a higher high while the aligned peer did not."
-        state=SupportState.SUPPORTED
+        state=SupportState.SUPPORTED if refs else SupportState.UNSUPPORTED
     else:
         statement="No SMT divergence candidate is present in the supplied aligned pivot pair."
         state=SupportState.UNSUPPORTED
