@@ -113,8 +113,7 @@ def main():
                          "entry_timestamp_candle_included":False,"raw_start":str(window.index.min()),
                          "raw_end":str(window.index.max()),"source":"repository Binance Spot 5m OHLCV"})
         print(f"[CASE] {cid} {sym} pre_closed={len(pre)} total={len(window)} cutoff_exclusive={et}")
-    (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"
-")
+    (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\\n")
     print(f"[DONE] cases={len(manifest)} output={OUT}")
 
 if __name__ == "__main__":
