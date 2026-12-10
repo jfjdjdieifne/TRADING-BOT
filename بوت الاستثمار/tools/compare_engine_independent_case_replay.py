@@ -89,8 +89,8 @@ def main():
         ctx=contexts[
             (contexts.symbol==sym) &
             (contexts.exec_tf==t.exec_tf) &
-            ((contexts.entry-entry if False else contexts.entry-entry).abs()<1e-9) &
-            ((contexts.stop-stop if False else contexts.stop-stop).abs()<1e-9)
+            ((contexts.entry-entry).abs()<1e-9) &
+            ((contexts.stop-stop).abs()<1e-9)
         ].copy()
         # Exact setup.gate_idx is the canonical linkage. A fallback is allowed
         # only when there is exactly one matching setup before this fill.
@@ -114,7 +114,7 @@ def main():
                          "join_status":join,"trade_exec_tf":t.exec_tf,
                          "trade_setup_completion_idx":int(t.setup_completion_idx)})
             continue
-        setup=pd.Timestamp(c.setup_time,tz="UTC")
+        setup=pd.Timestamp(c.setup_time)
         row={
             "case_id":cid,"symbol":symbol,"fill_time":fill_s,
             "setup_time":str(c.setup_time),
