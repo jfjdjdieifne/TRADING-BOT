@@ -154,3 +154,22 @@ The new audit script ran successfully in the forensic workflow. It kept the firs
 The prefix OHLC was verified unchanged. Therefore the differences are caused only by future information. `future_invariance_pass=false`.
 
 This is a reproducible causality failure, not a performance opinion. The legacy module must not be used as the new engine's authoritative swing/liquidity source until the full-state prefix-invariance defects and the output truncation are corrected.
+
+
+### 2.1 Liquidity-pool state transition bug: weak close-through is silently marked broken
+
+In `LiquidityPoolMapper.step_bar`, when price trades through a pool and closes beyond it:
+
+- a strong displacement path sets `BROKEN_WITH_DISPLACEMENT` and appends the pool to `triggered`;
+- the weak/marginal path also sets `BROKEN_WITH_DISPLACEMENT`, stamps `event_bar`, records the extreme and assigns a fixed 0.30 score;
+- but the weak path does **not** append the pool to `triggered`, and it does not actually wait for the "next bar rejects" condition mentioned in its comment.
+
+The same pattern exists symmetrically for both sides. Thus a weak close-through can silently consume a pool as if it were broken with displacement, even though the stated next-bar rejection has not happened and no trigger event is emitted. This is a state-machine inconsistency, not just a calibration concern.
+
+A replacement must distinguish at least:
+- wick-through + close back inside (rejection candidate);
+- close accepted beyond the level (break/acceptance candidate);
+- marginal close where the next bar is still unresolved;
+- later confirmation, rejection or invalidation.
+
+Do not set a terminal pool status while the stated confirming event is still in the future.
