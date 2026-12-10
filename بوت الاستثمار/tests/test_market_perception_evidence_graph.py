@@ -46,6 +46,13 @@ class EvidenceGraphTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             g.add_relation(CausalRelation("r2","mss","sweep",RelationKind.CAUSED))
 
+    def test_precedes_records_sequence_without_claiming_causality(self):
+        g=EvidenceGraph("ETHUSDT")
+        g.add_event(event("reclaim","POOL_RECLAIM",ts(10),ts(10,5)))
+        g.add_event(event("break","STRUCTURE_BREAK_CANDIDATE",ts(10,10),ts(10,15)))
+        g.add_relation(CausalRelation("sequence","reclaim","break",RelationKind.PRECEDES))
+        self.assertEqual(len(g.snapshot(ts(11)).relations),1)
+
     def test_cause_must_be_known_before_effect_occurs(self):
         g=EvidenceGraph("ETHUSDT")
         g.add_event(event("source","SWEEP_CANDIDATE",ts(10),ts(10,15)))
