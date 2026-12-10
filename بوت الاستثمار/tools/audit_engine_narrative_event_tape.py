@@ -30,6 +30,8 @@ def main():
     Canvas = strategy.ChartCanvas
     original = Canvas.on_bar
     original_init = Canvas.__init__
+    Engine = strategy.ICTBoxEngine
+    original_narrative = Engine._narrative
     symbols = strategy.discover_symbols(DATA_DIR)
     if getattr(strategy, "V54_MODE", None) == "b6_seat":
         priority = ["AVAXUSDT", "ADAUSDT", "XRPUSDT", "ETHUSDT", "LINKUSDT",
@@ -39,6 +41,8 @@ def main():
     narrative_canvas_no = 0
     events = []
     snapshots = []
+    entry_contexts = []
+    last_canvas_time = {}
     seen = {}
 
     def record(kind, canvas, **fields):
@@ -64,6 +68,7 @@ def main():
         prev_states = seen.setdefault(self, {})
         raid_dn_n, raid_up_n = len(self.raids_dn), len(self.raids_up)
         result = original(self, o, h, l, c, v, idx, time)
+        last_canvas_time[self] = time
 
         current = {}
         for label, attr in BOX_LISTS.items():
@@ -130,8 +135,40 @@ def main():
         seen[self] = {uid:(label,box.state,bool(getattr(box,'structural',False))) for uid,(label,box) in current.items()}
         return result
 
+    def instrumented_narrative(self, entry, stop, risk):
+        result = original_narrative(self, entry, stop, risk)
+        n1, n4 = getattr(self, "nar1", None), getattr(self, "nar4", None)
+        t1 = last_canvas_time.get(n1) if n1 is not None else None
+        t4 = last_canvas_time.get(n4) if n4 is not None else None
+        try:
+            exec_time = self.exec_canvas.bars[-1][0]
+        except Exception:
+            exec_time = None
+        entry_contexts.append({
+            "symbol": self.symbol, "exec_tf": self.exec_tf,
+            "setup_time": str(exec_time),
+            "narrative_1h_time": str(t1), "narrative_4h_time": str(t4),
+            "entry": float(entry), "stop": float(stop), "risk": float(risk),
+            "engine_i": getattr(self, "i", None),
+            **{k: result.get(k) for k in (
+                "nar_flow_1h", "nar_flow_4h", "nar_raid_low_1h",
+                "nar_raid_high_1h", "nar_raid_high_4h", "nar_range_pos_4h",
+                "nar_in_demand_1h", "nar_in_demand_4h",
+                "nar_unicorn_1h", "nar_unicorn_4h", "nar_unicorn_exec",
+                "nar_ifvg_r_1h", "nar_ifvg_r_4h", "nar_board",
+            )},
+            "last_1h_ssl_raid": None if n1 is None or not n1.raids_dn else str(n1.raids_dn[-1].get("time")),
+            "last_4h_ssl_raid": None if n4 is None or not n4.raids_dn else str(n4.raids_dn[-1].get("time")),
+            "last_1h_red_break_idx": None if n1 is None else n1.last_red_break_idx,
+            "last_1h_blue_chop_idx": None if n1 is None else n1.last_blue_chop_idx,
+            "last_4h_red_break_idx": None if n4 is None else n4.last_red_break_idx,
+            "last_4h_blue_chop_idx": None if n4 is None else n4.last_blue_chop_idx,
+        })
+        return result
+
     Canvas.__init__ = instrumented_init
     Canvas.on_bar = instrumented
+    Engine._narrative = instrumented_narrative
     try:
         os.environ["HALAL_SPOT_STRICT_DATA_PIPELINE"] = "1"
         os.environ.pop("HALAL_SPOT_EXCLUDE_ZERO_VOLUME_FLAT", None)
@@ -141,9 +178,11 @@ def main():
     finally:
         Canvas.on_bar = original
         Canvas.__init__ = original_init
+        Engine._narrative = original_narrative
         os.environ.pop("HALAL_SPOT_STRICT_DATA_PIPELINE", None)
     for name, rows in (("engine_narrative_events.csv",events),
-                       ("engine_narrative_state.csv",snapshots)):
+                       ("engine_narrative_state.csv",snapshots),
+                       ("engine_setup_contexts.csv",entry_contexts)):
         if rows:
             fields=sorted({k for row in rows for k in row})
             with (OUT/name).open("w",newline="",encoding="utf-8") as f:
@@ -156,6 +195,7 @@ def main():
         "strict_data_pipeline":True,
         "period_start":START,"period_end_exclusive":END,"warmup_days":WARMUP_DAYS,
         "event_rows":len(events),"state_rows":len(snapshots),
+        "setup_context_rows":len(entry_contexts),
         "event_counts":{k:sum(1 for e in events if e["event"]==k)
                         for k in sorted({e["event"] for e in events})},
         "guardrails":[
