@@ -114,7 +114,7 @@ def event_replay(case_id, symbol, frame, d, cutoff):
         ps=pivots(pre,k)
         for p in ps:
             events.append({"case_id":case_id,"symbol":symbol,"frame":frame,"family":f"WICK_PIVOT_K{k}",
-                "event":"PIVOT_CONFIRMED","direction":p["kind"],"pivot_time":str(end_times[p["pivot_i"]]),
+                "event":"PIVOT_CONFIRMED","direction":p["kind"],"pivot_id":f"{case_id}|{frame}|K{k}|{p['kind']}|{end_times[p['pivot_i']]}", "pivot_time":str(end_times[p["pivot_i"]]),
                 "known_time":str(end_times[p["known_i"]]),"level":p["price"],"event_time":str(end_times[p["known_i"]]),
                 "confirmation_bars":k})
         highs=[p for p in ps if p["kind"]=="HIGH"]
@@ -165,14 +165,14 @@ def event_replay(case_id, symbol, frame, d, cutoff):
                 else:
                     origin_time = None
                 events.append({"case_id":case_id,"symbol":symbol,"frame":frame,"family":f"WICK_PIVOT_K{k}",
-                    "event":event,"direction":direction,"pivot_time":str(end_times[p["pivot_i"]]),
+                    "event":event,"direction":direction,"pivot_id":f"{case_id}|{frame}|K{k}|{p['kind']}|{end_times[p['pivot_i']]}", "pivot_time":str(end_times[p["pivot_i"]]),
                     "known_time":str(end_times[p["known_i"]]),"level":p["price"],
                     "event_time":str(end_times[i]),"sweep_extreme":float(row.Low if direction=="BULLISH" else row.High),
                     "reclaim_confirmed":ridx is not None,
                     "reclaim_time":None if ridx is None else str(end_times[ridx]),
                     "reclaim_close":None if reclaim_row is None else float(reclaim_row.Close),
                     "bars_sweep_to_reclaim":None if ridx is None else ridx-i,
-                    "opposing_swing_level":None if ref is None else ref["price"],
+                    "opposing_swing_level":None if ref is None else ref["price"],\n                    "opposing_swing_pivot_time":None if ref is None else str(end_times[ref["pivot_i"]]),\n                    "opposing_swing_known_time":None if ref is None else str(end_times[ref["known_i"]]),\n                    "opposing_swing_kind":None if ref is None else ref["kind"],
                     "candidate_mss_close_break_time":None if mss is None else mss["time"],
                     "candidate_mss_level":None if mss is None else mss["level"],
                     "bars_sweep_to_candidate_break":None if mss is None else mss["bars_after_sweep"],
