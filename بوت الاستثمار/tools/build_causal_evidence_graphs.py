@@ -169,6 +169,8 @@ def main():
 
             mss_time=None if pd.isna(r.candidate_mss_close_break_time) else dt(r.candidate_mss_close_break_time)
             if mss_time is not None and mss_time<=cut:
+                if reclaim_id is None or reclaim_time is None or reclaim_time>=mss_time:
+                    raise AssertionError(f"{cid}: candidate close-break lacks a strictly prior reclaim for {pivot_id}")
                 mss_id=f"{cid}:{interaction_id}:CLOSE_BREAK"
                 if mss_id not in event_ids:
                     e=EvidenceEvent(
