@@ -29,6 +29,14 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     Canvas = strategy.ChartCanvas
     original = Canvas.on_bar
+    original_init = Canvas.__init__
+    symbols = strategy.discover_symbols(DATA_DIR)
+    if getattr(strategy, "V54_MODE", None) == "b6_seat":
+        priority = ["AVAXUSDT", "ADAUSDT", "XRPUSDT", "ETHUSDT", "LINKUSDT",
+                    "BNBUSDT", "SOLUSDT", "BTCUSDT"]
+        symbols = sorted(symbols, key=lambda x: (priority.index(x.replace("_5m", ""))
+                          if x.replace("_5m", "") in priority else 99))
+    narrative_canvas_no = 0
     events = []
     snapshots = []
     seen = {}
@@ -40,6 +48,14 @@ def main():
             "bar_time": str(canvas.bars[-1][0]) if False else None,
             **fields,
         })
+
+    def instrumented_init(self, tf, narrative=False):
+        nonlocal narrative_canvas_no
+        original_init(self, tf, narrative)
+        if narrative:
+            symbol_index = narrative_canvas_no // 2
+            self.audit_symbol = symbols[symbol_index] if symbol_index < len(symbols) else "UNKNOWN"
+            narrative_canvas_no += 1
 
     def instrumented(self, o, h, l, c, v, idx, time=None):
         if not self.narrative:
@@ -56,7 +72,7 @@ def main():
                 old = prev_states.get(box.uid)
                 if old is None:
                     events.append({
-                        "event":"BOX_CREATED", "tf":self.tf, "event_time":str(time),
+                        "event":"BOX_CREATED", "symbol":getattr(self,"audit_symbol","UNKNOWN"), "tf":self.tf, "event_time":str(time),
                         "box_type":label, "box_uid":box.uid, "box_start_idx":box.start_idx,
                         "box_creation_time":str(box.time), "box_bottom":box.y_bottom,
                         "box_top":box.y_top, "box_state":box.state,
@@ -76,7 +92,7 @@ def main():
             matches = [b for b in self.blues if b.state=="ACTIVE" and l < b.y_bottom and c > b.y_bottom]
             for box in matches:
                 events.append({
-                    "event":"ENGINE_SSL_BOX_RAID", "tf":self.tf,
+                    "event":"ENGINE_SSL_BOX_RAID", "symbol":getattr(self,"audit_symbol","UNKNOWN"), "tf":self.tf,
                     "event_time":str(ev.get("time",time)), "bar_index":ev.get("idx"),
                     "box_type":"BLUE", "box_uid":box.uid, "box_start_idx":box.start_idx,
                     "box_creation_time":str(box.time), "box_bottom":box.y_bottom,
@@ -87,7 +103,7 @@ def main():
             matches = [b for b in self.reds if b.state=="ACTIVE" and h > b.y_top and c < b.y_top]
             for box in matches:
                 events.append({
-                    "event":"ENGINE_BSL_BOX_RAID", "tf":self.tf,
+                    "event":"ENGINE_BSL_BOX_RAID", "symbol":getattr(self,"audit_symbol","UNKNOWN"), "tf":self.tf,
                     "event_time":str(ev.get("time",time)), "bar_index":ev.get("idx"),
                     "box_type":"RED", "box_uid":box.uid, "box_start_idx":box.start_idx,
                     "box_creation_time":str(box.time), "box_bottom":box.y_bottom,
@@ -96,7 +112,7 @@ def main():
                 })
         # Narrative state is captured on every completed 1H/4H candle.
         snapshots.append({
-            "tf":self.tf, "bar_index":idx, "bar_time":str(time),
+            "symbol":getattr(self,"audit_symbol","UNKNOWN"), "tf":self.tf, "bar_index":idx, "bar_time":str(time),
             "open":float(o), "high":float(h), "low":float(l), "close":float(c),
             "flow":self.flow(), "raid_low_reclaimed":self.raid_low_reclaimed(),
             "raid_high_failed":self.raid_high_failed(),
@@ -110,6 +126,7 @@ def main():
         seen[self] = {uid:(label,box.state,bool(getattr(box,'structural',False))) for uid,(label,box) in current.items()}
         return result
 
+    Canvas.__init__ = instrumented_init
     Canvas.on_bar = instrumented
     try:
         os.environ["HALAL_SPOT_STRICT_DATA_PIPELINE"] = "1"
@@ -119,6 +136,7 @@ def main():
                                warmup_days=WARMUP_DAYS, tag="narrative-event-tape")
     finally:
         Canvas.on_bar = original
+        Canvas.__init__ = original_init
         os.environ.pop("HALAL_SPOT_STRICT_DATA_PIPELINE", None)
     for name, rows in (("engine_narrative_events.csv",events),
                        ("engine_narrative_state.csv",snapshots)):
