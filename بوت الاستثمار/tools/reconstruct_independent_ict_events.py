@@ -92,7 +92,7 @@ def pivots(d, k):
 def event_replay(case_id, symbol, frame, d, cutoff):
     events=[]; gaps=[]; summaries=[]
     end_times=list(d.index)
-    cutoff_i=int(d.index.searchsorted(cutoff,side="right"))
+    cutoff_i=int(d.index.searchsorted(cutoff,side="left"))
     pre=d.iloc[:cutoff_i].copy()
     if pre.empty:
         return events,gaps,{"case_id":case_id,"symbol":symbol,"frame":frame,"bars_before_cutoff":0}
@@ -189,7 +189,7 @@ def main():
             all_events.extend(ev); all_gaps.extend(gp); summaries.append(sm)
         print(f"[REPLAY] {cid} {sym} bars={len(raw)} cutoff={cutoff}",flush=True)
     pd.DataFrame(all_events).to_csv(OUT/"independent_structure_events.csv",index=False)
-    pd.DataFrame(all_gaps).to_csv(OUT/"independent_fvg_events.csv",index=False)
+    pd.DataFrame(all_gaps).drop_duplicates(subset=["case_id","frame","event","formation_time"]).to_csv(OUT/"independent_fvg_events.csv",index=False)
     (OUT/"independent_case_summary.json").write_text(json.dumps(summaries,indent=2)+"\n")
     print(f"[DONE] cases={len(CASES)} structure_events={len(all_events)} fvg_events={len(all_gaps)}")
 if __name__=="__main__":
