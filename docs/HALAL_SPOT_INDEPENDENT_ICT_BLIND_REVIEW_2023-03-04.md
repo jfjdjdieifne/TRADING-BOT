@@ -410,3 +410,22 @@ Do not simply suppress repeated bars or impose an arbitrary N-bar timeout. Keep 
 4. **Narrative freshness:** a prior raid must not be treated as fresh merely because the same active boundary was touched again. Freshness should be tied to a new confirmed structural sequence and the pool's lifecycle, not an arbitrary bar count.
 
 This preserves potentially useful repeated tests while preventing a stale internal box from masquerading as fresh external sell-side liquidity.
+
+
+## Annotated independent chart pack — 13 setup-time cases generated
+
+The combined workflow now renders a second chart pack with independent candidate annotations, separate from the original candle-only blind charts. Each case has four panels (4H, 1H, 15M, 5M), cut at the exact engine setup timestamp. It overlays:
+- latest candidate SSL/BSL wick-pivot levels for K=2/3/5;
+- candidate close-break/MSS-like timestamps and body/ATR labels;
+- recent geometric bullish/bearish FVG zones;
+- the planned entry and initial stop;
+- the actual fill timestamp and delay in the title, without showing post-setup candles.
+
+All marks are explicitly labeled as candidates; this is a forensic visualization, not an automated ICT certification.
+
+- Successful run: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48598943354
+- Artifact ID: `16430671438`
+- SHA256: `1d3d85781d197ec785b3e9e8da7c38293c689b917f6957dbf17f1fcefafa818a`
+- 13 annotated four-timeframe PNGs plus a per-case event CSV and manifest.
+
+The visual overlays make an important distinction visible: a nearby FVG or a candidate MSS line does not automatically mean the long thesis is intact. Setup-to-fill delay ranges from 5 minutes to 5 hours in this subset, so the market can materially change after the engine draws the setup. That resting-order interval must be audited separately from the setup-time narrative.
