@@ -235,3 +235,15 @@ A subsequent successful run added stable `pivot_id` values to every pivot and sw
 - Read-only engine event-tape run: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48584840284. It has compiled successfully and is still running the strict 60-day-warmup replay. A second run with the added structural-flag transition capture is queued at https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48585311395.
 
 The first lineage artifact is valid for the stated candidate methodology, but the next promotion gate is successful automated tests plus the engine's exact box UID/event tape. The strategy file remains unchanged.
+
+
+### Automated causal replay tests — passed
+
+The replay workflow now runs four unit tests before the full OHLC replay. Run `48585179961` completed successfully, including compilation, all four tests, the 13-case replay, and artifact upload.
+
+- Run: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48585179961
+- Artifact ID: `16423203979`
+- SHA256: `d4622e932dc15bf4bdb2f983ab3130e1060aad805a8fb914ed04b5a5211547e0`
+- The artifact includes stable pivot IDs and opposing-swing lineage, with the same 109,350 structure rows and 18,642 FVG rows.
+
+The tests cover: delayed pivot knowability, exclusion of incomplete higher-timeframe bins, separate sweep/reclaim timestamps, and strict pre-entry cutoff. This validates those code invariants; it does not validate every candidate ICT interpretation or certify profitability.
