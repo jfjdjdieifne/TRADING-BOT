@@ -18,7 +18,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: halal-spot-forensic-reconciliation
+  group: halal-spot-forensic-reconciliation-v2
   cancel-in-progress: false
 jobs:
   same-run-reconciliation:
