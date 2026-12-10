@@ -92,16 +92,24 @@ def candle_and_volume(d):
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     contexts=pd.read_csv(ENGINE/"engine_setup_contexts.csv")
-    contexts["setup_dt"]=pd.to_datetime(contexts.setup_time,utc=True)
+    trades=pd.read_csv(ENGINE/"engine_trades.csv")
+    trades["fill_dt"]=pd.to_datetime(trades.entry_time,utc=True)
     raw_cache={}
     frame_cache={}
     manifest=[]
     for cid,symbol,fill_s in CASES:
         fill=pd.Timestamp(fill_s,tz="UTC")
+        tr=trades[(trades.symbol==symbol+"_5m")&(trades.fill_dt==fill)]
+        if len(tr)!=1:
+            raise AssertionError(f"{cid}: expected exactly one engine trade, got {len(tr)}")
+        trade=tr.iloc[0]
         trctx=contexts[(contexts.symbol==symbol+"_5m")&
-                       (contexts.setup_dt<=fill)].sort_values("setup_dt").tail(1)
+                       (contexts.exec_tf==trade.exec_tf)&
+                       (contexts.setup_completion_idx==trade.setup_completion_idx)&
+                       ((contexts.entry-trade.entry_price).abs()<1e-9)&
+                       ((contexts.stop-trade.stop_price).abs()<1e-9)]
         if len(trctx)!=1:
-            raise AssertionError(f"{cid}: setup context missing")
+            raise AssertionError(f"{cid}: exact setup context join failed")
         ctx=trctx.iloc[0];cut=aware(ctx.setup_time)
         for sym in {symbol,peer_for(symbol)}:
             if sym not in raw_cache:
@@ -110,6 +118,7 @@ def main():
             "case_id":cid,"symbol":symbol,"peer_symbol":peer_for(symbol),
             "setup_time":cut.isoformat(),"fill_time":fill.isoformat(),
             "fill_delay_minutes":(fill-cut).total_seconds()/60,
+            "outcome":trade.get("class"),
             "decision_state":"NO_TRADE",
             "school_views":{"PRICE_ACTION":[],"VOLUME_SPREAD":[],"SMT":[]},
             "candle_observations":{},"smt_comparisons":[],
@@ -183,6 +192,7 @@ def main():
             "case_id":cid,"symbol":symbol,"peer_symbol":peer,
             "setup_time":cut.isoformat(),"fill_time":fill.isoformat(),
             "fill_delay_minutes":case_payload["fill_delay_minutes"],
+            "outcome":case_payload["outcome"],
             "price_action_views":len(case_payload["school_views"]["PRICE_ACTION"]),
             "volume_spread_views":len(case_payload["school_views"]["VOLUME_SPREAD"]),
             "smt_comparisons":len(case_payload["smt_comparisons"]),
