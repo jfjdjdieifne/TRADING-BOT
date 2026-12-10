@@ -111,6 +111,8 @@ def main():
         if len(trctx)!=1:
             raise AssertionError(f"{cid}: exact setup context join failed")
         ctx=trctx.iloc[0];cut=aware(ctx.setup_time)
+        if fill.to_pydatetime() < cut:
+            raise AssertionError(f"{cid}: fill precedes the exact setup timestamp")
         for sym in {symbol,peer_for(symbol)}:
             if sym not in raw_cache:
                 raw_cache[sym]=independent.load_case(sym,fill)
