@@ -462,3 +462,16 @@ The existing SMC V5 perception module was not adopted blindly. An adversarial CI
 - Verdict: `future_invariance_pass=false`
 
 Full source audit and exact reuse decision: [HALAL_SPOT_LEGACY_PERCEPTION_ENGINE_REUSE_AUDIT.md](HALAL_SPOT_LEGACY_PERCEPTION_ENGINE_REUSE_AUDIT.md). The old package remains untouched; its useful ideas can be rebuilt incrementally, but its current swing attributes are not safe as causal evidence.
+
+
+## Evidence graph export — first 13-case build succeeded
+
+The independent event ledger is now adapted into 13 decision-time evidence graphs. Each graph preserves pivot occurrence versus confirmation time, pool identity versus interaction identity, separate breach/reclaim events, candidate close-break lineage, candidate origin zones, and geometric FVG facts.
+
+- Successful integrated run: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48601679622
+- Artifact ID: `16433295019`
+- 264,754 evidence events; 167,774 temporal/context relations; 167,518 claims across the 13 case snapshots.
+- Every graph is cut at its exact setup time and deliberately outputs `NO_TRADE`; no execution rule is attached.
+- Temporal `PRECEDES` edges are kept separate from `CAUSED`; the graph does not turn sequence into causation.
+
+Architecture and implementation details: [HALAL_SPOT_MARKET_PERCEPTION_ARCHITECTURE.md](HALAL_SPOT_MARKET_PERCEPTION_ARCHITECTURE.md).
