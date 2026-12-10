@@ -22,7 +22,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 1
           sparse-checkout: |
-            بوت الاستثمار/tools/reconstruct_independent_ict_events.py
+            بوت الاستثمار/tools/reconstruct_independent_ict_events.py\n            بوت الاستثمار/tests/test_independent_ict_events.py
             بوت الاستثمار/data/binance_5m/BTCUSDT_5m/2023-02.csv.gz
             بوت الاستثمار/data/binance_5m/BTCUSDT_5m/2023-03.csv.gz
             بوت الاستثمار/data/binance_5m/BTCUSDT_5m/2023-04.csv.gz
