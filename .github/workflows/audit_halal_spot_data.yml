@@ -8,6 +8,7 @@ on:
     paths:
       - "بوت الاستثمار/tools/audit_spot_data_integrity.py"
       - "بوت الاستثمار/tools/compare_strict_data_pipeline.py"
+      - "بوت الاستثمار/tools/compare_full_history_data_pipeline.py"
       - "بوت الاستثمار/build_5m_from_1m.py"
       - "بوت الاستثمار/engine/causal_primitives.py"
       - "بوت الاستثمار/strategy_v36_ict_champion.py"
@@ -32,7 +33,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 360
     steps:
       - name: Checkout exact branch commit
         uses: actions/checkout@v4
@@ -122,6 +123,11 @@ jobs:
         run: |
           python "بوت الاستثمار/tools/compare_strict_data_pipeline.py"
 
+      - name: Run full-history legacy vs strict pipeline differential
+        run: |
+          python -m py_compile "بوت الاستثمار/tools/compare_full_history_data_pipeline.py"
+          python "بوت الاستثمار/tools/compare_full_history_data_pipeline.py"
+
       - name: Validate MUF adapter against all eight real Spot histories
         run: |
           python - <<'PY'
@@ -202,6 +208,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: halal-spot-data-integrity
-          path: spot-data-audit-output/
+          path: |
+            spot-data-audit-output/
+            spot-data-full-history-output/
           if-no-files-found: warn
           retention-days: 90
