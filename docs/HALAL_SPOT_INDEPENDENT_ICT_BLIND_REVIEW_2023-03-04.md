@@ -220,3 +220,18 @@ A source re-read of `ChartCanvas._read_narrative`, `raid_low_reclaimed` and `rai
 - The narrative flag then checks only whether the latest raid index is later than the latest Red-box break / Blue-box breakdown index. It does not expire the raid by elapsed bars or require a new independent swing structure to validate it.
 
 Therefore the comparison table above is intentionally **not** a direct parity test of two identical definitions. It tests whether the engine's box-boundary raid state coincides with a separate raw-wick swing-liquidity sequence. A mismatch may reflect different reference objects, stale state, or event timing—not automatically a coding error. The next audit must export the engine's exact box UID, boundary price, creation time, raid time, and invalidation/break time, then compare those with the independent pivot IDs and timestamps.
+
+
+### Pivot-lineage ledger revision
+
+A subsequent successful run added stable `pivot_id` values to every pivot and sweep row, plus the exact opposing-pivot occurrence time, confirmation/known time, and pivot kind used by each candidate close-break. This removes ambiguity when multiple sensitivity spans identify nearby levels.
+
+- Run: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48584854695
+- Artifact ID: `16423138455`
+- Artifact SHA256: `35b8a68b9de455a41b3d14ca0b1adbff78009b0f86e8943e1bef2b08447007eb`
+- Structure ledger: 109,350 rows; 30 columns, including stable pivot lineage and opposing reference lineage.
+- FVG ledger: 18,642 rows.
+- The separate unit-test workflow revision is now wired into the replay workflow; its run is tracked at https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48585179961. Do not treat the unit tests as passed until that run completes successfully.
+- Read-only engine event-tape run: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48584840284. It has compiled successfully and is still running the strict 60-day-warmup replay. A second run with the added structural-flag transition capture is queued at https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48585311395.
+
+The first lineage artifact is valid for the stated candidate methodology, but the next promotion gate is successful automated tests plus the engine's exact box UID/event tape. The strategy file remains unchanged.
