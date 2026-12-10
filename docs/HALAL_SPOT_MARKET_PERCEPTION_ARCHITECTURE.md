@@ -66,3 +66,16 @@ A weighted score can hide contradictions: a weak or stale sweep can be numerical
 - No arbitrary score threshold promoted to market truth.
 - No training/validation/test contamination; setup-time snapshots must exclude future candles.
 - No profitability claim until realistic execution and unseen chronological periods are tested.
+
+
+## Threshold-free observations now implemented
+
+`بوت الاستثمار/market_perception/observations.py` adds a second foundation alongside the evidence graph:
+
+- Candle geometry: body, full range, upper/lower wicks, body/range fraction, close location, range/ATR, volume multiple.
+- Exact candle relationships: inside bar, outside bar, bullish engulfing and bearish engulfing. These are geometric observations, not entry signals.
+- Swing sequence: compares the latest two *confirmed and already knowable* swing highs and lows to describe higher-high/higher-low, lower-high/lower-low, mixed, partial or insufficient structure.
+- Volume effort/result: prior same-time-slot median, relative volume, empirical percentile, spread/ATR and body/range. It reports measurements without an RVOL or body threshold.
+- SMT candidates: compares aligned confirmed pivot pairs across two markets and records exactly which market made or failed to make a new extreme. The caller must provide time-aligned pivots; no correlation threshold is invented here.
+
+These observations can support separate Price Action, Wyckoff, Volume-Spread and SMT interpretations. The module does not issue a BUY/SELL decision and does not collapse measurements into a confluence score.
