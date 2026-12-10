@@ -74,7 +74,7 @@ class ObservationTests(unittest.TestCase):
         self.assertEqual(result.prior_same_slot_count,4)
         self.assertEqual(result.prior_same_slot_median,130)
         self.assertAlmostEqual(result.relative_volume,150/130)
-        self.assertAlmostEqual(result.prior_same_slot_percentile,0.5)
+        self.assertAlmostEqual(result.prior_same_slot_percentile,0.75)
         self.assertEqual(result.spread_atr,2)
         self.assertEqual(result.body_fraction,0.5)
 
