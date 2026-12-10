@@ -52,6 +52,24 @@ These are qualitative chart reads, not automated signal rules.
 
 MFE is a post-entry outcome statistic, not information available at entry. Very large R values must also be interpreted against the small initial stop distance; they are not equivalent to similarly large percentage price moves.
 
+
+## Pilot visual cases reviewed before the blind batch
+
+The first nine-case pilot was used to validate the chart renderer and establish the review protocol. Its four positive cases overlap two cases in the blind batch, so they are not counted as fresh blind observations.
+
+| Case | Independent pre-entry read | Outcome |
+|---|---|---|
+| C01 AVAX | 4H/1H were still bearish, but 15m/5m had made a sharp low near 15.8 and recovered toward 16.1; entry was on a pullback around 15.97. This is a countertrend reversal hypothesis, not a trend-following long. | WIN, +$4.67, MFE 12.67R |
+| C02 SOL | 4H remained weak, but 1H had built a meaningful recovery from near 16 toward 20; entry followed a pullback near 19.1. | WIN, +$10.41, MFE 10.82R |
+| C03 ETH | 4H was ranging; 1H had recovered from a prior low, but the immediate 15m/5m view showed a hard sell impulse into the entry area. The entry looked early without a clear local reclaim. | WIN, +$12.48, MFE 30.22R |
+| C04 ADA | 4H was constructive after a rally from about 0.34 to 0.41, while 1H/15m/5m were pulling back into the 0.389 area. The long depended on the larger bullish context holding. | WIN, +$5.78, MFE 7.94R |
+| C05 ADA | Clear bearish delivery across 4H/1H/15m; 5m was drifting lower with no convincing reclaim. | LOSS, -$1.30, MFE 0.31R |
+| C06 SOL | 4H/1H/15m bearish; a 5m bounce from a local low was not enough to prove a market-structure shift. | LOSS, -$2.10, MFE 0.06R |
+| C07 BNB | Persistent lower highs/lows on the higher and execution frames; no fresh bullish response at entry. | LOSS, -$0.69, MFE 0.50R |
+| C08 XRP | 4H range and 1H prior recovery, but the immediate 15m/5m selloff had only partially bounced. | LOSS, -$1.27, MFE 0.72R |
+| C09 ETH | 4H range and 1H recovery; 15m/5m sold sharply into 1785 then bounced toward 1797 before entry near 1790. A plausible reversal attempt, but not a confirmed trend change. | BE, approximately flat after fees, MFE 2.98R |
+
+
 ## What the engine claimed for the same cases
 
 Fields below are copied from the engine trade records only for comparison; they are not accepted as independently verified facts.
