@@ -11,6 +11,7 @@ on:
       - "بوت الاستثمار/tools/compare_engine_independent_case_replay.py"
       - "بوت الاستثمار/tools/render_independent_ict_case_overlays.py"
       - "بوت الاستثمار/tools/build_causal_evidence_graphs.py"
+      - "بوت الاستثمار/tools/build_multi_school_case_summaries.py"
       - "بوت الاستثمار/tools/audit_existing_perception_engine_causality.py"
       - "بوت الاستثمار/market_perception/**"
       - "بوت الاستثمار/tests/test_market_perception_observations.py"
@@ -48,6 +49,7 @@ jobs:
             "بوت الاستثمار/tools/compare_engine_independent_case_replay.py" \
             "بوت الاستثمار/tools/render_independent_ict_case_overlays.py" \
             "بوت الاستثمار/tools/build_causal_evidence_graphs.py" \
+            "بوت الاستثمار/tools/build_multi_school_case_summaries.py" \
             "بوت الاستثمار/tools/audit_existing_perception_engine_causality.py" \
             "بوت الاستثمار/market_perception/evidence_graph.py" \
             "بوت الاستثمار/market_perception/observations.py" \
@@ -78,6 +80,8 @@ jobs:
         run: python "بوت الاستثمار/tools/compare_engine_independent_case_replay.py"
       - name: Build decision-time evidence graphs
         run: python "بوت الاستثمار/tools/build_causal_evidence_graphs.py"
+      - name: Build multi-school PA, volume-spread and SMT summaries
+        run: python "بوت الاستثمار/tools/build_multi_school_case_summaries.py"
       - name: Render setup-time independent event overlays
         run: python "بوت الاستثمار/tools/render_independent_ict_case_overlays.py"
       - name: Upload complete forensic reconciliation
