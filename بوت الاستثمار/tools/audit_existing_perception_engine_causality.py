@@ -6,14 +6,22 @@ The audit does not assume the legacy module is safe because its method names
 contain the word 'causal'.
 """
 from __future__ import annotations
+import importlib.util
 import json
 import sys
 from pathlib import Path
 import numpy as np
 
 PKG = Path(__file__).resolve().parents[2] / "smc_v4_multisleeve_package"
-sys.path.insert(0, str(PKG))
-from engine.perception_engine import VisualPerceptionEngine, compute_atr_series
+SOURCE = PKG / "engine" / "perception_engine.py"
+SPEC = importlib.util.spec_from_file_location("legacy_perception_engine_audit", SOURCE)
+if SPEC is None or SPEC.loader is None:
+    raise RuntimeError(f"cannot load legacy perception source: {SOURCE}")
+LEGACY = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = LEGACY
+SPEC.loader.exec_module(LEGACY)
+VisualPerceptionEngine = LEGACY.VisualPerceptionEngine
+compute_atr_series = LEGACY.compute_atr_series
 
 def snapshot(swings):
     return {(s.idx,s.side):{
