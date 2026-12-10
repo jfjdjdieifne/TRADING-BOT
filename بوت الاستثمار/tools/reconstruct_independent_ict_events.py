@@ -106,32 +106,38 @@ def event_replay(case_id, symbol, frame, d, cutoff):
                 "confirmation_bars":k})
         highs=[p for p in ps if p["kind"]=="HIGH"]
         lows=[p for p in ps if p["kind"]=="LOW"]
+        hi_arr, lo_arr, cl_arr = (pre[x].to_numpy(float) for x in ("High","Low","Close"))
         for p in ps:
-            for i in range(p["known_i"]+1,len(pre)):
-                row=pre.iloc[i]
-                if p["kind"]=="LOW" and row.Low < p["price"] and row.Close > p["price"]:
-                    direction="BULLISH"
-                    event="SSL_SWEEP_RECLAIM"
-                elif p["kind"]=="HIGH" and row.High > p["price"] and row.Close < p["price"]:
-                    direction="BEARISH"
-                    event="BSL_SWEEP_RECLAIM"
-                else:
-                    continue
-                opposing=[q for q in (highs if direction=="BULLISH" else lows)
-                          if q["known_i"] < i and q["pivot_i"] < i]
-                ref=max(opposing,key=lambda q:q["known_i"]) if opposing else None
-                mss=None
-                if ref:
-                    for j in range(i+1,len(pre)):
-                        close=float(pre.Close.iloc[j])
-                        if ((direction=="BULLISH" and close>ref["price"]) or
-                            (direction=="BEARISH" and close<ref["price"])):
-                            mss={"time":str(end_times[j]),"level":ref["price"],"bars_after_sweep":j-i}
-                            break
+            start_i = p["known_i"] + 1
+            if start_i >= len(pre):
+                continue
+            if p["kind"] == "LOW":
+                direction, event = "BULLISH", "SSL_SWEEP_RECLAIM"
+                hit_idx = np.flatnonzero((lo_arr[start_i:] < p["price"]) &
+                                         (cl_arr[start_i:] > p["price"])) + start_i
+                opposing_pool = highs
+            else:
+                direction, event = "BEARISH", "BSL_SWEEP_RECLAIM"
+                hit_idx = np.flatnonzero((hi_arr[start_i:] > p["price"]) &
+                                         (cl_arr[start_i:] < p["price"])) + start_i
+                opposing_pool = lows
+            for i in hit_idx:
+                row = pre.iloc[int(i)]
+                opposing = [q for q in opposing_pool
+                            if q["known_i"] < i and q["pivot_i"] < i]
+                ref = max(opposing, key=lambda q:q["known_i"]) if opposing else None
+                mss = None
+                if ref is not None and i + 1 < len(pre):
+                    after = cl_arr[i+1:]
+                    mask = after > ref["price"] if direction == "BULLISH" else after < ref["price"]
+                    breaks = np.flatnonzero(mask)
+                    if len(breaks):
+                        j = int(i + 1 + breaks[0])
+                        mss = {"time":str(end_times[j]),"level":ref["price"],"bars_after_sweep":j-int(i)}
                 events.append({"case_id":case_id,"symbol":symbol,"frame":frame,"family":f"WICK_PIVOT_K{k}",
                     "event":event,"direction":direction,"pivot_time":str(end_times[p["pivot_i"]]),
                     "known_time":str(end_times[p["known_i"]]),"level":p["price"],
-                    "event_time":str(end_times[i]),"sweep_extreme":float(row.Low if direction=="BULLISH" else row.High),
+                    "event_time":str(end_times[int(i)]),"sweep_extreme":float(row.Low if direction=="BULLISH" else row.High),
                     "reclaim_close":float(row.Close),"opposing_swing_level":None if ref is None else ref["price"],
                     "mss_close_break_time":None if mss is None else mss["time"],
                     "mss_level":None if mss is None else mss["level"],
