@@ -32,6 +32,7 @@ def main():
     original_init = Canvas.__init__
     Engine = strategy.ICTBoxEngine
     original_narrative = Engine._narrative
+    original_seek_setup = Engine._seek_setup
     symbols = strategy.discover_symbols(DATA_DIR)
     if getattr(strategy, "V54_MODE", None) == "b6_seat":
         priority = ["AVAXUSDT", "ADAUSDT", "XRPUSDT", "ETHUSDT", "LINKUSDT",
@@ -42,6 +43,7 @@ def main():
     events = []
     snapshots = []
     entry_contexts = []
+    pending_context_row = {}
     last_canvas_time = {}
     seen = {}
 
@@ -146,9 +148,10 @@ def main():
             "setup_time": str(exec_time),
             "narrative_1h_time": str(t1), "narrative_4h_time": str(t4),
             "entry": float(entry), "stop": float(stop), "risk": float(risk),
-            "setup_completion_idx": (len(self.exec_canvas.bars)-1
-                                     if getattr(self, "exec_canvas", None) is not None
-                                     else None),
+            "setup_completion_idx": None,
+            "exec_canvas_bar_idx": (len(self.exec_canvas.bars)-1
+                                    if getattr(self, "exec_canvas", None) is not None
+                                    else None),
             **{k: result.get(k) for k in (
                 "nar_flow_1h", "nar_flow_4h", "nar_raid_low_1h",
                 "nar_raid_high_1h", "nar_raid_high_4h", "nar_range_pos_4h",
@@ -163,11 +166,22 @@ def main():
             "last_4h_red_break_idx": None if n4 is None else n4.last_red_break_idx,
             "last_4h_blue_chop_idx": None if n4 is None else n4.last_blue_chop_idx,
         })
+        pending_context_row[self] = len(entry_contexts) - 1
+        return result
+
+    def instrumented_seek_setup(self, *args, **kwargs):
+        prior_setup = getattr(self, "setup", None)
+        result = original_seek_setup(self, *args, **kwargs)
+        row_i = pending_context_row.pop(self, None)
+        current_setup = getattr(self, "setup", None)
+        if row_i is not None and current_setup is not None and current_setup is not prior_setup:
+            entry_contexts[row_i]["setup_completion_idx"] = current_setup.gate_idx
         return result
 
     Canvas.__init__ = instrumented_init
     Canvas.on_bar = instrumented
     Engine._narrative = instrumented_narrative
+    Engine._seek_setup = instrumented_seek_setup
     try:
         os.environ["HALAL_SPOT_STRICT_DATA_PIPELINE"] = "1"
         os.environ.pop("HALAL_SPOT_EXCLUDE_ZERO_VOLUME_FLAT", None)
@@ -178,6 +192,7 @@ def main():
         Canvas.on_bar = original
         Canvas.__init__ = original_init
         Engine._narrative = original_narrative
+        Engine._seek_setup = original_seek_setup
         os.environ.pop("HALAL_SPOT_STRICT_DATA_PIPELINE", None)
     for name, rows in (("engine_narrative_events.csv",events),
                        ("engine_narrative_state.csv",snapshots),
