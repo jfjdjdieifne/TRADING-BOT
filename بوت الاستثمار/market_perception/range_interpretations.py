@@ -11,22 +11,30 @@ class CoherentRange:
     timeframe: str
     low_pivot_id: str
     high_pivot_id: str
+    low_pivot_known_at: datetime
+    high_pivot_known_at: datetime
     range_low: float
     range_high: float
+    pairing_method: str
+    pairing_evidence_ids: tuple[str, ...]
     formed_at: datetime
     known_at: datetime
 
     def __post_init__(self):
-        for name in ("formed_at","known_at"):
+        for name in ("low_pivot_known_at","high_pivot_known_at","formed_at","known_at"):
             value=getattr(self,name)
             if value.tzinfo is None or value.utcoffset() is None or value.utcoffset()!=timedelta(0):
                 raise ValueError(f"{name} must be timezone-aware UTC")
+        if self.formed_at < max(self.low_pivot_known_at,self.high_pivot_known_at):
+            raise ValueError("range cannot form before both anchor pivots are knowable")
         if self.known_at < self.formed_at:
             raise ValueError("range cannot be known before it forms")
         if self.range_low >= self.range_high:
             raise ValueError("coherent range low must be below high")
         if not self.low_pivot_id or not self.high_pivot_id:
             raise ValueError("range requires two explicit pivot anchors")
+        if not self.pairing_method or not self.pairing_evidence_ids:
+            raise ValueError("range requires an explicit, evidence-backed anchor pairing method")
 
 
 @dataclass(frozen=True)
