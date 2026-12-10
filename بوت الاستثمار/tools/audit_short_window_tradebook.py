@@ -187,8 +187,11 @@ def run_mode(mode: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     elif mode != "legacy":
         raise ValueError(mode)
     print(f"[SHORT_AUDIT] mode={mode} {START}..{END} (exclusive)", flush=True)
+    # run_backtest retains bars at its end timestamp, so pass the final
+    # second before END to enforce the documented exclusive boundary.
+    run_end_inclusive = (pd.Timestamp(END) - pd.Timedelta(seconds=1)).strftime("%Y-%m-%d %H:%M:%S")
     result = strategy.run_backtest(
-        DATA_DIR, START, END, warmup_days=WARMUP_DAYS,
+        DATA_DIR, START, run_end_inclusive, warmup_days=WARMUP_DAYS,
         tag=f"short-forensic-{mode}",
     )
     return _metrics(result, mode)
