@@ -15,7 +15,7 @@ The perception layer is therefore an **evidence graph**, not a single weighted s
 2. **Knowability** — each event has `occurred_at` and `known_at`. A pivot can occur at one bar and become knowable only after later confirmation. No event is available before `known_at`.
 3. **Stable market objects** — swing pivots, liquidity pools, session levels, FVG zones, candidate origin candles, coherent dealing ranges. Each object has a stable ID and a lifecycle.
 4. **Interactions** — wick breach, close reclaim, retest, acceptance, displacement, mitigation and invalidation are separate events. Repeated interactions keep the same pool ID but receive distinct interaction IDs.
-5. **Causal relations** — `CAUSED`, `SUPPORTS`, `CONTRADICTS`, `INVALIDATES`, `SAME_POOL`, `CONTEXT_FOR`. A causal edge is rejected unless its source was knowable before the effect occurred.
+5. **Causal relations** — `CAUSED`, `PRECEDES`, `SUPPORTS`, `CONTRADICTS`, `INVALIDATES`, `SAME_POOL`, `CONTEXT_FOR`. A causal edge is rejected unless its source was knowable before the effect occurred. `PRECEDES` records chronology without claiming causation.
 6. **School-specific claims** — ICT/SMC, classical price action, Wyckoff, auction/market profile, volume-spread analysis, candlestick context and cross-asset SMT each submit evidence and counter-evidence. They do not overwrite raw facts or each other.
 7. **Scenarios** — bullish, bearish, balanced or uncertain paths with explicit conditions, invalidations and relevant liquidity targets. No trade is a valid result.
 8. **Execution boundary** — only a separately validated strategy may turn a scenario into an order. The perception layer itself cannot submit trades.
