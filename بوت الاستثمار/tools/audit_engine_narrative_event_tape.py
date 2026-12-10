@@ -1,0 +1,149 @@
+"""Capture the exact 1H/4H narrative-box event tape without modifying strategy logic.
+
+Runs the same strict short-window engine path, instrumenting ChartCanvas.on_bar
+in memory. Exports box creation/state transitions, box raids with exact UID and
+boundary, and per-bar narrative state. The strategy source itself is untouched.
+"""
+from __future__ import annotations
+import csv, json, os, sys
+from pathlib import Path
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import strategy_v36_ict_champion as strategy
+
+DATA_DIR = ROOT / "data" / "binance_5m"
+START = os.getenv("HALAL_SPOT_AUDIT_START", "2023-03-01")
+END = os.getenv("HALAL_SPOT_AUDIT_END", "2023-05-01")
+WARMUP_DAYS = int(os.getenv("HALAL_SPOT_AUDIT_WARMUP_DAYS", "60"))
+OUT = Path("spot-engine-narrative-event-tape")
+BOX_LISTS = {
+    "RED": "reds", "BLUE": "blues", "BULL_FVG": "yellows_b",
+    "BEAR_FVG": "yellows_s", "BULL_OB_CANDIDATE": "greens",
+}
+
+def main():
+    if not DATA_DIR.exists():
+        raise FileNotFoundError(DATA_DIR)
+    OUT.mkdir(parents=True, exist_ok=True)
+    Canvas = strategy.ChartCanvas
+    original = Canvas.on_bar
+    events = []
+    snapshots = []
+    seen = {}
+
+    def record(kind, canvas, **fields):
+        events.append({
+            "event": kind, "tf": canvas.tf,
+            "bar_index": len(canvas.bars)-1,
+            "bar_time": str(canvas.bars[-1][0]) if False else None,
+            **fields,
+        })
+
+    def instrumented(self, o, h, l, c, v, idx, time=None):
+        if not self.narrative:
+            return original(self, o, h, l, c, v, idx, time)
+
+        prev_states = seen.setdefault(self, {})
+        raid_dn_n, raid_up_n = len(self.raids_dn), len(self.raids_up)
+        result = original(self, o, h, l, c, v, idx, time)
+
+        current = {}
+        for label, attr in BOX_LISTS.items():
+            for box in getattr(self, attr, []):
+                current[box.uid] = (label, box)
+                old = prev_states.get(box.uid)
+                if old is None:
+                    events.append({
+                        "event":"BOX_CREATED", "tf":self.tf, "event_time":str(time),
+                        "box_type":label, "box_uid":box.uid, "box_start_idx":box.start_idx,
+                        "box_creation_time":str(box.time), "box_bottom":box.y_bottom,
+                        "box_top":box.y_top, "box_state":box.state,
+                        "structural":bool(getattr(box,"structural",False)),
+                    })
+                elif old[1] != box.state:
+                    events.append({
+                        "event":"BOX_STATE_CHANGE", "tf":self.tf, "event_time":str(time),
+                        "box_type":label, "box_uid":box.uid, "box_start_idx":box.start_idx,
+                        "box_creation_time":str(box.time), "box_bottom":box.y_bottom,
+                        "box_top":box.y_top, "prior_state":old[1], "box_state":box.state,
+                        "structural":bool(getattr(box,"structural",False)),
+                    })
+        # Record the precise box(es) whose active boundary generated each raid.
+        for ev in self.raids_dn[raid_dn_n:]:
+            matches = [b for b in self.blues if b.state=="ACTIVE" and l < b.y_bottom and c > b.y_bottom]
+            for box in matches:
+                events.append({
+                    "event":"ENGINE_SSL_BOX_RAID", "tf":self.tf,
+                    "event_time":str(ev.get("time",time)), "bar_index":ev.get("idx"),
+                    "box_type":"BLUE", "box_uid":box.uid, "box_start_idx":box.start_idx,
+                    "box_creation_time":str(box.time), "box_bottom":box.y_bottom,
+                    "box_top":box.y_top, "sweep_extreme":float(l),
+                    "reclaim_close":float(c), "bars_from_box_creation":idx-box.start_idx,
+                })
+        for ev in self.raids_up[raid_up_n:]:
+            matches = [b for b in self.reds if b.state=="ACTIVE" and h > b.y_top and c < b.y_top]
+            for box in matches:
+                events.append({
+                    "event":"ENGINE_BSL_BOX_RAID", "tf":self.tf,
+                    "event_time":str(ev.get("time",time)), "bar_index":ev.get("idx"),
+                    "box_type":"RED", "box_uid":box.uid, "box_start_idx":box.start_idx,
+                    "box_creation_time":str(box.time), "box_bottom":box.y_bottom,
+                    "box_top":box.y_top, "sweep_extreme":float(h),
+                    "reclaim_close":float(c), "bars_from_box_creation":idx-box.start_idx,
+                })
+        # Narrative state is captured on every completed 1H/4H candle.
+        snapshots.append({
+            "tf":self.tf, "bar_index":idx, "bar_time":str(time),
+            "open":float(o), "high":float(h), "low":float(l), "close":float(c),
+            "flow":self.flow(), "raid_low_reclaimed":self.raid_low_reclaimed(),
+            "raid_high_failed":self.raid_high_failed(),
+            "last_red_break_idx":self.last_red_break_idx,
+            "last_blue_chop_idx":self.last_blue_chop_idx,
+            "last_ssl_raid":None if not self.raids_dn else str(self.raids_dn[-1].get("time")),
+            "last_bsl_raid":None if not self.raids_up else str(self.raids_up[-1].get("time")),
+            "purple_low":None if self.purple is None else self.purple.y_bottom,
+            "purple_high":None if self.purple is None else self.purple.y_top,
+        })
+        seen[self] = {uid:(label,box.state) for uid,(label,box) in current.items()}
+        return result
+
+    Canvas.on_bar = instrumented
+    try:
+        os.environ["HALAL_SPOT_STRICT_DATA_PIPELINE"] = "1"
+        os.environ.pop("HALAL_SPOT_EXCLUDE_ZERO_VOLUME_FLAT", None)
+        end_inclusive=(pd.Timestamp(END)-pd.Timedelta(seconds=1)).strftime("%Y-%m-%d %H:%M:%S")
+        strategy.run_backtest(DATA_DIR, START, end_inclusive,
+                               warmup_days=WARMUP_DAYS, tag="narrative-event-tape")
+    finally:
+        Canvas.on_bar = original
+        os.environ.pop("HALAL_SPOT_STRICT_DATA_PIPELINE", None)
+    for name, rows in (("engine_narrative_events.csv",events),
+                       ("engine_narrative_state.csv",snapshots)):
+        if rows:
+            fields=sorted({k for row in rows for k in row})
+            with (OUT/name).open("w",newline="",encoding="utf-8") as f:
+                w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(rows)
+        else:
+            (OUT/name).write_text("",encoding="utf-8")
+    summary={
+        "study":"HALAL_SPOT_ENGINE_NARRATIVE_EVENT_TAPE",
+        "strategy_source_unchanged":True,
+        "strict_data_pipeline":True,
+        "period_start":START,"period_end_exclusive":END,"warmup_days":WARMUP_DAYS,
+        "event_rows":len(events),"state_rows":len(snapshots),
+        "event_counts":{k:sum(1 for e in events if e["event"]==k)
+                        for k in sorted({e["event"] for e in events})},
+        "guardrails":[
+            "This is a read-only in-memory instrumentation of the existing engine.",
+            "No strategy parameters or execution rules were changed.",
+            "Box raids are not relabelled as classic swing-pivot liquidity raids.",
+            "The output records exact engine box UIDs, geometry, creation and event times.",
+        ],
+    }
+    (OUT/"summary.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps(summary,indent=2),flush=True)
+
+if __name__=="__main__":
+    main()
