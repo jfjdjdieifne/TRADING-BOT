@@ -24,7 +24,7 @@ def price_action_view(sequence: SwingSequence) -> SchoolView:
         return SchoolView(
             "PRICE_ACTION",
             "The latest two confirmed swing highs and lows both advanced.",
-            SupportState.SUPPORTED,sequence.evidence_ids,
+            SupportState.SUPPORTED if sequence.evidence_ids else SupportState.UNSUPPORTED,sequence.evidence_ids,
         )
     if sequence.combined_sequence=="DOWN_SEQUENCE":
         return SchoolView(
