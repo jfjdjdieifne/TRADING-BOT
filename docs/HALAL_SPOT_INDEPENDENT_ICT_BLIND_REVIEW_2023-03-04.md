@@ -475,3 +475,8 @@ The independent event ledger is now adapted into 13 decision-time evidence graph
 - Temporal `PRECEDES` edges are kept separate from `CAUSED`; the graph does not turn sequence into causation.
 
 Architecture and implementation details: [HALAL_SPOT_MARKET_PERCEPTION_ARCHITECTURE.md](HALAL_SPOT_MARKET_PERCEPTION_ARCHITECTURE.md).
+
+
+## Scope-integrity check
+
+A GitHub commit comparison from the frozen working baseline `387fd216e53df542728996cf9206d7477dfc380e` to the current working branch reports 145 commits ahead and 27 changed paths; **all 27 paths are newly added files**. No existing strategy source, V60 file, data file or execution rule was modified in this forensic/perception work.
