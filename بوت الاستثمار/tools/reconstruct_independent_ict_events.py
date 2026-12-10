@@ -1,0 +1,196 @@
+"""Independent causal ICT-reference ledger built only from raw Binance 5m OHLCV.
+
+This module deliberately does not import strategy_v36 or engine.causal_primitives.
+It emits pivot/sweep/MSS/FVG/dealing-range facts with explicit availability times.
+No profitability claims, signal filters, or parameter optimization.
+"""
+from __future__ import annotations
+import json
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "بوت الاستثمار" / "data" / "binance_5m"
+OUT = Path("spot-independent-structure-ledger")
+CASES = [
+    ("B01","ETHUSDT","2023-04-03 21:30:00"),
+    ("B02","BTCUSDT","2023-03-30 20:15:00"),
+    ("B03","BNBUSDT","2023-04-06 06:00:00"),
+    ("B04","AVAXUSDT","2023-03-07 13:05:00"),
+    ("B05","SOLUSDT","2023-03-13 13:45:00"),
+    ("B06","ETHUSDT","2023-04-25 13:15:00"),
+    ("B07","LINKUSDT","2023-03-09 01:30:00"),
+    ("B08","ADAUSDT","2023-03-15 01:50:00"),
+    ("B09","AVAXUSDT","2023-03-16 13:00:00"),
+    ("B10","ETHUSDT","2023-04-26 22:45:00"),
+    ("B11","BNBUSDT","2023-03-30 01:45:00"),
+    ("B12","AVAXUSDT","2023-04-21 02:35:00"),
+    ("B13","XRPUSDT","2023-04-19 17:30:00"),
+]
+FRAMES = {"4H":("4h",48),"1H":("1h",12),"15M":("15min",3),"5M":("5min",1)}
+PIVOT_SPANS = (2,3,5)
+
+def load_case(symbol, cutoff):
+    start = cutoff - pd.Timedelta(days=18)
+    end = cutoff + pd.Timedelta(days=4)
+    months = pd.period_range(start.tz_localize(None).to_period("M"),
+                             end.tz_localize(None).to_period("M"), freq="M")
+    parts = []
+    for month in months:
+        path = DATA / f"{symbol}_5m" / f"{month}.csv.gz"
+        if not path.exists():
+            raise FileNotFoundError(path)
+        d = pd.read_csv(path)
+        d.columns = [str(c).strip().capitalize() for c in d.columns]
+        d["Datetime"] = pd.to_datetime(d["Datetime"], utc=True)
+        for col in ("Open","High","Low","Close","Volume"):
+            d[col] = pd.to_numeric(d[col], errors="coerce")
+        parts.append(d.set_index("Datetime")[["Open","High","Low","Close","Volume"]])
+    raw = pd.concat(parts).sort_index()
+    if raw.index.has_duplicates:
+        raw = raw[~raw.index.duplicated(keep="first")]
+    raw = raw.loc[start:end]
+    return raw
+
+def make_tf(raw, rule, expected):
+    d = raw.resample(rule, label="left", closed="left").agg(
+        {"Open":"first","High":"max","Low":"min","Close":"last","Volume":"sum"}
+    )
+    count = raw["Close"].resample(rule, label="left", closed="left").count()
+    d = d.loc[count[count == expected].index].dropna()
+    d.index = d.index + pd.Timedelta(rule)
+    d.index.name = "end_time"
+    return d
+
+def atr_wilder(d, period=14):
+    h,l,c = (d[x].to_numpy(float) for x in ("High","Low","Close"))
+    tr = np.empty(len(d), dtype=float)
+    if not len(d):
+        return tr
+    tr[0] = h[0]-l[0]
+    for i in range(1,len(d)):
+        tr[i] = max(h[i]-l[i],abs(h[i]-c[i-1]),abs(l[i]-c[i-1]))
+    a = np.full(len(d),np.nan)
+    if len(d) >= period:
+        a[period-1] = np.mean(tr[:period])
+        for i in range(period,len(d)):
+            a[i] = (a[i-1]*(period-1)+tr[i])/period
+    return a
+
+def pivots(d, k):
+    h,l = d.High.to_numpy(float), d.Low.to_numpy(float)
+    out=[]
+    for c in range(k,len(d)-k):
+        ci=c+k
+        if h[c] > np.max(h[c-k:c]) and h[c] >= np.max(h[c+1:ci+1]):
+            out.append({"kind":"HIGH","pivot_i":c,"known_i":ci,"price":float(h[c])})
+        if l[c] < np.min(l[c-k:c]) and l[c] <= np.min(l[c+1:ci+1]):
+            out.append({"kind":"LOW","pivot_i":c,"known_i":ci,"price":float(l[c])})
+    return out
+
+def event_replay(case_id, symbol, frame, d, cutoff):
+    events=[]; gaps=[]; summaries=[]
+    end_times=list(d.index)
+    cutoff_i=int(d.index.searchsorted(cutoff,side="right"))
+    pre=d.iloc[:cutoff_i].copy()
+    if pre.empty:
+        return events,gaps,{"case_id":case_id,"symbol":symbol,"frame":frame,"bars_before_cutoff":0}
+    atr=atr_wilder(pre)
+    for k in PIVOT_SPANS:
+        ps=pivots(pre,k)
+        for p in ps:
+            events.append({"case_id":case_id,"symbol":symbol,"frame":frame,"family":f"WICK_PIVOT_K{k}",
+                "event":"PIVOT_CONFIRMED","direction":p["kind"],"pivot_time":str(end_times[p["pivot_i"]]),
+                "known_time":str(end_times[p["known_i"]]),"level":p["price"],"event_time":str(end_times[p["known_i"]]),
+                "confirmation_bars":k})
+        highs=[p for p in ps if p["kind"]=="HIGH"]
+        lows=[p for p in ps if p["kind"]=="LOW"]
+        for p in ps:
+            for i in range(p["known_i"]+1,len(pre)):
+                row=pre.iloc[i]
+                if p["kind"]=="LOW" and row.Low < p["price"] and row.Close > p["price"]:
+                    direction="BULLISH"
+                    event="SSL_SWEEP_RECLAIM"
+                elif p["kind"]=="HIGH" and row.High > p["price"] and row.Close < p["price"]:
+                    direction="BEARISH"
+                    event="BSL_SWEEP_RECLAIM"
+                else:
+                    continue
+                opposing=[q for q in (highs if direction=="BULLISH" else lows)
+                          if q["known_i"] < i and q["pivot_i"] < i]
+                ref=max(opposing,key=lambda q:q["known_i"]) if opposing else None
+                mss=None
+                if ref:
+                    for j in range(i+1,len(pre)):
+                        close=float(pre.Close.iloc[j])
+                        if ((direction=="BULLISH" and close>ref["price"]) or
+                            (direction=="BEARISH" and close<ref["price"])):
+                            mss={"time":str(end_times[j]),"level":ref["price"],"bars_after_sweep":j-i}
+                            break
+                events.append({"case_id":case_id,"symbol":symbol,"frame":frame,"family":f"WICK_PIVOT_K{k}",
+                    "event":event,"direction":direction,"pivot_time":str(end_times[p["pivot_i"]]),
+                    "known_time":str(end_times[p["known_i"]]),"level":p["price"],
+                    "event_time":str(end_times[i]),"sweep_extreme":float(row.Low if direction=="BULLISH" else row.High),
+                    "reclaim_close":float(row.Close),"opposing_swing_level":None if ref is None else ref["price"],
+                    "mss_close_break_time":None if mss is None else mss["time"],
+                    "mss_level":None if mss is None else mss["level"],
+                    "bars_sweep_to_mss":None if mss is None else mss["bars_after_sweep"]})
+        # All geometric 3-candle FVGs; no arbitrary minimum size filter.
+        for i in range(2,len(pre)):
+            first,third=pre.iloc[i-2],pre.iloc[i]
+            if third.Low > first.High:
+                size=float(third.Low-first.High); kind="BULL_FVG"; lo=float(first.High); hi=float(third.Low)
+            elif third.High < first.Low:
+                size=float(first.Low-third.High); kind="BEAR_FVG"; lo=float(third.High); hi=float(first.Low)
+            else:
+                continue
+            av=float(atr[i]) if np.isfinite(atr[i]) and atr[i]>0 else None
+            gaps.append({"case_id":case_id,"symbol":symbol,"frame":frame,"pivot_family":f"K{k}",
+                "event":kind,"formation_time":str(end_times[i]),"zone_low":lo,"zone_high":hi,
+                "gap_size":size,"atr14_at_formation":av,"gap_over_atr":None if av is None else size/av})
+    # A coherent bullish range: most recently confirmed high, paired only
+    # with the latest confirmed low whose pivot occurred before that high.
+    for k in PIVOT_SPANS:
+        ps=pivots(pre,k)
+        known=[p for p in ps if p["known_i"] < len(pre)]
+        hs=[p for p in known if p["kind"]=="HIGH"]
+        if hs:
+            high=max(hs,key=lambda p:p["known_i"])
+            lows_before=[p for p in known if p["kind"]=="LOW" and p["pivot_i"]<high["pivot_i"]]
+        else:
+            high=None; lows_before=[]
+        low=max(lows_before,key=lambda p:p["known_i"]) if lows_before else None
+        legacy_low=max([p for p in known if p["kind"]=="LOW"],key=lambda p:p["known_i"],default=None)
+        legacy_high=max(hs,key=lambda p:p["known_i"],default=None)
+        price=float(pre.Close.iloc[-1])
+        summaries.append({"pivot_k":k,"coherent_bull_range_low":None if low is None else low["price"],
+            "coherent_bull_range_high":None if high is None else high["price"],
+            "coherent_range_low_known":None if low is None else str(end_times[low["known_i"]]),
+            "coherent_range_high_known":None if high is None else str(end_times[high["known_i"]]),
+            "coherent_range_position":None if not low or not high or high["price"]<=low["price"] else (price-low["price"])/(high["price"]-low["price"]),
+            "legacy_latest_low":None if legacy_low is None else legacy_low["price"],
+            "legacy_latest_high":None if legacy_high is None else legacy_high["price"],
+            "legacy_latest_low_pivot_time":None if legacy_low is None else str(end_times[legacy_low["pivot_i"]]),
+            "legacy_latest_high_pivot_time":None if legacy_high is None else str(end_times[legacy_high["pivot_i"]])})
+    return events,gaps,{"case_id":case_id,"symbol":symbol,"frame":frame,"bars_before_cutoff":len(pre),
+        "cutoff_exclusive":str(cutoff),"last_available_bar_end":str(pre.index[-1]),
+        "last_close":float(pre.Close.iloc[-1]),"range_sensitivity":summaries}
+
+def main():
+    OUT.mkdir(parents=True,exist_ok=True)
+    all_events=[]; all_gaps=[]; summaries=[]
+    for cid,sym,entry_s in CASES:
+        cutoff=pd.Timestamp(entry_s,tz="UTC")
+        raw=load_case(sym,cutoff)
+        for frame,(rule,expected) in FRAMES.items():
+            tf=make_tf(raw,rule,expected)
+            ev,gp,sm=event_replay(cid,sym,frame,tf,cutoff)
+            all_events.extend(ev); all_gaps.extend(gp); summaries.append(sm)
+        print(f"[REPLAY] {cid} {sym} bars={len(raw)} cutoff={cutoff}",flush=True)
+    pd.DataFrame(all_events).to_csv(OUT/"independent_structure_events.csv",index=False)
+    pd.DataFrame(all_gaps).to_csv(OUT/"independent_fvg_events.csv",index=False)
+    (OUT/"independent_case_summary.json").write_text(json.dumps(summaries,indent=2)+"\n")
+    print(f"[DONE] cases={len(CASES)} structure_events={len(all_events)} fvg_events={len(all_gaps)}")
+if __name__=="__main__":
+    main()
