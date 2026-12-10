@@ -162,6 +162,25 @@ def main():
                 row[f"ind_{fr}_K{k}_mss_age_min"]=m.get("age_minutes")
                 row[f"ind_{fr}_K{k}_mss_body_atr"]=m.get("body_atr")
                 row[f"ind_{fr}_K{k}_mss_pivot_id"]=m.get("pivot_id")
+        # Recover the exact custom Red-break / Blue-chop transitions that
+        # feed the engine's flow() state, without calling them classic BOS.
+        for tf in ("1h","4h"):
+            z=tape[(tape.symbol==sym)&(tape.tf==tf)&
+                   (tape.event=="BOX_STATE_CHANGE")].copy()
+            z["event_dt"]=pd.to_datetime(z.event_time,utc=True,errors="coerce")
+            for typ,state,label in (("RED","BROKEN","red_break"),
+                                    ("BLUE","DEAD","blue_chop")):
+                q=z[(z.box_type==typ)&(z.box_state==state)&
+                    (z.event_dt<=setup)].sort_values("event_dt")
+                if q.empty:
+                    row[f"engine_{tf}_last_{label}_time"]=None
+                    row[f"engine_{tf}_last_{label}_uid"]=None
+                    row[f"engine_{tf}_last_{label}_range"]=None
+                else:
+                    v=q.iloc[-1]
+                    row[f"engine_{tf}_last_{label}_time"]=str(v.event_time)
+                    row[f"engine_{tf}_last_{label}_uid"]=int(v.box_uid)
+                    row[f"engine_{tf}_last_{label}_range"]=f"[{v.box_bottom},{v.box_top}]"
         # Exact engine box UID(s) corresponding to its most recent SSL raid
         # timestamp at setup; multiple boxes on one candle remain explicit.
         for tf,stamp in (("1h",c.last_1h_ssl_raid),("4h",c.last_4h_ssl_raid)):
