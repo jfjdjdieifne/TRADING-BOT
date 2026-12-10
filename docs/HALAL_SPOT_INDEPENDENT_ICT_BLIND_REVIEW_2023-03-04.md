@@ -354,3 +354,16 @@ The independent 5m close-break shown is the latest candidate from the three pivo
 - A setup can be drawn well before its fill. B09's setup was drawn five hours before its fill; B03 two hours before; B12 105 minutes before. The engine's narrative is explicitly a setup-time snapshot, not necessarily a fill-time refresh. This distinction must be considered in execution and invalidation review.
 
 This table is the first defensible setup-time join between engine narrative and independent OHLCV events. It still does not establish the full ICT interpretation, external/internal liquidity hierarchy, or profitability. The next comparison is to recover the exact engine setup index and box UIDs at each of these 13 setup moments, then test whether the resting entry remained valid through the fill delay.
+
+
+### Setup gate index: exact 13/13 confirmation
+
+The instrumentation was extended to capture the engine's actual `Setup.gate_idx` after `_seek_setup` constructs the Setup object. This is the canonical `setup_completion_idx` exported in each trade, not the later execution-canvas bar index.
+
+Run 48598048774 completed successfully:
+- Artifact ID: `16429919284`
+- SHA256: `e80057c302eb7759583502a1e4ae15f8b81f070043c80c6318c419eafdd573bd`
+
+Cross-checking its 1,323 setup contexts against the 13 blind trade records using symbol, execution timeframe, exact entry/stop and `setup_completion_idx` produced **13/13 exact unique matches**. This resolves the three apparent index discrepancies from the earlier instrumentation: those were execution-canvas current-bar indices, not the Setup gate index. The setup timestamps and narrative fields were correct; the index field was the part that needed correction.
+
+A combined same-run workflow is now in progress so the raw-OHLC replay, engine tape, setup contexts and actual engine tradebook are generated from one identical checkout/run before the comparator emits the final reconciliation. This removes any remaining cross-run ambiguity.
