@@ -95,3 +95,16 @@ The first adapter pass generated 13 decision-time graphs from the independent st
 The graph uses `PRECEDES` to represent chronology and `CONTEXT_FOR` to link reference pivots, interactions and origin candidates. It does not claim `CAUSED` for a sweep-to-MSS or FVG-to-BOS relationship unless the source was knowable strictly before the effect occurred. This is intentional restraint: temporal sequence is not proof of causation.
 
 The artifact also includes the full raw independent ledger, live engine box tape, exact tradebook/setup contexts, case reconciliation CSV, 13 annotated charts, and the legacy perception future-mutation audit.
+
+
+## Coherent-range, Wyckoff-like and auction observations
+
+`بوت الاستثمار/market_perception/range_interpretations.py` adds an explicit `CoherentRange` object anchored to a named low pivot and high pivot. It refuses to interpret an interaction if the range was not already knowable when the bar occurred.
+
+It distinguishes:
+- wick below range low followed by close back above: `SPRING_LIKE_CANDIDATE` / lower-boundary rejection candidate;
+- wick above range high followed by close back below: `UPTHRUST_LIKE_CANDIDATE` / upper-boundary rejection candidate;
+- close outside range: close-outside candidate, **not** acceptance until follow-through is observed;
+- price remaining inside: range rotation.
+
+These are candidates, not confirmed Wyckoff springs/upthrusts or auction acceptance. The module uses exact boundary relationships and requires later follow-through for promotion; it does not use fixed wick, volume or ATR cutoffs.
