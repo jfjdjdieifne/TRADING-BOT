@@ -12,6 +12,12 @@ from .evidence_graph import (
     SupportState,
 )
 
+from .range_interpretations import (
+    CoherentRange,
+    RangeInteraction,
+    observe_range_interaction,
+)
+
 from .observations import (
     CandleMetrics,
     ConfirmedPivot,
@@ -32,4 +38,5 @@ __all__ = [
     "CandleMetrics", "ConfirmedPivot", "PivotSide", "SwingSequence",
     "VolumeEffort", "compare_smt_highs", "compare_smt_lows",
     "measure_candle", "measure_volume_effort", "read_swing_sequence",
+    "CoherentRange", "RangeInteraction", "observe_range_interaction",
 ]
