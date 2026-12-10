@@ -280,3 +280,27 @@ The per-bar state tape is not itself the trade's setup-time snapshot. The engine
 A follow-up instrumentation patch now hooks the engine's actual `ICTBoxEngine._narrative` call and writes the exact returned narrative fields, the engine's setup timestamp, execution timeframe, entry/stop geometry, and latest 1H/4H raid/break state to `engine_setup_contexts.csv`. This is still read-only and does not change the strategy. Run: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48595723217. It must complete and its rows must be joined to the actual fills by symbol, execution timeframe and setup/entry lineage before any case-level mismatch is declared.
 
 The original strategy and V60 remain unchanged. The current evidence supports a semantic audit of the engine's internal state; it does not yet justify a profitability claim or a strategy-rule change.
+
+
+## Independent FVG geometry parity — exact match in the sampled windows
+
+The engine's 1H/4H FVG boxes were compared against the independent three-candle wick-gap reconstruction using exact formation timestamp, lower boundary and upper boundary. The independent event ledger includes pivot-sensitivity copies, so those were deduplicated before comparison.
+
+| Direction / frame | Engine unique boxes in replay | Independent unique FVGs in 13 case windows | Exact matches |
+|---|---:|---:|---:|
+| Bullish 1H | 2,168 | 417 | 417 / 417 |
+| Bullish 4H | 576 | 104 | 104 / 104 |
+| Bearish 1H | 1,854 | 411 | 411 / 411 |
+| Bearish 4H | 442 | 108 | 108 / 108 |
+| **Total** | **5,040** | **1,040** | **1,040 / 1,040** |
+
+Every independent FVG occurrence in the 13 strict-cutoff case windows has an exact matching engine box at the same timestamp and with the same price boundaries. There were zero independent-only unmatched gaps. The extra engine boxes are from the wider replay interval outside the union of those 13 short case windows; they are not counted as mismatches.
+
+**Interpretation:** the engine's basic 3-candle FVG geometry is independently corroborated in this sample. This does not validate the higher-level claim that every FVG is displacement, that the FVG caused a BOS, or that a nearby green box is a valid order block. Geometry and institutional meaning are separate claims. The observed FVG parity is a positive finding and narrows the audit: the priority defects are causal linkage, structural qualification, freshness and narrative semantics—not the basic gap calculation.
+
+Independent source: `بوت الاستثمار/tools/reconstruct_independent_ict_events.py`  
+Engine event artifact: Run 48585958378, artifact `16425730593`.
+
+### Setup-time instrumentation status
+
+The first attempt to export the exact setup-time narrative contexts completed, but its timestamp field was incorrectly sourced and the follow-up run failed because an unnecessary engine method hook was assumed. Those outputs are not used. The timestamp source has now been corrected to read the execution canvas's actual last processed close time, and the instrumentation no longer assumes that the engine exposes an `on_bar` method. Corrected run: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48596553743. Only its artifact, after successful completion and timestamp/field validation, may be used for exact setup-to-fill matching.
