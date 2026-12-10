@@ -58,6 +58,27 @@ def latest_mss(events: pd.DataFrame, case_id: str, frame: str,
         "age_minutes": (cutoff-r.mss_dt).total_seconds()/60,
     }
 
+def latest_sweep(events: pd.DataFrame, case_id: str, frame: str,
+                  family: str, cutoff: pd.Timestamp):
+    x = events[
+        (events.case_id == case_id) &
+        (events.frame == frame) &
+        (events.family == family) &
+        (events.event == "CANDIDATE_SSL_SWEEP")
+    ].copy()
+    x["event_dt"] = pd.to_datetime(x.event_time, utc=True, errors="coerce")
+    x = x[x.event_dt < cutoff].sort_values("event_dt")
+    if x.empty:
+        return {}
+    r = x.iloc[-1]
+    return {
+        "time": str(r.event_time), "pivot_id": r.pivot_id,
+        "pivot_time": str(r.pivot_time), "known_time": str(r.known_time),
+        "level": float(r.level), "sweep_extreme": float(r.sweep_extreme),
+        "reclaim_confirmed": bool(r.reclaim_confirmed),
+        "reclaim_time": None if pd.isna(r.reclaim_time) else str(r.reclaim_time),
+    }
+
 def main():
     trades = pd.read_csv(ENGINE/"engine_trades.csv")
     contexts = pd.read_csv(ENGINE/"engine_setup_contexts.csv")
@@ -131,6 +152,11 @@ def main():
         }
         for fr in ("4H","1H","15M","5M"):
             for k in (2,3,5):
+                sw=latest_sweep(events,cid,fr,f"WICK_PIVOT_K{k}",setup)
+                row[f"ind_{fr}_K{k}_ssl_sweep_time"]=sw.get("time")
+                row[f"ind_{fr}_K{k}_ssl_pivot_id"]=sw.get("pivot_id")
+                row[f"ind_{fr}_K{k}_ssl_level"]=sw.get("level")
+                row[f"ind_{fr}_K{k}_ssl_reclaim_time"]=sw.get("reclaim_time")
                 m=latest_mss(events,cid,fr,f"WICK_PIVOT_K{k}",setup)
                 row[f"ind_{fr}_K{k}_mss_time"]=m.get("time")
                 row[f"ind_{fr}_K{k}_mss_age_min"]=m.get("age_minutes")
@@ -147,6 +173,15 @@ def main():
                        (tape.event_time==stamp)]
                 uids=sorted({int(v) for v in q.box_uid.dropna().tolist()})
             row[f"engine_{tf}_last_ssl_box_uids"]=";".join(map(str,uids))
+            if pd.isna(stamp):
+                details=[]
+            else:
+                q=tape[(tape.symbol==sym)&(tape.tf==tf)&
+                       (tape.event=="ENGINE_SSL_BOX_RAID")&
+                       (tape.event_time==stamp)]
+                details=[f"{int(v.box_uid)}:[{v.box_bottom},{v.box_top}]"
+                         for _,v in q.drop_duplicates("box_uid").iterrows()]
+            row[f"engine_{tf}_last_ssl_box_geometry"]=";".join(details)
         rows.append(row)
 
     out=pd.DataFrame(rows)
