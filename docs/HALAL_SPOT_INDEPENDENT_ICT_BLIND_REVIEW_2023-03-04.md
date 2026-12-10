@@ -448,3 +448,6 @@ The exact engine raid-box geometry also demonstrates why `raid_low_1h` must not 
 - Examples of non-overlap include B01, B02, B03, B04, B06, B12 and B13. Examples with at least one overlap include B05, B07, B08, B09, B10 and B11.
 
 This is not automatically a defect: an internal imbalance box can be a legitimate reference object of its own. The defect is semantic ambiguity if the resulting boolean is interpreted as a fresh external swing-liquidity raid. The perception layer must preserve the reference-object type and box UID, rather than flattening all of these into a generic `raid_low` label.
+
+
+**Pivot-sensitivity cross-check:** the latest 5m candidate close-break timestamp agreed across all three independent pivot spans (K=2, K=3 and K=5) in only 4/13 cases: B01, B03, B05 and B08. B09 agreed on K=2/K=3 but differed on K=5; the remaining cases had different latest timestamps across spans. This is why the case table's "latest candidate" is a compact descriptive summary only. The complete per-span times, pivot IDs, reclaim times and ATR descriptors remain in the reconciliation CSV; no single K value is promoted as the correct universal swing definition.
