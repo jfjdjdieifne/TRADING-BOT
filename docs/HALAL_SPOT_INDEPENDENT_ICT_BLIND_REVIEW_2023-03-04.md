@@ -451,3 +451,14 @@ This is not automatically a defect: an internal imbalance box can be a legitimat
 
 
 **Pivot-sensitivity cross-check:** the latest 5m candidate close-break timestamp agreed across all three independent pivot spans (K=2, K=3 and K=5) in only 4/13 cases: B01, B03, B05 and B08. B09 agreed on K=2/K=3 but differed on K=5; the remaining cases had different latest timestamps across spans. This is why the case table's "latest candidate" is a compact descriptive summary only. The complete per-span times, pivot IDs, reclaim times and ATR descriptors remain in the reconciliation CSV; no single K value is promoted as the correct universal swing definition.
+
+
+## Legacy perception package — future leakage reproduced
+
+The existing SMC V5 perception module was not adopted blindly. An adversarial CI test kept all OHLC through a fixed cutoff unchanged and altered only later bars. The module changed 16/100 already-confirmed swing records: `clean_air_bars` and `mitigated` changed in 16, and `structural_weight` changed in 5. With the default 60-swing output cap, 12 earlier confirmed swings disappeared from the full-history result compared with the prefix result.
+
+- Audit run: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48600939142
+- Artifact: `16431698141`
+- Verdict: `future_invariance_pass=false`
+
+Full source audit and exact reuse decision: [HALAL_SPOT_LEGACY_PERCEPTION_ENGINE_REUSE_AUDIT.md](HALAL_SPOT_LEGACY_PERCEPTION_ENGINE_REUSE_AUDIT.md). The old package remains untouched; its useful ideas can be rebuilt incrementally, but its current swing attributes are not safe as causal evidence.
