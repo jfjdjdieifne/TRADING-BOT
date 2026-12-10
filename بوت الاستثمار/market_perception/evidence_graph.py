@@ -172,8 +172,8 @@ class EvidenceGraph:
         source = self._events[relation.source_event_id]
         target = self._events[relation.target_event_id]
         if relation.kind == RelationKind.CAUSED:
-            if source.occurred_at > target.occurred_at or source.known_at > target.occurred_at:
-                raise ValueError("a cause must be knowable before the effect occurs")
+            if source.occurred_at > target.occurred_at or source.known_at >= target.occurred_at:
+                raise ValueError("a cause must be knowable strictly before the effect occurs")
         if relation.kind == RelationKind.PRECEDES:
             if source.occurred_at >= target.occurred_at or source.known_at > target.known_at:
                 raise ValueError("PRECEDES requires a strictly earlier event known by the target")
@@ -213,7 +213,7 @@ class EvidenceGraph:
         return EvidenceSnapshot(self.symbol, decision_time, events, relations, claims)
 
     def validate_pool_interactions(self) -> None:
-        """Require each interaction ID to be unique within its stable pool."""
+        """Require each interaction ID to map to exactly one stable pool."""
         seen: dict[str, str] = {}
         for event in self._events.values():
             if event.interaction_id is None:
@@ -230,7 +230,7 @@ class EvidenceGraph:
         for relation in self._relations.values():
             source = self._events[relation.source_event_id]
             target = self._events[relation.target_event_id]
-            if relation.kind == RelationKind.CAUSED and source.known_at > target.occurred_at:
+            if relation.kind == RelationKind.CAUSED and source.known_at >= target.occurred_at:
                 raise ValueError(f"cause was not knowable when effect occurred: {relation.relation_id}")
             if relation.kind == RelationKind.PRECEDES and (
                 source.occurred_at >= target.occurred_at or source.known_at > target.known_at
