@@ -304,3 +304,13 @@ Engine event artifact: Run 48585958378, artifact `16425730593`.
 ### Setup-time instrumentation status
 
 The first attempt to export the exact setup-time narrative contexts completed, but its timestamp field was incorrectly sourced and the follow-up run failed because an unnecessary engine method hook was assumed. Those outputs are not used. The timestamp source has now been corrected to read the execution canvas's actual last processed close time, and the instrumentation no longer assumes that the engine exposes an `on_bar` method. Corrected run: https://github.com/jfjdjdieifne/TRADING-BOT/actions/runs/48596553743. Only its artifact, after successful completion and timestamp/field validation, may be used for exact setup-to-fill matching.
+
+
+### Green-zone / OB-candidate coupling observed in the live tape
+
+The engine created exactly one `BULL_OB_CANDIDATE` green box at the same symbol, timeframe and creation timestamp as every bullish FVG box in this replay:
+
+- 1H: 2,168 bullish FVG boxes and 2,168 green OB-candidate boxes; 2,168/2,168 share the same creation stamp.
+- 4H: 576 bullish FVG boxes and 576 green OB-candidate boxes; 576/576 share the same creation stamp.
+
+The price boundaries are not identical (the green box is the opposing-candle origin zone), but the one-to-one creation coupling is exact. This confirms the green zone is generated as part of the same FVG-creation event, not as an independently validated OB after a separately proven structural break. It may be a useful *candidate origin candle*; its name must not be treated as proof of a textbook ICT Order Block. Validation still requires showing that this candle is the last opposing candle of the specific displacement leg that caused a confirmed structure break, with correct event order and no intervening invalidation.
