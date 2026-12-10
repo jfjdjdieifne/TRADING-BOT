@@ -67,13 +67,15 @@ def draw_panel(ax, df, title, max_bars):
     ax.grid(alpha=0.18)
     ax.tick_params(axis="y", labelsize=7)
 
-def make_chart(case, frame, dest, phase):
+def make_chart(case, frame, dest, phase, cutoff=None):
     cid, symbol, entry_s, exit_s, entry, stop = case
     fig, axes = plt.subplots(4, 1, figsize=(15, 12), constrained_layout=True)
     for ax, label, rule, n in zip(
         axes, ["4H","1H","15M","5M"], ["4h","1h","15min","5min"], [120,120,120,180]
     ):
         d = candles(frame, rule)
+        if phase == "blind" and cutoff is not None:
+            d = d.loc[(d.index + pd.Timedelta(rule)) <= cutoff]
         draw_panel(ax, d, f"{label} — {symbol}", n)
         ax.axhline(entry, linestyle="--", linewidth=0.9)
         ax.axhline(stop, linestyle=":", linewidth=0.8)
@@ -99,15 +101,15 @@ def main():
         df = pd.concat([load_month(sym, str(m)) for m in months]).sort_index()
         df = df[~df.index.duplicated(keep="first")]
         window = df.loc[start:end].copy()
-        pre = window.loc[:et].copy()
+        # Conservative causal cutoff: exclude the bar stamped at entry and any\n        # source 5m candle not fully closed by the decision timestamp.\n        pre = window.loc[(window.index + pd.Timedelta(minutes=5)) <= et].copy()
         window.to_csv(RAW / f"{cid}_{sym}_5m.csv")
-        make_chart((cid,sym,entry_s,exit_s,entry,stop), pre, PRE / f"{cid}_blind.png", "blind")
+        make_chart((cid,sym,entry_s,exit_s,entry,stop), pre, PRE / f"{cid}_blind.png", "blind", cutoff=et)
         make_chart((cid,sym,entry_s,exit_s,entry,stop), window, POST / f"{cid}_outcome.png", "outcome")
         manifest.append({"case_id":cid,"symbol":sym,"entry_time_utc":entry_s,"exit_time_utc":exit_s,
                          "entry_price":entry,"initial_stop":stop,"raw_5m_rows":len(window),
-                         "pre_entry_5m_rows":len(pre),"raw_start":str(window.index.min()),
+                         "pre_entry_5m_rows":len(pre),"pre_entry_cutoff_exclusive":str(et),\n                         "entry_timestamp_candle_included":False,"raw_start":str(window.index.min()),
                          "raw_end":str(window.index.max()),"source":"repository Binance Spot 5m OHLCV"})
-        print(f"[CASE] {cid} {sym} pre={len(pre)} total={len(window)}")
+        print(f"[CASE] {cid} {sym} pre_closed={len(pre)} total={len(window)} cutoff_exclusive={et}")
     (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
     print(f"[DONE] cases={len(manifest)} output={OUT}")
 
